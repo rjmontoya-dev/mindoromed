@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/site/Blocks";
+import { Accent, PageHero } from "@/components/site/Blocks";
 import { DoctorDirectory } from "@/components/site/DoctorDirectory";
 import { readDb } from "@/lib/db";
 import { getLang } from "@/lib/lang";
@@ -16,7 +16,7 @@ export default async function DoctorsPage(props: PageProps<"/doctors">) {
     <>
       <PageHero
         kicker={fil ? "Mga doktor" : "Doctors"}
-        title={fil ? "Hanapin ang tamang doktor" : "Find the right doctor"}
+        title={fil ? <>Hanapin ang <Accent>tamang doktor</Accent></> : <>Find the <Accent>right doctor</Accent></>}
         lead={fil ? "Hanapin ayon sa pangalan o espesyalidad, at tingnan ang araw at oras ng clinic." : "Search by name or specialty, and see clinic days, hours and room."}
       />
       <DoctorDirectory

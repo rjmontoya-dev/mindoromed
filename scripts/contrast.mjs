@@ -17,20 +17,20 @@ export const ratio = (a, b) => {
 };
 
 export const LIGHT = {
-  page: "#F6F8FC", surface: "#FFFFFF", surface2: "#EEF4FF",
-  ink: "#0A1428", muted: "#3F4B63", subtle: "#5A6680",
-  blue: "#1D4FC4", ring: "#1D4FC4", blueText: "#1D4FC4", field: "#7A869E", line: "#DCE3EE",
+  page: "#F4FAFC", surface: "#FFFFFF", surface2: "#E6F6FA",
+  ink: "#082F45", muted: "#35566A", subtle: "#52707F",
+  blue: "#176685", ring: "#176685", blueText: "#176685", field: "#6A8896", line: "#D3E7EE",
   er: "#C42B34", erText: "#B0242D", okText: "#0A6B52", mint: "#19C39C",
   erSoft: "#FDECEE", mintSoft: "#E2F8F1",
   onPrimary: "#FFFFFF", amberText: "#8A5300",
 };
 export const DARK = {
-  page: "#0B1220", surface: "#121B2D", surface2: "#18243B",
-  ink: "#EEF2F9", muted: "#C3CCDC", subtle: "#A3AFC4",
-  blue: "#2F5FD0", ring: "#7DA6FF", blueText: "#9BBCFF", field: "#6E7D98", line: "#27344D",
+  page: "#061A26", surface: "#0B2534", surface2: "#0F2F42",
+  ink: "#EAF6FA", muted: "#BCD3DD", subtle: "#98B4C1",
+  blue: "#1F7799", ring: "#7FD3EA", blueText: "#7FD3EA", field: "#6A90A2", line: "#1E4357",
   er: "#C42B34", erText: "#FF8A8F", okText: "#5FE0BD", mint: "#19C39C",
-  erSoft: "#3A1418", mintSoft: "#10352C",
-  onPrimary: "#FFFFFF", amberText: "#F6C46A",
+  erSoft: "#3A1418", mintSoft: "#0F3A33",
+  onPrimary: "#FFFFFF", amberText: "#F7C25A",
 };
 
 // [foreground, background, minimum, what]
@@ -65,10 +65,15 @@ const PAIRS = [
 ];
 
 const fixed = [
-  ["#FFFFFF", "#0E2350", 7, "White text on deep navy (hero band, footer)"],
-  ["#C9D6EE", "#0E2350", 7, "Soft text on deep navy (footer)"],
-  ["#FFFFFF", "#173F9E", 7, "White on cobalt-deep"],
-  ["#FFFFFF", "#245FB6", 4.5, "White on hero-bg worst case (radial over gradient end)"],
+  ["#FFFFFF", "#053F5C", 7, "White text on deep navy (footer, bands)"],
+  ["#BFE3EE", "#053F5C", 7, "Soft text on deep navy (footer)"],
+  ["#FFFFFF", "#04324A", 7, "White on navy gradient start"],
+  ["#FFFFFF", "#0A5577", 4.5, "White on navy gradient end"],
+  ["#FFFFFF", "#1F7799", 4.5, "White on hero-bg worst case (teal radial over gradient end)"],
+  ["#FFFFFF", "#176685", 4.5, "White on teal band end"],
+  ["#082F45", "#F7AD19", 4.5, "Navy label on amber button"],
+  ["#082F45", "#9FE7F5", 7, "Navy text on palette aqua"],
+  ["#053F5C", "#FFFFFF", 7, "Deep navy headings on white"],
 ];
 
 let failed = 0;

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./tour.css";
 import { CubeIcon, OPEN_TOUR_EVENT } from "./HeroBits";
 import { Icon } from "./Icon";
+import { useEscDismiss } from "./useEscDismiss";
 import { BuildingIllustration } from "../three/building/BuildingIllustration";
 import type { BuildingScene, CameraStop, SafeArea } from "../three/building/scene";
 import type { Lang } from "@/lib/i18n";
@@ -170,6 +171,7 @@ export function TourLauncher({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   const [startAt, setStartAt] = useState(0);
   const fil = lang === "fil";
+  const label = useEscDismiss();
 
   useEffect(() => {
     const onOpen = (e: Event) => {
@@ -194,22 +196,31 @@ export function TourLauncher({ lang }: { lang: Lang }) {
 
   return (
     <>
-      {/* Sits to the left of the chat button (never on top of it). */}
+      {/* Round icon button stacked directly above the chat button: same 56px size and
+          right offset, 12px gap (chat bottom + 56px + 12px). Phones: the chat button
+          sits at 88px over the quick-action bar; md and up at 24px. The open chat
+          panel covers this corner, so the layout hides this button meanwhile
+          (HideWhileChatOpen targets it as a direct child button). */}
       <button
         type="button"
         onClick={() => {
           setStartAt(0);
           setOpen(true);
         }}
-        className={`fixed bottom-[calc(96px+env(safe-area-inset-bottom))] right-[92px] z-[60] inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-field bg-surface px-2 text-[15px] font-bold text-ink shadow-lift transition hover:-translate-y-0.5 hover:border-blue sm:pr-4 md:bottom-8 md:right-[100px] ${open ? "pointer-events-none opacity-0" : ""}`}
-        aria-label={fil ? "Buksan ang 3D tour ng ospital" : "Open the 3D tour of the hospital"}
+        className={`group fixed bottom-[calc(156px+env(safe-area-inset-bottom))] right-4 z-[60] grid h-14 w-14 place-items-center rounded-full border-[1.5px] border-field bg-surface text-blue shadow-lift transition hover:-translate-y-0.5 hover:border-blue hover:bg-mist md:bottom-[92px] md:right-6 ${open ? "pointer-events-none opacity-0" : ""}`}
+        aria-label={fil ? "Libutin sa 3D tour ang gusali" : "Take the 3D tour of the building"}
         aria-haspopup="dialog"
         inert={open}
+        {...label.handlers}
       >
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-action text-white" aria-hidden="true">
-          <CubeIcon size={17} />
+        <CubeIcon size={26} />
+        {/* Visible label on hover and keyboard focus (desktop); the accessible name above already says it. Esc hides it. */}
+        <span
+          aria-hidden="true"
+          className={`invisible absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap rounded-full bg-navy px-3.5 py-1.5 text-[15px] font-semibold text-white opacity-0 shadow-lift transition-opacity max-md:hidden ${label.hidden ? "" : "group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"}`}
+        >
+          {fil ? "Libutin sa 3D tour" : "Take the 3D tour"}
         </span>
-        <span className="hidden sm:inline">3D tour</span>
       </button>
       {open ? <TourOverlay lang={lang} startAt={startAt} onClose={() => setOpen(false)} /> : null}
     </>

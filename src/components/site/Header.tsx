@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { LogoMark } from "../three/LogoMark";
-import { useClientValue } from "@/lib/useClientValue";
+import { BrandLogo } from "./BrandLogo";
 import { Icon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
 import { LANG_COOKIE, type Dict, type Lang } from "@/lib/i18n";
@@ -129,15 +128,16 @@ export function Header({ t, lang, er, advisory }: Props) {
 
       <header
         ref={headerRef}
-        className={`sticky top-0 border-b bg-surface transition-[box-shadow,border-color] duration-300 ${open ? "z-[65]" : "z-50"} ${
-          scrolled || open ? "border-line shadow-soft" : "border-transparent"
+        className={`sticky top-0 border-b border-line bg-surface transition-shadow duration-300 ${open ? "z-[65]" : "z-50"} ${
+          scrolled || open ? "shadow-soft" : ""
         }`}
       >
         {/* Same 78rem column and side padding as container-page, so the logo and
             ER pill line up with the page content on wide screens. */}
         <div className="mx-auto flex h-[72px] w-full max-w-[78rem] items-center gap-2 px-4 sm:gap-3 sm:px-5 md:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-xl py-1 sm:gap-3 xl:shrink-0" aria-label="Mindoro Medical Center-Calapan, home">
-            <HeaderLogo />
+            {/* The real MMCC emblem; the name beside it carries the meaning, so alt="". */}
+            <BrandLogo size={44} className="!h-10 !w-10 sm:!h-11 sm:!w-11" />
             <span className="min-w-0 leading-tight">
               <span className="line-clamp-2 text-[14px] font-extrabold tracking-tight text-ink sm:text-[15px]">Mindoro Medical Center</span>
               <span className="block text-xs font-bold uppercase tracking-[0.2em] text-blue">Calapan</span>
@@ -145,7 +145,7 @@ export function Header({ t, lang, er, advisory }: Props) {
           </Link>
 
           <nav className="ml-auto hidden min-w-0 items-center xl:flex" aria-label={t.ui.mainNav}>
-            <ul className="flex items-center">
+            <ul className="flex items-center gap-0.5">
               {links.map((l) => {
                 const page = isPage(l.href);
                 const current = inSection(l.href, l.also);
@@ -154,12 +154,16 @@ export function Header({ t, lang, er, advisory }: Props) {
                     <Link
                       href={l.href}
                       aria-current={page ? "page" : current ? "true" : undefined}
-                      className={`relative flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-[14px] transition-colors ${
-                        current ? "font-bold text-ink" : "font-semibold text-muted hover:bg-mist hover:text-ink"
+                      className={`group relative flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 text-[15px] transition-colors ${
+                        current ? "font-bold text-blue" : "font-semibold text-ink hover:text-blue"
                       }`}
                     >
                       {l.label}
-                      {current ? <span aria-hidden="true" className="absolute inset-x-2 bottom-1 h-[3px] rounded-full bg-blue" /> : null}
+                      {/* Thin teal underline: always on the current section (with bold text, so not colour alone), on hover elsewhere. */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-2.5 bottom-1 h-0.5 rounded-full bg-blue transition-opacity ${current ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
+                      />
                     </Link>
                   </li>
                 );
@@ -172,7 +176,7 @@ export function Header({ t, lang, er, advisory }: Props) {
             <button
               type="button"
               onClick={switchLang}
-              className="hidden h-11 items-center gap-1.5 rounded-full border-[1.5px] border-field px-3.5 text-[15px] font-semibold text-ink transition hover:border-blue hover:bg-mist hover:text-blue md:inline-flex"
+              className="hidden h-11 items-center gap-1.5 rounded-full border-[1.5px] border-field bg-surface px-3.5 text-[15px] font-semibold text-ink transition hover:border-blue hover:bg-mist hover:text-blue md:inline-flex"
               aria-label={`${t.langSwitchShort}: ${t.langSwitchLabel}`}
               title={t.langSwitchLabel}
             >
@@ -198,7 +202,7 @@ export function Header({ t, lang, er, advisory }: Props) {
             <button
               ref={menuButtonRef}
               type="button"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-field text-ink transition hover:border-blue hover:text-blue xl:hidden"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-field bg-surface text-ink transition hover:border-blue hover:bg-mist hover:text-blue xl:hidden"
               onClick={toggleMenu}
               aria-expanded={open}
               aria-controls="mobile-nav"
@@ -284,32 +288,11 @@ function MenuLink({
       aria-current={page ? "page" : current ? "true" : undefined}
       className={`relative flex items-center justify-between gap-3 rounded-2xl px-4 transition-colors ${
         secondary ? "min-h-12 py-2.5 text-base" : "min-h-[52px] py-3 text-lg"
-      } ${current ? "bg-mist font-bold text-ink" : `${secondary ? "font-medium" : "font-semibold"} text-ink hover:bg-mist`}`}
+      } ${current ? "bg-mist font-bold text-blue" : `${secondary ? "font-medium" : "font-semibold"} text-ink hover:bg-mist hover:text-blue`}`}
     >
       {current ? <span aria-hidden="true" className="absolute inset-y-3 left-0 w-1 rounded-full bg-blue" /> : null}
       {label}
       <Icon name="chevron" size={20} className={current ? "text-blue" : "text-subtle"} />
     </Link>
   );
-}
-
-const LOGO_KEY = "mmcc-logo-bloom";
-// Decided once per page load, so every read during rendering gives the same answer.
-let bloomThisLoad: boolean | undefined;
-function firstVisit() {
-  if (bloomThisLoad === undefined) {
-    try {
-      bloomThisLoad = sessionStorage.getItem(LOGO_KEY) !== "1";
-      sessionStorage.setItem(LOGO_KEY, "1");
-    } catch {
-      bloomThisLoad = false;
-    }
-  }
-  return bloomThisLoad;
-}
-
-/** The MMCC emblem; its petals bloom open once per visit (static under reduced motion). */
-function HeaderLogo() {
-  const bloom = useClientValue(firstVisit);
-  return <LogoMark size={44} animated={bloom === true} className="h-10 w-10 shrink-0 sm:h-11 sm:w-11" />;
 }

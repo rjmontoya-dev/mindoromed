@@ -2,35 +2,39 @@
 
 /* ==========================================================================
    Colour tokens
-   Taken from the building: white facade, cobalt glass, navy signage, turquoise
-   emblem, red EMERGENCY lettering. Values are live CSS variables (not inlined)
-   so the public site can switch to dark mode. Every text/background pair is
-   checked by `node scripts/contrast.mjs` (WCAG 2.2: body text 7:1 or better,
-   UI components 3:1 or better). Keep the values there and here in step.
+   Palette: aqua #9FE7F5, teal #429EBD, deep navy #053F5C, amber #F7AD19
+   (the client's chosen palette), plus the red EMERGENCY lettering from the
+   building. The pure palette hues are used for fills, icons and large shapes;
+   text and buttons use darker steps of the same hues so every pair meets
+   WCAG 2.2 AA. Values are live CSS variables (not inlined) so the public site
+   can switch to dark mode. Every pair is checked by
+   `node scripts/contrast.mjs`. Keep the values there and here in step.
    ========================================================================== */
 @theme {
   /* Text */
-  --color-ink: #0a1428; /* headings and body text */
-  --color-muted: #3f4b63; /* paragraphs, secondary text (8.7:1 on white) */
-  --color-subtle: #5a6680; /* captions and meta (5.8:1 on white) */
+  --color-ink: #082f45; /* headings and body text (13:1 on page) */
+  --color-muted: #35566a; /* paragraphs, secondary text (7.4:1 on page) */
+  --color-subtle: #52707f; /* captions and meta (5:1 on page) */
 
   /* Surfaces */
-  --color-cloud: #f6f8fc; /* page */
+  --color-cloud: #f4fafc; /* page */
   --color-surface: #ffffff; /* cards, header, panels */
-  --color-mist: #eef4ff; /* tinted panels */
-  --color-glass: #d6e9ff; /* soft blue fills */
-  --color-line: #dce3ee; /* decorative borders and dividers */
-  --color-field: #7a869e; /* form field borders (3:1) */
+  --color-mist: #e6f6fa; /* aqua-tinted panels */
+  --color-glass: #c9f0f8; /* soft aqua fills */
+  --color-line: #d3e7ee; /* decorative borders and dividers */
+  --color-field: #6a8896; /* form field and chip borders (3:1) */
 
   /* Brand and action */
-  --color-blue: #1d4fc4; /* text-safe accent: links, eyebrows, icons */
-  --color-action: #1d4fc4; /* primary button background (white label 7:1) */
-  --color-ring: #1d4fc4; /* focus ring */
-  --color-cobalt-deep: #173f9e; /* deep blue fills, gradient ends */
-  --color-navy: #0e2350; /* deep bands (both modes) */
-  --color-navy-soft: #1b3a7a;
-  --color-sky: #47b3f5; /* decorative only */
-  --color-teal: #1fb5c3; /* emblem, decorative only */
+  --color-blue: #176685; /* text-safe teal: links, eyebrows, icons (6:1) */
+  --color-action: #176685; /* primary button background (white label 6.4:1) */
+  --color-ring: #176685; /* focus ring */
+  --color-cobalt-deep: #053f5c; /* hover, gradient ends */
+  --color-navy: #053f5c; /* palette deep navy: bands (both modes) */
+  --color-navy-soft: #0a5577;
+  --color-sky: #429ebd; /* palette teal: decorative fills only */
+  --color-teal: #429ebd; /* palette teal: decorative fills only */
+  --color-aqua: #9fe7f5; /* palette aqua: decorative fills only */
+  --color-amber: #f7ad19; /* palette amber: highlight fills, amber button */
 
   /* Status (always paired with text or an icon) */
   --color-er: #c42b34; /* ER button background (white label 5.6:1) */
@@ -39,12 +43,12 @@
   --color-mint: #19c39c; /* "open" dot, decorative */
   --color-mint-soft: #e2f8f1;
   --color-ok: #0a6b52; /* success / open text */
-  --color-gold: #f6b43c; /* stars, decorative */
+  --color-gold: #f7ad19; /* stars, decorative */
   --color-gold-deep: #8a5300; /* amber text */
 
-  --shadow-soft: 0 1px 2px rgb(10 20 40 / 0.04), 0 6px 16px -6px rgb(10 20 40 / 0.06), 0 18px 40px -20px rgb(23 63 158 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(10 20 40 / 0.04), 0 12px 24px -10px rgb(10 20 40 / 0.08), 0 32px 64px -28px rgb(23 63 158 / 0.28);
-  --shadow-glow: 0 0 0 1px rgb(71 179 245 / 0.25), 0 20px 60px -20px rgb(31 91 216 / 0.55);
+  --shadow-soft: 0 1px 2px rgb(5 63 92 / 0.04), 0 6px 16px -6px rgb(5 63 92 / 0.07), 0 18px 40px -20px rgb(5 63 92 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(5 63 92 / 0.05), 0 12px 24px -10px rgb(5 63 92 / 0.1), 0 32px 64px -28px rgb(5 63 92 / 0.3);
+  --shadow-glow: 0 0 0 1px rgb(66 158 189 / 0.25), 0 20px 60px -20px rgb(5 63 92 / 0.5);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -53,7 +57,6 @@
   --animate-rise: rise 0.6s var(--ease-out-soft) both;
   --animate-fade: fade 0.4s ease both;
   --animate-shimmer: shimmer 2.4s linear infinite;
-  --animate-bloom: bloom 1.6s var(--ease-spring) both;
   /* Kept for older markup; no longer moves (decorative motion removed). */
   --animate-float: none;
   --animate-drift: none;
@@ -72,52 +75,52 @@
 @media (prefers-color-scheme: dark) {
   html:not([data-site-theme="light"]) .site-root {
     color-scheme: dark;
-    --color-ink: #eef2f9;
-    --color-muted: #c3ccdc;
-    --color-subtle: #a3afc4;
-    --color-cloud: #0b1220;
-    --color-surface: #121b2d;
-    --color-mist: #18243b;
-    --color-glass: #1e3256;
-    --color-line: #27344d;
-    --color-field: #6e7d98;
-    --color-blue: #9bbcff;
-    --color-action: #2f5fd0;
-    --color-ring: #7da6ff;
-    --color-cobalt-deep: #1e46a8;
-    --color-navy-soft: #2a4a8f;
-    --color-sky: #5eb8f5;
+    --color-ink: #eaf6fa;
+    --color-muted: #bcd3dd;
+    --color-subtle: #98b4c1;
+    --color-cloud: #061a26;
+    --color-surface: #0b2534;
+    --color-mist: #0f2f42;
+    --color-glass: #154058;
+    --color-line: #1e4357;
+    --color-field: #6a90a2;
+    --color-blue: #7fd3ea;
+    --color-action: #1f7799;
+    --color-ring: #7fd3ea;
+    --color-cobalt-deep: #176685;
+    --color-navy-soft: #0e4d6c;
+    --color-sky: #5fc3e0;
     --color-er-text: #ff8a8f;
     --color-er-soft: #3a1418;
-    --color-mint-soft: #10352c;
+    --color-mint-soft: #0f3a33;
     --color-ok: #5fe0bd;
-    --color-gold-deep: #f6c46a;
+    --color-gold-deep: #f7c25a;
     --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
     --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
   }
 }
 html[data-site-theme="dark"] .site-root {
   color-scheme: dark;
-  --color-ink: #eef2f9;
-  --color-muted: #c3ccdc;
-  --color-subtle: #a3afc4;
-  --color-cloud: #0b1220;
-  --color-surface: #121b2d;
-  --color-mist: #18243b;
-  --color-glass: #1e3256;
-  --color-line: #27344d;
-  --color-field: #6e7d98;
-  --color-blue: #9bbcff;
-  --color-action: #2f5fd0;
-  --color-ring: #7da6ff;
-  --color-cobalt-deep: #1e46a8;
-  --color-navy-soft: #2a4a8f;
-  --color-sky: #5eb8f5;
+  --color-ink: #eaf6fa;
+  --color-muted: #bcd3dd;
+  --color-subtle: #98b4c1;
+  --color-cloud: #061a26;
+  --color-surface: #0b2534;
+  --color-mist: #0f2f42;
+  --color-glass: #154058;
+  --color-line: #1e4357;
+  --color-field: #6a90a2;
+  --color-blue: #7fd3ea;
+  --color-action: #1f7799;
+  --color-ring: #7fd3ea;
+  --color-cobalt-deep: #176685;
+  --color-navy-soft: #0e4d6c;
+  --color-sky: #5fc3e0;
   --color-er-text: #ff8a8f;
   --color-er-soft: #3a1418;
-  --color-mint-soft: #10352c;
+  --color-mint-soft: #0f3a33;
   --color-ok: #5fe0bd;
-  --color-gold-deep: #f6c46a;
+  --color-gold-deep: #f7c25a;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
 }
@@ -127,11 +130,11 @@ html[data-site-theme="light"] .site-root {
 
 /* Match the page behind overscroll to the site's theme. */
 html[data-site-theme="dark"] body:has(.site-root) {
-  background: #0b1220;
+  background: #061a26;
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-site-theme="light"]) body:has(.site-root) {
-    background: #0b1220;
+    background: #061a26;
   }
 }
 
@@ -151,10 +154,6 @@ html[data-site-theme="dark"] body:has(.site-root) {
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }
 }
-@keyframes bloom {
-  from { opacity: 0; transform: scale(0.4) rotate(-40deg); }
-  to { opacity: 1; transform: scale(1) rotate(0); }
-}
 
 /* ==========================================================================
    Base
@@ -166,11 +165,13 @@ html {
   /* WCAG 2.4.11: keep focused or scrolled-to elements clear of the 72px sticky
      header and the fixed phone action bar / chat and tour launchers. */
   scroll-padding-top: 88px;
-  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  /* Phones: the tour button sits above the chat button above the action bar (~212px). */
+  scroll-padding-bottom: calc(13.5rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 768px) {
   html {
-    scroll-padding-bottom: 5.5rem;
+    /* Tour button stacked above the chat button (~148px). */
+    scroll-padding-bottom: 9.5rem;
   }
 }
 
@@ -213,7 +214,8 @@ h1, h2, h3 {
 /* On deep blue bands the ring switches to white. */
 .on-dark :focus-visible,
 .hero-bg :focus-visible,
-.surface-deep :focus-visible {
+.surface-deep :focus-visible,
+.surface-teal :focus-visible {
   outline-color: #ffffff;
 }
 
@@ -258,32 +260,41 @@ h1, h2, h3 {
 @utility btn-primary {
   background: var(--color-action);
   color: #ffffff;
-  box-shadow: 0 10px 24px -12px rgb(29 79 196 / 0.7);
+  box-shadow: 0 10px 24px -12px rgb(5 63 92 / 0.6);
   &:hover {
     background: var(--color-cobalt-deep);
-    box-shadow: 0 14px 30px -12px rgb(29 79 196 / 0.75);
+    box-shadow: 0 14px 30px -12px rgb(5 63 92 / 0.7);
   }
 }
 
-/* White solid button for deep blue bands. Stays white in dark mode. */
+/* White solid button for deep navy bands. Stays white in dark mode. */
 @utility btn-light {
   background: #ffffff;
-  color: #0a1428;
-  box-shadow: 0 12px 28px -14px rgb(10 20 40 / 0.55);
+  color: #082f45;
+  box-shadow: 0 12px 28px -14px rgb(5 63 92 / 0.55);
   &:hover {
-    background: #eef4ff;
-    color: #173f9e;
+    background: #e6f6fa;
+    color: #053f5c;
   }
 }
 
-/* Kept for older markup: same as btn-light. */
-@utility btn-gold {
-  background: #ffffff;
-  color: #0a1428;
-  box-shadow: 0 12px 28px -14px rgb(10 20 40 / 0.55);
+/* Palette amber with a deep navy label (7.3:1). Same in both modes. */
+@utility btn-amber {
+  background: #f7ad19;
+  color: #082f45;
+  box-shadow: 0 12px 28px -14px rgb(138 83 0 / 0.6);
   &:hover {
-    background: #eef4ff;
-    color: #173f9e;
+    background: #ffbe3d;
+  }
+}
+
+/* Kept for older markup: same as btn-amber. */
+@utility btn-gold {
+  background: #f7ad19;
+  color: #082f45;
+  box-shadow: 0 12px 28px -14px rgb(138 83 0 / 0.6);
+  &:hover {
+    background: #ffbe3d;
   }
 }
 
@@ -434,21 +445,28 @@ h1, h2, h3 {
   -webkit-backdrop-filter: blur(16px);
 }
 
-/* Deep cobalt band (loader, chat header, CTA band). White text on it is 6.2:1 at the lightest
-   point (#245FB6, sky radial over the gradient end) and 9:1 or better elsewhere. */
+/* Deep navy band (chat header, CTA band, emergency card). White text on it
+   is 5:1 at the lightest point (#1F7799, teal radial over the gradient end)
+   and 9:1 or better elsewhere. */
 .hero-bg {
   color: #ffffff;
   background:
-    radial-gradient(48rem 32rem at 82% 18%, rgb(71 179 245 / 0.28), transparent 60%),
-    linear-gradient(135deg, #0a1a44 0%, #102a6c 55%, #173f9e 100%);
+    radial-gradient(48rem 32rem at 85% 15%, rgb(66 158 189 / 0.3), transparent 60%),
+    linear-gradient(135deg, #04324a 0%, #053f5c 55%, #0a5577 100%);
 }
 
 /* Dark section background (packages band, footer). */
 .surface-deep {
   color: #ffffff;
   background:
-    radial-gradient(60rem 30rem at 100% 0%, rgb(29 79 196 / 0.35), transparent 60%),
-    linear-gradient(180deg, #0a1633 0%, #0c1e49 100%);
+    radial-gradient(60rem 30rem at 100% 0%, rgb(66 158 189 / 0.22), transparent 60%),
+    linear-gradient(180deg, #053f5c 0%, #04324a 100%);
+}
+
+/* Navy-to-teal band for figures and highlights (white text 5:1 or better). */
+.surface-teal {
+  color: #ffffff;
+  background: linear-gradient(110deg, #053f5c 0%, #0a5577 45%, #176685 100%);
 }
 
 /* Light section background with soft colour. */

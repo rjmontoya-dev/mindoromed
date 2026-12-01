@@ -119,7 +119,7 @@ export function DoctorDirectory({ doctors, departments, initialId, lang, phone }
         role="search"
         aria-label={fil ? "Salain ang mga doktor" : "Filter doctors"}
         onSubmit={(e) => e.preventDefault()}
-        className="card relative z-20 -mt-8 mb-8 p-4 md:p-5 lg:bg-surface/95 lg:backdrop-blur-xl [@media(min-width:1024px)_and_(min-height:900px)]:sticky [@media(min-width:1024px)_and_(min-height:900px)]:top-[84px]"
+        className="card relative z-20 -mt-8 mb-8 !rounded-3xl p-4 shadow-lift md:p-6 lg:bg-surface/95 lg:backdrop-blur-xl [@media(min-width:1024px)_and_(min-height:900px)]:sticky [@media(min-width:1024px)_and_(min-height:900px)]:top-[84px]"
       >
         <div className="grid items-end gap-4 md:grid-cols-[1.4fr_1fr_auto]">
           <div>
@@ -144,7 +144,7 @@ export function DoctorDirectory({ doctors, departments, initialId, lang, phone }
               {specialties.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[0.9rem] border-[1.5px] border-field bg-surface px-4 text-[15px] font-semibold text-ink transition hover:border-blue">
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[0.9rem] border-[1.5px] border-field bg-surface px-4 text-base font-semibold text-ink transition hover:border-blue hover:bg-mist">
             <input type="checkbox" checked={hmoOnly} onChange={(e) => setHmoOnly(e.target.checked)} className="h-5 w-5 shrink-0 accent-action" />
             {fil ? "Tumatanggap ng HMO" : "Accepts HMO"}
           </label>
@@ -177,7 +177,7 @@ export function DoctorDirectory({ doctors, departments, initialId, lang, phone }
       </form>
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] font-semibold text-muted" role="status" aria-live="polite" aria-atomic="true">
+        <p className="text-base font-semibold text-muted" role="status" aria-live="polite" aria-atomic="true">
           {list.length} {fil ? "doktor" : list.length === 1 ? "doctor" : "doctors"}
           {filtered ? <span className="visually-hidden"> {fil ? "ang tugma sa filter" : "match your filters"}</span> : null}
         </p>
@@ -201,17 +201,17 @@ export function DoctorDirectory({ doctors, departments, initialId, lang, phone }
                     setSelected(d);
                   }}
                   aria-haspopup="dialog"
-                  className="card group flex w-full flex-col p-5 text-left transition hover:-translate-y-0.5 hover:border-blue hover:shadow-lift md:p-6"
+                  className="card group flex w-full flex-col !rounded-3xl p-5 text-left transition hover:-translate-y-0.5 hover:border-blue hover:shadow-lift md:p-6"
                 >
                   <span className="flex items-start gap-4">
-                    <span aria-hidden="true" className="flex shrink-0"><DoctorAvatar doctor={d} size={68} /></span>
+                    <span aria-hidden="true" className="flex shrink-0 rounded-full bg-surface p-1 ring-1 ring-line"><DoctorAvatar doctor={d} size={64} /></span>
                     <span className="min-w-0">
                       <span id={`${cardId}-name`} className="block text-lg font-bold leading-snug text-ink group-hover:text-blue">{d.name}</span>
-                      <span id={`${cardId}-spec`} className="mt-1 block text-[15px] font-semibold text-blue">{d.specialty}</span>
-                      <span className="mt-0.5 block text-sm text-subtle">{d.credentials}</span>
+                      <span id={`${cardId}-spec`} className="mt-1 block text-base font-semibold text-blue">{d.specialty}</span>
+                      <span className="mt-0.5 block text-base text-subtle">{d.credentials}</span>
                     </span>
                   </span>
-                  <span className="mt-4 grid gap-1.5 text-base text-muted">
+                  <span className="mt-4 grid gap-1.5 rounded-2xl bg-mist/70 p-3 text-base text-muted">
                     {scheduleLines(d.schedule).map((s) => (
                       <span key={s.days} className="flex items-start gap-2">
                         <Icon name="calendar" size={16} className="mt-1 shrink-0 text-blue" />
@@ -232,8 +232,11 @@ export function DoctorDirectory({ doctors, departments, initialId, lang, phone }
                       </span>
                     ) : null}
                   </span>
-                  <span className="mt-5 inline-flex items-center gap-1.5 border-t border-line pt-4 text-[15px] font-bold text-blue">
-                    <span id={`${cardId}-view`}>{fil ? "Tingnan ang profile" : "View profile"}</span> <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-0.5" />
+                  <span className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 text-base font-bold text-blue">
+                    <span id={`${cardId}-view`}>{fil ? "Tingnan ang profile" : "View profile"}</span>
+                    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-action text-white transition-transform group-hover:translate-x-0.5">
+                      <Icon name="arrow" size={16} />
+                    </span>
                   </span>
                 </button>
               </li>

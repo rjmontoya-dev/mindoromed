@@ -191,6 +191,18 @@ function errorText(status: Status, fil: boolean) {
   return status.message ?? (fil ? "Hindi naipadala. Suriin ang internet at subukang muli, o tawagan kami." : "We could not send this. Check your connection and try again, or call us.");
 }
 
+/** Form title row: a tinted icon tile beside the heading and its instruction line. */
+function FormHeader({ icon, children }: { icon: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-4 border-b border-line pb-6">
+      <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mist text-blue ring-1 ring-line">
+        <Icon name={icon} size={24} />
+      </span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
 /** One option in a radio group, styled as a tappable tile. State shows as fill and a check icon. */
 const optionTile =
   "group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-field bg-surface px-3 font-semibold text-ink transition hover:border-blue has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-white has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid";
@@ -284,10 +296,10 @@ export function AppointmentForm({
       }}
     >
       <Honeypot />
-      <div>
+      <FormHeader icon="calendar">
         <h2 id="ap-title" className="text-2xl font-extrabold">{fil ? "Ang inyong request" : "Your request"}</h2>
         <p className="mt-1 text-[17px] text-muted">{fil ? "Lahat ng field ay kailangan maliban kung may nakasulat na opsyonal." : "All fields are required unless marked optional."}</p>
-      </div>
+      </FormHeader>
 
       {(form.tried && form.summary.length) || serverError ? (
         <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
@@ -412,10 +424,10 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
       }}
     >
       <Honeypot />
-      <div>
+      <FormHeader icon="chat">
         <h2 id="fb-title" className="text-2xl font-extrabold">{fil ? "Ang inyong mensahe" : "Your message"}</h2>
         <p className="mt-1 text-[17px] text-muted">{fil ? "Ang mensahe lang ang kailangan. Opsyonal ang iba." : "Only the message is required. Everything else is optional."}</p>
-      </div>
+      </FormHeader>
 
       {(form.tried && form.summary.length) || serverError ? (
         <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
@@ -423,7 +435,7 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
 
       <fieldset>
         <legend className="label">{fil ? "Uri ng mensahe" : "What kind of message?"}</legend>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {types.map(([v, l, icon], i) => (
             <label key={v} className={`${optionTile} flex-col !gap-1.5 rounded-2xl p-4`}>
               <input type="radio" name="type" value={v} defaultChecked={i === 0} className="sr-only" />
@@ -463,7 +475,7 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
         </div>
       </fieldset>
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
         <Field id="fb-dep" need="optional" fil={fil} label={fil ? "Departamento" : "Department"}>
           {(a) => (
             <select {...a} name="department" className="field" defaultValue="General">

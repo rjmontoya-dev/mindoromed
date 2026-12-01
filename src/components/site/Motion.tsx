@@ -135,7 +135,7 @@ export function Tilt({ children, className = "", max = TILT_LIMIT }: { children:
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 motion-reduce:hidden group-hover:opacity-100"
-        style={{ background: "radial-gradient(24rem circle at var(--mx, 50%) var(--my, 50%), rgb(75 163 217 / 0.1), transparent 45%)" }}
+        style={{ background: "radial-gradient(24rem circle at var(--mx, 50%) var(--my, 50%), rgb(66 158 189 / 0.1), transparent 45%)" }}
       />
     </div>
   );

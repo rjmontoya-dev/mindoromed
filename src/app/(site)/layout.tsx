@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const { lang, t } = await getDict();
-  const { settings } = readDb();
+  const { settings, services } = readDb();
   const er = settings.phones.find((p) => p.emergency) ?? settings.phones[0];
 
   return (
@@ -28,11 +28,11 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <Footer t={t} settings={settings} />
+      <Footer t={t} lang={lang} settings={settings} services={services} />
 
       {/* Phone action bar: the three things a worried visitor needs first. */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 gap-1 border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(10_20_40/0.35)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 gap-1 border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(5_63_92/0.35)] md:hidden"
         aria-label={t.ui.quickActions}
       >
         <a href={`tel:${er.tel}`} className="my-1.5 flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl bg-er px-1 text-center text-sm font-bold leading-tight text-white">
@@ -50,7 +50,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         </Link>
       </nav>
 
-      {/* The tour button sits under the open chat panel, so it hides while the chat is open. */}
+      {/* Bottom-right stack: the round 3D tour button sits directly above the chat
+          button. The open chat panel covers that corner, so the tour button hides
+          while the chat is open. */}
       <HideWhileChatOpen>
         <TourLauncher lang={lang} />
       </HideWhileChatOpen>

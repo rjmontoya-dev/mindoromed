@@ -50,7 +50,7 @@ export function ThemeToggle({ lang = "en", className = "" }: { lang?: "en" | "fi
         setPicked(next);
         apply(next);
       }}
-      className={`grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-field text-ink transition hover:border-blue hover:text-blue ${className}`}
+      className={`grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-field bg-surface text-ink transition hover:border-blue hover:bg-mist hover:text-blue ${className}`}
       aria-label={`${label}. ${lang === "fil" ? "Pindutin para palitan" : "Press to change"}`}
       title={label}
     >

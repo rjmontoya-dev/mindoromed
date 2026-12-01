@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { LogoMark } from "../three/LogoMark";
+import { BrandLogo } from "./BrandLogo";
 import { Icon } from "./Icon";
+import { useEscDismiss } from "./useEscDismiss";
 import type { ChatCard, ChatReply } from "@/lib/agents/types";
 import type { Lang } from "@/lib/i18n";
 
@@ -117,6 +118,7 @@ export function ChatWidget({ lang, erTel, erDisplay }: { lang: Lang; erTel: stri
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const launcherLabel = useEscDismiss();
   const panelRef = useRef<HTMLElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
   const messagesRef = useRef<Msg[]>([]);
@@ -251,14 +253,15 @@ export function ChatWidget({ lang, erTel, erDisplay }: { lang: Lang; erTel: stri
 
   return (
     <>
-      {/* Launcher. Sits above the phone quick-action bar; the nudge sits above the
-          launcher, clear of the 3D tour button to its left. */}
+      {/* Launcher. Sits above the phone quick-action bar, with the round 3D tour
+          button stacked directly above it (Tour.tsx; keep the offsets in step).
+          The nudge opens to the left of the launcher, clear of the tour button. */}
       <div
         inert={open}
         className={`fixed bottom-[calc(88px+env(safe-area-inset-bottom))] right-4 z-[60] md:bottom-6 md:right-6 ${open ? "pointer-events-none opacity-0" : "opacity-100"} transition-opacity duration-200`}
       >
         {nudge ? (
-          <div className="absolute bottom-full right-0 mb-4 hidden w-max max-w-[240px] items-start gap-1 rounded-2xl rounded-br-sm border border-line bg-surface py-1.5 pl-4 pr-1 text-ink shadow-lift sm:flex" style={{ animation: "fade 0.3s ease both" }}>
+          <div className="absolute bottom-0 right-full mr-3 hidden w-max max-w-[240px] items-start gap-1 rounded-2xl rounded-br-sm border border-line bg-surface py-1.5 pl-4 pr-1 text-ink shadow-lift sm:flex" style={{ animation: "fade 0.3s ease both" }}>
             <button type="button" onClick={openChat} className="min-h-11 py-1.5 text-left text-[15px] font-semibold leading-snug">
               {c.nudge}
             </button>
@@ -274,10 +277,20 @@ export function ChatWidget({ lang, erTel, erDisplay }: { lang: Lang; erTel: stri
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls="mmcc-chat-panel"
-          className="relative grid h-14 w-14 place-items-center rounded-full bg-action text-white shadow-lift ring-4 ring-surface transition-transform hover:scale-[1.04] active:scale-95"
+          className="group relative grid h-14 w-14 place-items-center rounded-full bg-action text-white shadow-lift ring-4 ring-surface transition hover:scale-[1.04] hover:bg-cobalt-deep active:scale-95"
           aria-label={c.title}
+          {...launcherLabel.handlers}
         >
           <Icon name="chat" size={26} />
+          {/* Visible label on hover and keyboard focus (desktop), matching the tour button above. Esc hides it. */}
+          {nudge ? null : (
+            <span
+              aria-hidden="true"
+              className={`invisible absolute right-full top-1/2 mr-4 -translate-y-1/2 whitespace-nowrap rounded-full bg-navy px-3.5 py-1.5 text-[15px] font-semibold text-white opacity-0 shadow-lift transition-opacity max-md:hidden ${launcherLabel.hidden ? "" : "group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"}`}
+            >
+              {c.title}
+            </span>
+          )}
         </button>
       </div>
 
@@ -294,9 +307,8 @@ export function ChatWidget({ lang, erTel, erDisplay }: { lang: Lang; erTel: stri
         style={{ visibility: open ? "visible" : "hidden" }}
       >
         <header className="hero-bg relative flex items-center gap-3 px-4 py-3.5 text-white sm:px-5 [@media(max-height:500px)]:py-2">
-          <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white">
-            <LogoMark size={34} />
-          </span>
+          {/* Real MMCC emblem on a white disc; decorative next to the visible title. */}
+          <BrandLogo size={44} className="ring-2 ring-white/30" />
           <div className="min-w-0 flex-1">
             <h2 id="mmcc-chat-title" className="text-lg font-bold leading-tight">{c.title}</h2>
             <p className="text-base leading-snug text-white/85 [@media(max-height:500px)]:hidden">{c.sub}</p>
@@ -409,8 +421,8 @@ function Bubble({ role, children, emergency, copy }: { role: "user" | "assistant
   }
   return (
     <div className="flex items-start gap-2">
-      <span aria-hidden="true" className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white">
-        <LogoMark size={22} />
+      <span aria-hidden="true" className="mt-1 shrink-0">
+        <BrandLogo size={32} className="border border-line" />
       </span>
       {emergency ? (
         <div className="max-w-[85%] rounded-2xl rounded-tl-md border-[1.5px] border-er-text bg-er-soft px-4 py-2.5 text-base leading-relaxed text-er-text">
