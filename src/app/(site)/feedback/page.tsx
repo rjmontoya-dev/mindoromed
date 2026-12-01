@@ -18,7 +18,7 @@ export default async function FeedbackPage() {
         title={fil ? "Gusto naming marinig kayo" : "We want to hear from you"}
         lead={fil ? "Papuri, reklamo o mungkahi, diretso sa aming pamunuan. Pribado ito at hindi ipo-post." : "Compliments, concerns or ideas go straight to hospital management. Your message is private and never posted publicly."}
       />
-      <section className="container-page max-w-4xl py-16">
+      <section aria-label={fil ? "Form ng feedback" : "Feedback form"} className="container-page max-w-4xl py-16 md:py-24">
         <FeedbackForm departments={departments} fil={fil} />
       </section>
     </>

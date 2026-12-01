@@ -1,42 +1,50 @@
 import type { ReactNode } from "react";
-import { LogoMark } from "../three/LogoMark";
 import type { Doctor } from "@/lib/types";
 
-export function SectionHeading({ kicker, title, lead, align = "left", dark = false }: { kicker: string; title: ReactNode; lead?: ReactNode; align?: "left" | "center"; dark?: boolean }) {
+export function SectionHeading({ kicker, title, lead, align = "left", dark = false, id }: { kicker: string; title: ReactNode; lead?: ReactNode; align?: "left" | "center"; dark?: boolean; id?: string }) {
   return (
     <div className={`reveal max-w-2xl ${align === "center" ? "mx-auto text-center" : ""}`}>
       <p className={`eyebrow ${dark ? "!text-sky" : ""}`}>
-        <span className={`h-px w-6 ${dark ? "bg-sky" : "bg-blue"}`} />
+        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dark ? "bg-sky" : "bg-blue"}`} />
         {kicker}
       </p>
-      <h2 className={`mt-3 text-[clamp(1.8rem,3.6vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight ${dark ? "text-white" : "text-ink"}`}>{title}</h2>
-      {lead ? <p className={`mt-4 text-[17px] leading-relaxed ${dark ? "text-white/70" : "text-muted"}`}>{lead}</p> : null}
+      <h2 id={id} className={`mt-3 text-[clamp(1.875rem,3.6vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.03em] ${dark ? "text-white" : "text-ink"}`}>{title}</h2>
+      {lead ? <p className={`mt-4 max-w-[62ch] text-lg leading-relaxed ${align === "center" ? "mx-auto" : ""} ${dark ? "text-white/85" : "text-muted"}`}>{lead}</p> : null}
     </div>
   );
 }
 
-/** Dark banner at the top of inner pages. */
+/** Calm, solid banner at the top of inner pages (light and dark). */
 export function PageHero({ kicker, title, lead, children }: { kicker: string; title: ReactNode; lead?: ReactNode; children?: ReactNode }) {
   return (
-    <section className="hero-bg relative overflow-hidden text-white">
-      <div className="petal-pattern absolute inset-0 opacity-40" />
-      <LogoMark size={460} className="pointer-events-none absolute -right-28 top-1/2 -translate-y-1/2 opacity-[0.09] animate-float" />
-      <div className="container-page relative py-16 md:py-24">
-        <p className="eyebrow !text-sky" style={{ animation: "rise 0.6s var(--ease-out-soft) both" }}>
-          <span className="h-px w-6 bg-sky" /> {kicker}
+    <section aria-labelledby="page-hero-title" className="relative isolate overflow-hidden border-b border-line bg-mist">
+      {/* Static, low-opacity colour; too faint to affect text contrast */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <span className="orb -right-24 -top-32 h-[26rem] w-[26rem] bg-sky/15" />
+        <span className="orb -left-32 top-10 h-[22rem] w-[22rem] bg-blue/10" />
+      </div>
+      <div className="container-page relative py-14 md:py-20">
+        <p className="eyebrow">
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue" /> {kicker}
         </p>
-        <h1 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,3.75rem)] font-extrabold leading-[1.04] tracking-tight" style={{ animation: "rise 0.7s var(--ease-out-soft) 0.08s both" }}>
+        <h1 id="page-hero-title" className="mt-4 max-w-3xl text-[clamp(2.25rem,5vw,3.75rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-ink">
           {title}
         </h1>
-        {lead ? (
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75" style={{ animation: "rise 0.7s var(--ease-out-soft) 0.16s both" }}>
-            {lead}
-          </p>
-        ) : null}
-        {children ? <div className="mt-8" style={{ animation: "rise 0.7s var(--ease-out-soft) 0.24s both" }}>{children}</div> : null}
+        {lead ? <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted">{lead}</p> : null}
+        {children ? <div className="mt-8">{children}</div> : null}
       </div>
     </section>
   );
+}
+
+/** Pill link used in light banners (jump links, filters). 44px tall via the chip utility. */
+export const heroChip = "chip shadow-soft hover:border-blue hover:text-blue";
+/** Selected filter: filled. Pair it with aria-current on the link so the state is not colour alone. */
+export const heroChipActive = "chip !border-action !bg-action !text-white shadow-soft";
+
+/** Accent word inside a heading. */
+export function Accent({ children }: { children: ReactNode }) {
+  return <span className="font-serif font-normal italic text-blue">{children}</span>;
 }
 
 /** Illustrated avatar so no real person's photo is presented as an MMCC doctor. */
@@ -46,14 +54,14 @@ export function DoctorAvatar({ doctor, size = 88 }: { doctor: Pick<Doctor, "avat
     <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`Illustration for ${doctor.name}`} className="shrink-0">
       <defs>
         <linearGradient id={`bg-${doctor.name.length}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#dcefff" />
-          <stop offset="1" stopColor="#b9dcf4" />
+          <stop offset="0" stopColor="#eef4ff" />
+          <stop offset="1" stopColor="#cfe2ff" />
         </linearGradient>
       </defs>
       <rect width="100" height="100" rx="50" fill={`url(#bg-${doctor.name.length})`} />
       {hairStyle === "long" ? <path d="M27 44c0-18 10-27 23-27s23 9 23 27v30H27z" fill={hair} /> : null}
       <path d="M18 100c2-18 15-26 32-26s30 8 32 26z" fill={coat} stroke="#c9dcee" />
-      <path d="M43 74l7 12 7-12" fill="#1a6fb5" />
+      <path d="M43 74l7 12 7-12" fill="#1f5bd8" />
       <path d="M40 74l10 18 10-18" fill="none" stroke="#c9dcee" />
       <path d="M33 84c0 6 4 9 8 9" fill="none" stroke="#1b2a6b" strokeWidth="2" strokeLinecap="round" />
       <circle cx="41" cy="94" r="2.5" fill="#1b2a6b" />

@@ -64,6 +64,7 @@ export function Icon({ name, size = 20, className, strokeWidth = 1.8 }: { name: 
       strokeLinejoin="round"
       className={className}
       aria-hidden="true"
+      focusable="false"
     >
       <path d={d} />
     </svg>

@@ -203,7 +203,7 @@ export function buildSeed(now = new Date()): Db {
       mapQuery: "Mindoro Medical Center-Calapan, Masipit, Calapan City",
       visitingHours: "10:00 AM to 12:00 noon and 4:00 PM to 8:00 PM daily. Two visitors per patient at a time.",
       advisory: {
-        active: true,
+        active: false,
         level: "info",
         text: "Our emergency room, laboratory and pharmacy are open 24 hours through the holidays.",
       },

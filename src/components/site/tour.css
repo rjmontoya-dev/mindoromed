@@ -1,0 +1,138 @@
+/* Labels drawn over the 3D tour (positioned by Three.js CSS2DRenderer).
+   The renderer sets an inline `transform` on these elements to place them, so never animate
+   `transform` here: use opacity and the separate `scale` property only.
+   Colours come from the site tokens, so the labels follow the light/dark theme. */
+
+.tour-zone {
+  pointer-events: none;
+  max-width: 12.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 10px 30px -12px rgb(10 20 40 / 0.4);
+  color: var(--color-ink);
+  font: 600 14px/1.3 var(--font-jakarta), system-ui, sans-serif;
+  text-align: center;
+  animation: tour-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tour-zone strong {
+  display: block;
+  font-weight: 800;
+  font-size: 14px;
+}
+.tour-zone span {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.tour-hotspot {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-field);
+  box-shadow: 0 10px 26px -10px rgb(10 20 40 / 0.5);
+  color: var(--color-ink);
+  font: 700 14px/1.2 var(--font-jakarta), system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: scale 0.2s, border-color 0.2s;
+}
+.tour-hotspot:hover {
+  scale: 1.04;
+  border-color: var(--color-blue);
+}
+.tour-hotspot:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+/* Place names that are not buttons: no pointer, no hover. */
+.tour-hotspot--label {
+  pointer-events: none;
+  cursor: default;
+  border-color: var(--color-line);
+}
+.tour-hotspot i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-action);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-action) 25%, transparent);
+}
+.tour-hotspot--label i {
+  background: var(--color-subtle);
+  box-shadow: none;
+}
+
+@keyframes tour-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Phones: the plan is small, so labels show the zone name only (the story card lists the floor). */
+@media (max-width: 639px) {
+  .tour-zone {
+    max-width: 9.5rem;
+    padding: 0.35rem 0.55rem;
+  }
+  .tour-zone span {
+    display: none;
+  }
+}
+
+/* Short screens (landscape phones, small laptop windows). These plain rules sit outside Tailwind's
+   utilities layer, so they win over the panel's utility classes inside these queries. */
+@media (max-height: 500px) {
+  /* A compact story card that leaves room for the 3D scene; the model note is dropped. */
+  .tour-card-panel {
+    max-height: 45dvh;
+    padding: 0.75rem 1rem;
+  }
+  .tour-card-note {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (max-width: 767px) {
+  /* Landscape phones: the card sits bottom-left and the scene gets the space to its right. */
+  .tour-card {
+    right: auto;
+    width: min(26rem, 52%);
+  }
+  /* Beside the scene it can be taller, down to just under the floor row. */
+  .tour-card-panel {
+    max-height: calc(100dvh - 8.5rem);
+  }
+}
+@media (max-height: 500px) and (min-width: 768px) {
+  /* The floor rail turns into a row under the Close button, so it never runs into it. */
+  .tour-rail {
+    flex-direction: row;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-zone {
+    animation: none;
+  }
+  .tour-hotspot {
+    transition: none;
+  }
+  .tour-hotspot:hover {
+    scale: none;
+  }
+}

@@ -23,24 +23,30 @@ export default async function CareersPage() {
         title={fil ? "Sumali sa pamilya ng MMCC" : "Join the MMCC family"}
         lead={fil ? "Naghahanap kami ng mga taong may malasakit at galing." : "We're looking for people with skill and malasakit."}
       />
-      <section className="container-page grid gap-4 py-14 md:grid-cols-3">
-        {perks.map(([icon, title, body], i) => (
-          <div key={title} className="reveal card flex gap-4 p-6" style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}>
-            <Icon name={icon} size={26} className="shrink-0 text-blue" />
-            <div>
-              <p className="font-bold">{title}</p>
-              <p className="text-[14px] text-muted">{body}</p>
-            </div>
-          </div>
-        ))}
+      <section aria-labelledby="why-mmcc" className="container-page pt-16 md:pt-24">
+        <h2 id="why-mmcc" className="visually-hidden">{fil ? "Bakit MMCC" : "Why work at MMCC"}</h2>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {perks.map(([icon, title, body], i) => (
+            <li key={title} className="reveal card flex gap-4 p-6" style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mist text-blue"><Icon name={icon} size={24} /></span>
+              <div>
+                <h3 className="text-lg font-bold text-ink">{title}</h3>
+                <p className="mt-1 text-[17px] text-muted">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
-      <section className="container-page max-w-4xl pb-24">
-        <SectionHeading kicker={fil ? "Bukas na posisyon" : "Open positions"} title={fil ? `${jobs.length} bakante ngayon` : `${jobs.length} positions open now`} />
-        <div className="mt-8">
-          {jobs.length ? <JobList jobs={jobs} fil={fil} /> : <p className="card p-8 text-center text-muted">{fil ? "Walang bakante ngayon." : "No open positions right now."}</p>}
+      <section aria-labelledby="open-positions" className="container-page max-w-4xl py-16 md:py-24">
+        <div id="open-positions">
+          <SectionHeading kicker={fil ? "Bukas na posisyon" : "Open positions"} title={fil ? `${jobs.length} bakante ngayon` : `${jobs.length} positions open now`} />
         </div>
-        <p className="mt-8 text-sm text-muted">
-          {fil ? "Maaari ring magpadala ng CV sa" : "You can also email your CV to"} <a className="font-semibold text-blue" href={`mailto:${db.settings.email}`}>{db.settings.email}</a>.
+        <div className="mt-8">
+          {jobs.length ? <JobList jobs={jobs} fil={fil} /> : <p className="card p-8 text-center text-[17px] text-muted">{fil ? "Walang bakante ngayon." : "No open positions right now."}</p>}
+        </div>
+        <p className="prose-width mt-8 text-[17px] text-muted">
+          {fil ? "Maaari ring magpadala ng CV sa" : "You can also email your CV to"}{" "}
+          <a className="inline-block break-all py-2 font-semibold text-blue underline underline-offset-4" href={`mailto:${db.settings.email}`}>{db.settings.email}</a>.
         </p>
       </section>
     </>

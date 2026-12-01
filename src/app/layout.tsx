@@ -28,15 +28,27 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Applies the visitor's saved theme (header toggle) before first paint. Public site only:
+// the CSS reads data-site-theme inside .site-root, so the admin stays light.
+// It also adds .js to <html>; the scroll-reveal hidden state applies only then,
+// so content stays visible when scripts fail or are off.
+const THEME_SCRIPT = `(function(){document.documentElement.classList.add("js");try{var t=localStorage.getItem("mmcc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-site-theme",t)}catch(e){}})()`;
+
 export const viewport: Viewport = {
-  themeColor: "#13226a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${instrument.variable} antialiased`}>
+    <html lang="en" className={`${jakarta.variable} ${instrument.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

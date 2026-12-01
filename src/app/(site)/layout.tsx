@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ChatWidget } from "@/components/site/ChatWidget";
+import { ChatWidget, HideWhileChatOpen } from "@/components/site/ChatWidget";
+import { TourLauncher } from "@/components/site/Tour";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Icon } from "@/components/site/Icon";
 import { RevealObserver } from "@/components/site/Motion";
-import { Loader } from "@/components/three/Loader";
 import { readDb } from "@/lib/db";
 import { getDict } from "@/lib/lang";
 
@@ -16,34 +16,48 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const er = settings.phones.find((p) => p.emergency) ?? settings.phones[0];
 
   return (
-    <div lang={lang === "fil" ? "fil" : "en"} className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-navy focus:px-4 focus:py-2 focus:text-white">
-        Skip to content
+    // Bottom padding on phones keeps the last content clear of the quick-action bar.
+    <div lang={lang === "fil" ? "fil" : "en"} className="site-root flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:inline-flex focus:min-h-12 focus:items-center focus:rounded-full focus:bg-navy focus:px-5 focus:text-base focus:font-bold focus:text-white focus:shadow-lift"
+      >
+        {t.ui.skip}
       </a>
-      <Loader />
       <Header t={t} lang={lang} er={er} advisory={settings.advisory} />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
       <Footer t={t} settings={settings} />
 
       {/* Phone action bar: the three things a worried visitor needs first. */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Quick actions">
-        <a href={`tel:${er.tel}`} className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold text-er">
-          <Icon name="phone" size={20} /> {t.callEr}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 gap-1 border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(10_20_40/0.35)] md:hidden"
+        aria-label={t.ui.quickActions}
+      >
+        <a href={`tel:${er.tel}`} className="my-1.5 flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl bg-er px-1 text-center text-sm font-bold leading-tight text-white">
+          <Icon name="phone" size={20} />
+          <span>{t.callErShort}</span>
+          <span className="sr-only"> {er.display}</span>
         </a>
-        <Link href="/contact" className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold text-navy">
-          <Icon name="pin" size={20} /> {t.findUs}
+        <Link href="/contact" className="my-1.5 flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center text-sm font-bold leading-tight text-ink hover:bg-mist">
+          <Icon name="pin" size={20} className="text-blue" />
+          <span>{t.nav.contact}</span>
         </Link>
-        <Link href="/doctors" className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold text-navy">
-          <Icon name="stethoscope" size={20} /> {t.nav.doctors}
+        <Link href="/doctors" className="my-1.5 flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center text-sm font-bold leading-tight text-ink hover:bg-mist">
+          <Icon name="stethoscope" size={20} className="text-blue" />
+          <span>{t.nav.doctors}</span>
         </Link>
       </nav>
 
+      {/* The tour button sits under the open chat panel, so it hides while the chat is open. */}
+      <HideWhileChatOpen>
+        <TourLauncher lang={lang} />
+      </HideWhileChatOpen>
       <ChatWidget lang={lang} erTel={er.tel} erDisplay={er.display} />
       <RevealObserver />
 
-      <div className="pointer-events-none fixed bottom-4 left-4 z-40 hidden rounded-full bg-ink/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/80 backdrop-blur md:block">
+      <div className="pointer-events-none fixed bottom-4 left-4 z-40 hidden rounded-full bg-navy px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-soft md:block">
         Concept preview
       </div>
     </div>

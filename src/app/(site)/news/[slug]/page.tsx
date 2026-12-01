@@ -24,45 +24,55 @@ export default async function NewsPostPage(props: PageProps<"/news/[slug]">) {
   const more = db.news.filter((n) => n.id !== post.id && n.status === "published").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 
   return (
-    <article>
-      <header className="hero-bg relative overflow-hidden text-white">
-        <div className="petal-pattern absolute inset-0 opacity-40" />
-        <div className="container-page relative max-w-3xl py-16 md:py-24">
-          <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-white/70 hover:text-white">
+    <article aria-labelledby="post-title">
+      <header className="relative overflow-hidden border-b border-line bg-gradient-to-b from-surface to-mist">
+        <div aria-hidden="true">
+          <span className="orb -right-24 -top-32 h-[24rem] w-[24rem] bg-sky/25" />
+          <span className="orb -left-24 top-16 h-[20rem] w-[20rem] bg-blue/10" />
+        </div>
+        <div className="container-page relative max-w-3xl py-12 md:py-20">
+          <Link href="/news" className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[15px] font-semibold text-muted transition hover:text-blue">
             <Icon name="arrow" size={16} className="rotate-180" /> {fil ? "Lahat ng balita" : "All news"}
           </Link>
-          <p className="mt-6 text-sm font-semibold text-gold">{post.category} · {formatDate(post.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
-          <h1 className="mt-3 text-[clamp(2rem,4.6vw,3.4rem)] font-extrabold leading-[1.08] tracking-tight" style={{ animation: "rise 0.7s var(--ease-out-soft) both" }}>{title}</h1>
-          <p className="mt-5 text-white/70">{post.author}</p>
+          <p className="mt-5 text-sm font-semibold text-subtle">
+            <span className="text-ink">{post.category}</span> ·{" "}
+            <time dateTime={post.date}>{formatDate(post.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</time>
+          </p>
+          <h1 id="post-title" className="mt-3 text-[clamp(2rem,4.8vw,3.4rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">{title}</h1>
+          <p className="mt-5 text-base text-muted">{post.author}</p>
         </div>
       </header>
 
-      <div className="container-page max-w-3xl py-14">
-        <p className="reveal text-xl leading-relaxed text-ink">{post.excerpt}</p>
-        <div className="mt-8 grid gap-5 text-[17px] leading-[1.8] text-ink/85">
-          {body.map((p, i) => <p key={i} className="reveal">{p}</p>)}
+      <div className="container-page max-w-3xl py-12 md:py-16">
+        <p className="prose-width text-xl leading-relaxed text-ink">{post.excerpt}</p>
+        <div className="prose-width mt-8 grid gap-6 text-lg leading-[1.7] text-ink">
+          {body.map((p, i) => <p key={i}>{p}</p>)}
         </div>
         {post.sample ? <p className="mt-10"><span className="sample-tag">Sample post for this preview</span></p> : null}
         {post.category === "Health tip" ? (
-          <aside className="reveal mt-10 flex gap-4 rounded-3xl border border-er/20 bg-er-soft p-6 text-[15px] text-ink">
-            <Icon name="alert" size={22} className="mt-0.5 shrink-0 text-er" />
+          <aside aria-label={fil ? "Paalala" : "Health note"} className="prose-width mt-10 flex gap-4 rounded-3xl border border-er-text/30 bg-er-soft p-6 text-base leading-relaxed text-ink">
+            <Icon name="alert" size={22} className="mt-0.5 shrink-0 text-er-text" />
             <p>{fil ? "Pangkalahatang impormasyon lamang ito. Kung may nararamdaman, magpatingin sa doktor o pumunta sa aming ER na bukas 24 oras." : "This is general information only. If you feel unwell, see a doctor or come to our ER, open 24 hours."}</p>
           </aside>
         ) : null}
       </div>
 
       {more.length ? (
-        <section className="border-t border-line bg-white py-14">
+        <section aria-labelledby="more-news" className="border-t border-line bg-surface py-12 md:py-16">
           <div className="container-page">
-            <h2 className="text-xl font-extrabold">{fil ? "Iba pang balita" : "More news"}</h2>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <h2 id="more-news" className="text-2xl font-extrabold text-ink">{fil ? "Iba pang balita" : "More news"}</h2>
+            <ul className="mt-6 grid gap-4 md:grid-cols-3">
               {more.map((n) => (
-                <Link key={n.id} href={`/news/${n.slug}`} className="card p-5 transition hover:shadow-lift">
-                  <p className="text-[12px] font-semibold text-muted">{n.category} · {formatDate(n.date)}</p>
-                  <p className="mt-2 font-bold leading-snug hover:text-blue">{fil && n.titleFil ? n.titleFil : n.title}</p>
-                </Link>
+                <li key={n.id} className="flex">
+                  <Link href={`/news/${n.slug}`} className="card group flex w-full flex-col p-5 transition hover:border-blue hover:shadow-lift">
+                    <p className="text-sm font-semibold text-subtle">
+                      <span className="text-ink">{n.category}</span> · <time dateTime={n.date}>{formatDate(n.date)}</time>
+                    </p>
+                    <h3 className="mt-2 text-lg font-bold leading-snug text-ink group-hover:text-blue">{fil && n.titleFil ? n.titleFil : n.title}</h3>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
       ) : null}

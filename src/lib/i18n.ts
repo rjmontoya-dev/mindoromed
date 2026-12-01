@@ -19,6 +19,13 @@ const en = {
   er: "Emergency",
   erOpen: "ER open 24 hours",
   callEr: "Call ER",
+  /** Header ER pill: status in words, never colour alone. */
+  erPill: "ER open 24/7",
+  erPillShort: "ER 24/7",
+  callErShort: "Call ER",
+  /** Phone header ER button: visible words, plus words for screen readers only. */
+  callErHeader: "Call ER",
+  callErHeaderSr: "",
   callUs: "Call us",
   findUs: "Find us",
   openNow: "Open now",
@@ -80,6 +87,19 @@ const en = {
     concept: "Concept preview prepared for Mindoro Medical Center-Calapan. Not the official website. Doctor, room and patient-story content is sample data for presentation.",
   },
   langSwitch: "Filipino",
+  langSwitchShort: "FIL",
+  langSwitchLabel: "Switch language to Filipino",
+  ui: {
+    skip: "Skip to main content",
+    mainNav: "Main",
+    menuNav: "Site menu",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    menuMore: "More",
+    quickActions: "Quick actions",
+    advisory: "Advisory",
+    urgentAdvisory: "Urgent advisory",
+  },
 };
 
 type Dict = typeof en;
@@ -100,6 +120,12 @@ const fil: Dict = {
   er: "Emergency",
   erOpen: "Bukas ang ER 24 oras",
   callEr: "Tawagan ang ER",
+  erPill: "Bukas ang ER 24/7",
+  erPillShort: "ER 24/7",
+  callErShort: "Tawag sa ER",
+  // Short on phones so the hospital name is not cut off at 360px.
+  callErHeader: "ER",
+  callErHeaderSr: "Tawag sa",
   callUs: "Tumawag",
   findUs: "Paano pumunta",
   openNow: "Bukas ngayon",
@@ -161,6 +187,19 @@ const fil: Dict = {
     concept: "Concept preview na inihanda para sa Mindoro Medical Center-Calapan. Hindi ito ang opisyal na website. Sample data lamang ang mga doktor, kuwarto at kuwento ng pasyente.",
   },
   langSwitch: "English",
+  langSwitchShort: "EN",
+  langSwitchLabel: "Palitan ang wika sa English",
+  ui: {
+    skip: "Lumaktaw sa pangunahing nilalaman",
+    mainNav: "Pangunahin",
+    menuNav: "Menu ng site",
+    openMenu: "Buksan ang menu",
+    closeMenu: "Isara ang menu",
+    menuMore: "Iba pa",
+    quickActions: "Mabilisang aksyon",
+    advisory: "Abiso",
+    urgentAdvisory: "Mahalagang abiso",
+  },
 };
 
 export const DICT: Record<Lang, Dict> = { en, fil };

@@ -1,51 +1,146 @@
 @import "tailwindcss";
 
-/* Brand tokens, taken from the MMCC logo: navy outline, glass-blue petals, gold cross. */
-@theme inline {
-  --color-ink: #0e1a4a;
-  --color-navy: #1b2a6b;
-  --color-navy-soft: #2a3d8f;
-  --color-blue: #1a6fb5;
-  --color-sky: #4ba3d9;
-  --color-glass: #bfe1f5;
-  --color-mist: #eef6fc;
-  --color-cloud: #f7fafd;
-  --color-gold: #f2cf1d;
-  --color-gold-deep: #b98a00;
-  --color-er: #d92d3a;
+/* ==========================================================================
+   Colour tokens
+   Taken from the building: white facade, cobalt glass, navy signage, turquoise
+   emblem, red EMERGENCY lettering. Values are live CSS variables (not inlined)
+   so the public site can switch to dark mode. Every text/background pair is
+   checked by `node scripts/contrast.mjs` (WCAG 2.2: body text 7:1 or better,
+   UI components 3:1 or better). Keep the values there and here in step.
+   ========================================================================== */
+@theme {
+  /* Text */
+  --color-ink: #0a1428; /* headings and body text */
+  --color-muted: #3f4b63; /* paragraphs, secondary text (8.7:1 on white) */
+  --color-subtle: #5a6680; /* captions and meta (5.8:1 on white) */
+
+  /* Surfaces */
+  --color-cloud: #f6f8fc; /* page */
+  --color-surface: #ffffff; /* cards, header, panels */
+  --color-mist: #eef4ff; /* tinted panels */
+  --color-glass: #d6e9ff; /* soft blue fills */
+  --color-line: #dce3ee; /* decorative borders and dividers */
+  --color-field: #7a869e; /* form field borders (3:1) */
+
+  /* Brand and action */
+  --color-blue: #1d4fc4; /* text-safe accent: links, eyebrows, icons */
+  --color-action: #1d4fc4; /* primary button background (white label 7:1) */
+  --color-ring: #1d4fc4; /* focus ring */
+  --color-cobalt-deep: #173f9e; /* deep blue fills, gradient ends */
+  --color-navy: #0e2350; /* deep bands (both modes) */
+  --color-navy-soft: #1b3a7a;
+  --color-sky: #47b3f5; /* decorative only */
+  --color-teal: #1fb5c3; /* emblem, decorative only */
+
+  /* Status (always paired with text or an icon) */
+  --color-er: #c42b34; /* ER button background (white label 5.6:1) */
+  --color-er-text: #b0242d; /* emergency text on light surfaces */
   --color-er-soft: #fdecee;
-  --color-ok: #12916b;
-  --color-line: #dbe6f1;
-  --color-muted: #5a6788;
+  --color-mint: #19c39c; /* "open" dot, decorative */
+  --color-mint-soft: #e2f8f1;
+  --color-ok: #0a6b52; /* success / open text */
+  --color-gold: #f6b43c; /* stars, decorative */
+  --color-gold-deep: #8a5300; /* amber text */
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
-
-  --shadow-soft: 0 1px 2px rgb(14 26 74 / 0.04), 0 8px 24px -8px rgb(14 26 74 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(14 26 74 / 0.05), 0 24px 48px -16px rgb(14 26 74 / 0.22);
-  --shadow-glow: 0 0 0 1px rgb(75 163 217 / 0.25), 0 20px 60px -20px rgb(26 111 181 / 0.55);
+  --shadow-soft: 0 1px 2px rgb(10 20 40 / 0.04), 0 6px 16px -6px rgb(10 20 40 / 0.06), 0 18px 40px -20px rgb(23 63 158 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(10 20 40 / 0.04), 0 12px 24px -10px rgb(10 20 40 / 0.08), 0 32px 64px -28px rgb(23 63 158 / 0.28);
+  --shadow-glow: 0 0 0 1px rgb(71 179 245 / 0.25), 0 20px 60px -20px rgb(31 91 216 / 0.55);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-pulse-ring: pulse-ring 2.2s var(--ease-out-soft) infinite;
-  --animate-rise: rise 0.7s var(--ease-out-soft) both;
-  --animate-fade: fade 0.5s ease both;
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-soft) infinite;
+  --animate-rise: rise 0.6s var(--ease-out-soft) both;
+  --animate-fade: fade 0.4s ease both;
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-bloom: bloom 1.6s var(--ease-spring) both;
+  /* Kept for older markup; no longer moves (decorative motion removed). */
+  --animate-float: none;
+  --animate-drift: none;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+/* Fonts point at next/font variables set on <html>, so they stay inlined. */
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
 }
+
+/* Dark palette for the public site only (the admin stays light).
+   Applies when the visitor's system is dark and they have not chosen light,
+   or when they chose dark with the header toggle (data-site-theme on <html>,
+   set before first paint by the script in src/app/layout.tsx). */
+@media (prefers-color-scheme: dark) {
+  html:not([data-site-theme="light"]) .site-root {
+    color-scheme: dark;
+    --color-ink: #eef2f9;
+    --color-muted: #c3ccdc;
+    --color-subtle: #a3afc4;
+    --color-cloud: #0b1220;
+    --color-surface: #121b2d;
+    --color-mist: #18243b;
+    --color-glass: #1e3256;
+    --color-line: #27344d;
+    --color-field: #6e7d98;
+    --color-blue: #9bbcff;
+    --color-action: #2f5fd0;
+    --color-ring: #7da6ff;
+    --color-cobalt-deep: #1e46a8;
+    --color-navy-soft: #2a4a8f;
+    --color-sky: #5eb8f5;
+    --color-er-text: #ff8a8f;
+    --color-er-soft: #3a1418;
+    --color-mint-soft: #10352c;
+    --color-ok: #5fe0bd;
+    --color-gold-deep: #f6c46a;
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
+  }
+}
+html[data-site-theme="dark"] .site-root {
+  color-scheme: dark;
+  --color-ink: #eef2f9;
+  --color-muted: #c3ccdc;
+  --color-subtle: #a3afc4;
+  --color-cloud: #0b1220;
+  --color-surface: #121b2d;
+  --color-mist: #18243b;
+  --color-glass: #1e3256;
+  --color-line: #27344d;
+  --color-field: #6e7d98;
+  --color-blue: #9bbcff;
+  --color-action: #2f5fd0;
+  --color-ring: #7da6ff;
+  --color-cobalt-deep: #1e46a8;
+  --color-navy-soft: #2a4a8f;
+  --color-sky: #5eb8f5;
+  --color-er-text: #ff8a8f;
+  --color-er-soft: #3a1418;
+  --color-mint-soft: #10352c;
+  --color-ok: #5fe0bd;
+  --color-gold-deep: #f6c46a;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
+}
+html[data-site-theme="light"] .site-root {
+  color-scheme: light;
+}
+
+/* Match the page behind overscroll to the site's theme. */
+html[data-site-theme="dark"] body:has(.site-root) {
+  background: #0b1220;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-site-theme="light"]) body:has(.site-root) {
+    background: #0b1220;
+  }
+}
+
 @keyframes pulse-ring {
-  0% { transform: scale(0.9); opacity: 0.7; }
-  80%, 100% { transform: scale(2.2); opacity: 0; }
+  0% { transform: scale(0.9); opacity: 0.6; }
+  80%, 100% { transform: scale(2); opacity: 0; }
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes fade {
@@ -61,9 +156,22 @@
   to { opacity: 1; transform: scale(1) rotate(0); }
 }
 
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* WCAG 2.4.11: keep focused or scrolled-to elements clear of the 72px sticky
+     header and the fixed phone action bar / chat and tour launchers. */
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  html {
+    scroll-padding-bottom: 5.5rem;
+  }
 }
 
 body {
@@ -71,24 +179,51 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Public site: 17px body text, 1.6 line height. */
+.site-root {
+  background: var(--color-cloud);
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* Comfortable reading width for running text. */
+.prose-width {
+  max-width: 68ch;
 }
 
 ::selection {
-  background: var(--color-gold);
+  background: var(--color-glass);
   color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-sky);
+  outline: 3px solid var(--color-ring);
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* On deep blue bands the ring switches to white. */
+.on-dark :focus-visible,
+.hero-bg :focus-visible,
+.surface-deep :focus-visible {
+  outline-color: #ffffff;
+}
 
-/* ---------- Shared building blocks ---------- */
+/* ==========================================================================
+   Shared building blocks
+   ========================================================================== */
 
 @utility container-page {
   width: 100%;
-  max-width: 76rem;
+  max-width: 78rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
   @media (min-width: 768px) {
@@ -96,83 +231,96 @@ body {
   }
 }
 
+/* Buttons: at least 48px tall; one primary per area. */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.875rem;
-  padding: 0.7rem 1.25rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.35rem;
   border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
   white-space: nowrap;
   transition: transform 0.2s var(--ease-out-soft), box-shadow 0.2s, background-color 0.2s, color 0.2s, border-color 0.2s;
   cursor: pointer;
   &:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.6;
     cursor: not-allowed;
   }
 }
 
 @utility btn-primary {
-  background: var(--color-navy);
-  color: white;
-  box-shadow: 0 10px 24px -12px rgb(27 42 107 / 0.8);
+  background: var(--color-action);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -12px rgb(29 79 196 / 0.7);
   &:hover {
-    background: var(--color-ink);
-    transform: translateY(-1px);
+    background: var(--color-cobalt-deep);
+    box-shadow: 0 14px 30px -12px rgb(29 79 196 / 0.75);
   }
 }
 
-@utility btn-gold {
-  background: var(--color-gold);
-  color: var(--color-ink);
-  box-shadow: 0 10px 24px -12px rgb(242 207 29 / 0.9);
+/* White solid button for deep blue bands. Stays white in dark mode. */
+@utility btn-light {
+  background: #ffffff;
+  color: #0a1428;
+  box-shadow: 0 12px 28px -14px rgb(10 20 40 / 0.55);
   &:hover {
-    background: #ffe04a;
-    transform: translateY(-1px);
+    background: #eef4ff;
+    color: #173f9e;
+  }
+}
+
+/* Kept for older markup: same as btn-light. */
+@utility btn-gold {
+  background: #ffffff;
+  color: #0a1428;
+  box-shadow: 0 12px 28px -14px rgb(10 20 40 / 0.55);
+  &:hover {
+    background: #eef4ff;
+    color: #173f9e;
   }
 }
 
 @utility btn-er {
   background: var(--color-er);
-  color: white;
-  box-shadow: 0 10px 24px -12px rgb(217 45 58 / 0.9);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -12px rgb(196 43 52 / 0.7);
   &:hover {
-    background: #b8212d;
-    transform: translateY(-1px);
+    background: #a8222a;
   }
 }
 
+/* Secondary button on light or dark surfaces. */
 @utility btn-ghost {
-  background: white;
-  color: var(--color-navy);
-  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1.5px solid var(--color-field);
   &:hover {
-    border-color: var(--color-sky);
+    border-color: var(--color-blue);
+    color: var(--color-blue);
     background: var(--color-mist);
   }
 }
 
 @utility btn-glass {
   background: rgb(255 255 255 / 0.12);
-  color: white;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  backdrop-filter: blur(8px);
+  color: #ffffff;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
   &:hover {
-    background: rgb(255 255 255 / 0.2);
+    background: rgb(255 255 255 / 0.22);
   }
 }
 
 @utility card {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-radius: 1.25rem;
+  border-radius: 1.5rem;
   box-shadow: var(--shadow-soft);
 }
 
@@ -180,101 +328,163 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-blue);
 }
 
+/* Rounded label or filter. Interactive chips meet the 44px target. */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-field); /* UI component edge: 3:1 on surface and mist */
+  color: var(--color-ink);
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
 @utility field {
   width: 100%;
-  min-height: 2.875rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 0.8rem;
-  border: 1px solid var(--color-line);
-  background: white;
+  min-height: 3rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.9rem;
+  border: 1.5px solid var(--color-field);
+  background: var(--color-surface);
   color: var(--color-ink);
-  font-size: 0.95rem;
+  font-size: 1rem;
   transition: border-color 0.15s, box-shadow 0.15s;
   &::placeholder {
-    color: #9aa6c0;
+    color: var(--color-subtle);
   }
   &:focus {
     outline: none;
-    border-color: var(--color-sky);
-    box-shadow: 0 0 0 4px rgb(75 163 217 / 0.18);
+    border-color: var(--color-ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-ring) 35%, transparent);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-er-text);
   }
 }
 
 @utility label {
   display: block;
-  margin-bottom: 0.35rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-navy);
+  margin-bottom: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-ink);
 }
 
-/* Tag used wherever demo content is shown */
+/* Inline form error: icon + text, never colour alone. */
+@utility field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-er-text);
+}
+
+/* Tag used wherever demo content is shown. */
 @utility sample-tag {
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.45rem;
+  padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: #fff7d1;
-  color: #7a5b00;
-  border: 1px solid #f0de8a;
+  background: #fff6e4;
+  color: #6b4100;
+  border: 1px solid #e9c77e;
 }
 
-/* Scroll reveal: elements start hidden and ease in when they enter the screen. */
-.reveal {
+/* Scroll reveal: a short, gentle fade as sections enter. Only hidden once the
+   inline script in layout.tsx has added .js to <html>, so content stays
+   visible if scripts fail or are off. */
+.js .reveal {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.7s var(--ease-out-soft), transform 0.7s var(--ease-out-soft);
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--ease-out-soft), transform 0.5s var(--ease-out-soft);
   transition-delay: var(--reveal-delay, 0ms);
 }
-.reveal.is-in {
+.js .reveal.is-in {
   opacity: 1;
   transform: none;
 }
 
-/* 3D tilt cards */
+/* Cards that respond to the pointer (user-driven motion only). */
 .tilt {
-  transform-style: preserve-3d;
   transition: transform 0.25s var(--ease-out-soft), box-shadow 0.25s;
-  will-change: transform;
-}
-.tilt > * {
-  transform: translateZ(0);
 }
 
 .glass-panel {
   background: linear-gradient(140deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06));
   border: 1px solid rgb(255 255 255 / 0.22);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
+/* Deep cobalt band (loader, chat header, CTA band). White text on it is 6.2:1 at the lightest
+   point (#245FB6, sky radial over the gradient end) and 9:1 or better elsewhere. */
 .hero-bg {
+  color: #ffffff;
   background:
-    radial-gradient(60rem 40rem at 78% 38%, rgb(75 163 217 / 0.42), transparent 62%),
-    radial-gradient(40rem 30rem at 12% 90%, rgb(242 207 29 / 0.12), transparent 60%),
-    linear-gradient(160deg, #0b1540 0%, #13226a 45%, #174f93 100%);
+    radial-gradient(48rem 32rem at 82% 18%, rgb(71 179 245 / 0.28), transparent 60%),
+    linear-gradient(135deg, #0a1a44 0%, #102a6c 55%, #173f9e 100%);
 }
 
+/* Dark section background (packages band, footer). */
+.surface-deep {
+  color: #ffffff;
+  background:
+    radial-gradient(60rem 30rem at 100% 0%, rgb(29 79 196 / 0.35), transparent 60%),
+    linear-gradient(180deg, #0a1633 0%, #0c1e49 100%);
+}
+
+/* Light section background with soft colour. */
+.surface-soft {
+  background:
+    radial-gradient(50rem 26rem at 10% 0%, color-mix(in oklab, var(--color-glass) 70%, transparent), transparent 60%),
+    var(--color-cloud);
+}
+
+/* Formerly a dot grid; now a plain, texture-free sheen. */
 .petal-pattern {
-  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.12) 1px, transparent 0);
-  background-size: 28px 28px;
+  background: radial-gradient(30rem 18rem at 20% 0%, rgb(255 255 255 / 0.08), transparent 70%);
+}
+
+/* Soft, static colour orbs behind light banners. */
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(60px);
+  pointer-events: none;
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #e9f1f8 25%, #f6fafd 50%, #e9f1f8 75%);
+  background: linear-gradient(90deg, var(--color-mist) 25%, var(--color-surface) 50%, var(--color-mist) 75%);
   background-size: 200% 100%;
   animation: shimmer 2.4s linear infinite;
+}
+
+/* Visually hidden but read by screen readers. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -288,8 +498,18 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Windows high-contrast / forced colours: keep focus and borders visible. */
+@media (forced-colors: active) {
+  .btn,
+  .chip,
+  .field,
+  .card {
+    border: 1px solid CanvasText;
   }
 }

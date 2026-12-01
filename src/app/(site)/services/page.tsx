@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, SampleNote, SectionHeading } from "@/components/site/Blocks";
 import { Icon } from "@/components/site/Icon";
-import { Tilt } from "@/components/site/Motion";
 import { readDb } from "@/lib/db";
 import { getLang } from "@/lib/lang";
 
@@ -20,54 +19,65 @@ export default async function ServicesPage() {
         title={fil ? "Lahat ng kailangan, sa iisang ospital" : "Everything you need, under one roof"}
         lead={fil ? "Mula sa emergency hanggang sa paggaling sa kuwarto, kasama namin kayo." : "From the emergency room to recovery in your room, we're with you every step."}
       >
-        <div className="flex flex-wrap gap-2">
-          {db.services.map((s) => (
-            <a key={s.id} href={`#${s.slug}`} className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20">{s.name}</a>
-          ))}
-        </div>
+        <nav aria-label={fil ? "Mga serbisyo sa pahinang ito" : "Services on this page"}>
+          <ul className="flex flex-wrap gap-2">
+            {db.services.map((s) => (
+              <li key={s.id}>
+                <a href={`#${s.slug}`} className="chip hover:!border-blue hover:!text-blue">{s.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </PageHero>
 
-      <section className="container-page grid gap-6 py-20">
+      <section aria-label={fil ? "Listahan ng serbisyo" : "Service list"} className="container-page grid gap-6 py-16 md:py-24">
         {db.services.map((s, i) => (
-          <Tilt key={s.id} className="reveal rounded-[2rem]" max={3}>
-            <article id={s.slug} className="grid scroll-mt-28 gap-8 rounded-[2rem] border border-line bg-white p-7 shadow-soft md:grid-cols-[auto_1fr_1fr] md:p-10">
-              <span className={`grid h-16 w-16 place-items-center rounded-2xl ${i === 0 ? "bg-er text-white" : "bg-navy text-gold"}`}><Icon name={s.icon} size={30} /></span>
+          <div key={s.id} className="reveal rounded-3xl">
+            <article id={s.slug} aria-labelledby={`${s.slug}-title`} className="card grid scroll-mt-28 gap-6 p-6 md:grid-cols-[auto_1fr_1fr] md:gap-8 md:p-10">
+              <span className={`grid h-16 w-16 place-items-center rounded-2xl text-white shadow-soft ${i === 0 ? "bg-er" : "bg-action"}`}><Icon name={s.icon} size={30} /></span>
               <div>
-                <h2 className="text-2xl font-extrabold">{s.name}</h2>
-                <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1 text-[13px] font-semibold text-blue"><Icon name="clock" size={14} /> {s.hours}</p>
-                <p className="mt-4 text-[16px] leading-relaxed text-muted">{s.summary}</p>
+                <h2 id={`${s.slug}-title`} className="text-2xl font-extrabold text-ink md:text-[1.75rem]">{s.name}</h2>
+                <p className="relative mt-3 inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1 text-sm font-semibold text-blue">
+                  <Icon name="clock" size={15} /> <span className="visually-hidden">{fil ? "Oras:" : "Hours:"}</span>{s.hours}
+                </p>
+                <p className="prose-width mt-4 text-[17px] leading-relaxed text-muted">{s.summary}</p>
               </div>
-              <ul className="grid content-start gap-3">
+              <ul className="grid content-start gap-2.5" aria-label={fil ? `Kasama sa ${s.name}` : `${s.name} includes`}>
                 {s.details.map((d) => (
-                  <li key={d} className="flex items-start gap-3 rounded-2xl bg-cloud px-4 py-3 text-[15px] font-medium">
-                    <Icon name="check" size={18} className="mt-0.5 shrink-0 text-ok" /> {d}
+                  <li key={d} className="flex items-start gap-3 rounded-2xl bg-cloud px-4 py-3 text-base font-medium text-ink">
+                    <Icon name="check" size={18} className="mt-1 shrink-0 text-ok" /> {d}
                   </li>
                 ))}
               </ul>
             </article>
-          </Tilt>
+          </div>
         ))}
       </section>
 
-      <section className="bg-white py-20">
+      <section className="surface-soft py-16 md:py-24">
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading kicker={fil ? "Mga check-up package" : "Check-up packages"} title={fil ? "Isang bisita, kumpletong check-up" : "One visit, a complete check-up"} />
             <SampleNote />
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {db.packages.map((p) => (
-              <div key={p.id} className="reveal card flex flex-col p-6">
+              <li key={p.id} className="reveal card flex flex-col p-6">
                 <Icon name={p.icon} size={28} className="text-blue" />
-                <h3 className="mt-4 text-lg font-bold">{p.name}</h3>
-                <p className="text-[13px] text-muted">{p.forWho}</p>
-                <ul className="mt-4 grid flex-1 gap-1.5 text-[14px]">
-                  {p.includes.map((x) => <li key={x} className="flex gap-2"><Icon name="check" size={16} className="mt-0.5 shrink-0 text-ok" />{x}</li>)}
+                <h3 className="mt-4 text-xl font-bold text-ink">{p.name}</h3>
+                <p className="mt-1 text-[15px] text-muted">{p.forWho}</p>
+                <ul className="mt-4 grid flex-1 gap-2 text-base text-ink">
+                  {p.includes.map((x) => (
+                    <li key={x} className="flex items-start gap-2"><Icon name="check" size={16} className="mt-1 shrink-0 text-ok" />{x}</li>
+                  ))}
                 </ul>
-                <a href={`tel:${info.tel}`} className="btn btn-ghost mt-6 !text-sm">{fil ? "Tumawag para sa presyo" : "Call for rates"}</a>
-              </div>
+                <a href={`tel:${info.tel}`} className="btn btn-ghost mt-6 relative">
+                  <Icon name="phone" size={16} /> {fil ? "Tumawag para sa presyo" : "Call for rates"}
+                  <span className="visually-hidden">: {p.name}</span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
           <div className="reveal mt-10 flex flex-wrap gap-3">
             <Link href="/appointment" className="btn btn-primary">{fil ? "Magpa-appointment" : "Request an appointment"} <Icon name="arrow" size={16} /></Link>
             <Link href="/departments" className="btn btn-ghost">{fil ? "Mga departamento" : "See departments"}</Link>
