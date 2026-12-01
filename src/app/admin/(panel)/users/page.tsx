@@ -5,16 +5,26 @@ import type { Role } from "@/lib/types";
 import { Icon } from "@/components/admin/icons";
 import { PageHeader, Pill, SampleTag, type Tone } from "@/components/admin/ui";
 
-const ROLE_LABEL: Record<Role, string> = { admin: "Administrator", nurse: "Nurse station", editor: "Editor" };
-const ROLE_TONE: Record<Role, Tone> = { admin: "navy", nurse: "green", editor: "purple" };
+const ROLE_LABEL: Record<Role, string> = { admin: "Administrator", nurse: "Nurse station", admitting: "Admitting and ER desk", billing: "Billing and HMO", cashier: "Cashier", editor: "Editor" };
+const ROLE_TONE: Record<Role, Tone> = { admin: "navy", nurse: "green", admitting: "blue", billing: "amber", cashier: "red", editor: "purple" };
 const ROLE_NOTE: Record<Role, string> = {
   admin: "Full access, including users, the activity log and demo tools.",
-  nurse: "Runs the room board and handles appointments and feedback.",
+  nurse: "Runs the bed board, ER and wards, posts charges, and handles appointments and feedback.",
+  admitting: "Registers patients, logs ER arrivals, admits, transfers and discharges.",
+  billing: "Posts and checks charges, applies discounts and handles HMO approvals.",
+  cashier: "Receives payments, issues receipts and closes the daily cash report.",
   editor: "Keeps the website up to date and handles careers and feedback.",
 };
 const AREAS: { key: string; label: string }[] = [
   { key: "dashboard", label: "Dashboard" },
-  { key: "rooms", label: "Room board" },
+  { key: "census", label: "Census" },
+  { key: "patients", label: "Patients" },
+  { key: "er", label: "Emergency room" },
+  { key: "admissions", label: "Admissions" },
+  { key: "rooms", label: "Bed board" },
+  { key: "charges", label: "Charges" },
+  { key: "billing", label: "Billing and HMO" },
+  { key: "cashier", label: "Cashier" },
   { key: "appointments", label: "Appointments" },
   { key: "feedback", label: "Feedback inbox" },
   { key: "content", label: "Website content" },
@@ -24,7 +34,7 @@ const AREAS: { key: string; label: string }[] = [
   { key: "log", label: "Activity log" },
   { key: "settings", label: "Demo tools" },
 ];
-const ROLES: Role[] = ["admin", "nurse", "editor"];
+const ROLES: Role[] = ["admin", "nurse", "admitting", "billing", "cashier", "editor"];
 
 export default async function UsersPage() {
   const me = await requireArea("users");

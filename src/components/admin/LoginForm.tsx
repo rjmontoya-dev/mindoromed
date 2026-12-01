@@ -8,8 +8,11 @@ import { Icon, type IconName } from "./icons";
 import { ErrorNote } from "./ui";
 
 const DEMO: { role: Role; label: string; hint: string; icon: IconName }[] = [
-  { role: "admin", label: "Enter as Administrator", hint: "Everything: rooms, content, inboxes, agents, users", icon: "shield" },
-  { role: "nurse", label: "Enter as Nurse station", hint: "Room board, appointments, feedback", icon: "bed" },
+  { role: "admin", label: "Enter as Administrator", hint: "Everything: patients, billing, website, agents, users", icon: "shield" },
+  { role: "admitting", label: "Enter as Admitting and ER desk", hint: "Register patients, ER arrivals, admit and discharge", icon: "userPlus" },
+  { role: "nurse", label: "Enter as Nurse station", hint: "Bed board, ER, wards, charges", icon: "bed" },
+  { role: "billing", label: "Enter as Billing and HMO", hint: "Charges, discounts, HMO approvals, statements", icon: "receipt" },
+  { role: "cashier", label: "Enter as Cashier", hint: "Payments, receipts, daily cash report", icon: "wallet" },
   { role: "editor", label: "Enter as Editor", hint: "News, doctors, careers, feedback", icon: "pen" },
 ];
 

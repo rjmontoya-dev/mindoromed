@@ -1,60 +1,93 @@
-// Local data store for the presentation build.
-// One JSON file (data/db.json), created from the sample data on first use.
-// All reads and writes go through this file, so moving to a hosted database later
-// means replacing this module only.
+// Data store for the presentation build.
+// Website content, inboxes, users and the activity log are one JSON document kept in SQLite
+// (data/mmcc.db), next to the hospital tables (patients, visits, beds, charges, payments).
+// Keeping both in one database means a change and its activity-log entry commit together.
 
 import "server-only";
-import fs from "node:fs";
 import path from "node:path";
-import { randomBytes } from "node:crypto";
+import { seedHospital, wipeSampleHospital } from "./hospital/seed";
+import { newId } from "./ids";
 import { buildSeed } from "./seed";
-import type { Db, LogEntry } from "./types";
+import { DATA_DIR, sql, tx } from "./sqlite";
+import type { Db, LogEntry, Room } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_FILE = path.join(DATA_DIR, "db.json");
+export { newId };
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 
-export function newId(prefix: string) {
-  return `${prefix}-${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
+const SITE_KEY = "site";
+
+function save(db: Db) {
+  // Rooms are a live view of the beds table, never stored in the document.
+  const { rooms: _rooms, ...rest } = db;
+  void _rooms;
+  sql().prepare("INSERT INTO documents (key, json) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET json = excluded.json").run(SITE_KEY, JSON.stringify({ ...rest, rooms: [] }));
 }
 
-function write(db: Db) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = `${DB_FILE}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
-  fs.renameSync(tmp, DB_FILE);
+function seedAll() {
+  const seed = buildSeed();
+  save(seed);
+  seedHospital(seed);
+}
+
+function ensureSeeded() {
+  const row = sql().prepare("SELECT 1 AS ok FROM documents WHERE key = ?").get(SITE_KEY);
+  if (!row) tx(() => {
+    if (!sql().prepare("SELECT 1 AS ok FROM documents WHERE key = ?").get(SITE_KEY)) seedAll();
+  });
+}
+
+/** Beds shown in the room-board shape (one tile per bed). */
+function bedsAsRooms(): Room[] {
+  const rows = sql()
+    .prepare("SELECT id, code, floor, ward, type, status, note, updated_at, updated_by, sample FROM beds ORDER BY floor DESC, ward, code")
+    .all() as { id: string; code: string; floor: number; ward: string; type: Room["type"]; status: Room["status"]; note: string; updated_at: string; updated_by: string; sample: number }[];
+  return rows.map((r) => ({
+    id: r.id, number: r.code, floor: r.floor, ward: r.ward, type: r.type, beds: 1, status: r.status, note: r.note,
+    updatedAt: r.updated_at, updatedBy: r.updated_by, sample: r.sample === 1,
+  }));
 }
 
 export function readDb(): Db {
-  if (!fs.existsSync(DB_FILE)) {
-    const seed = buildSeed();
-    write(seed);
-    return seed;
-  }
-  return JSON.parse(fs.readFileSync(DB_FILE, "utf8")) as Db;
+  ensureSeeded();
+  const row = sql().prepare("SELECT json FROM documents WHERE key = ?").get(SITE_KEY) as { json: string };
+  const db = JSON.parse(row.json) as Db;
+  db.rooms = bedsAsRooms();
+  return db;
 }
 
-/** Read, change and save in one step. Returns whatever the callback returns. */
+/** Read, change and save in one transaction. Returns whatever the callback returns. */
 export function mutate<T>(fn: (db: Db) => T): T {
-  const db = readDb();
-  const result = fn(db);
-  write(db);
-  return result;
+  return tx(() => {
+    const db = readDb();
+    const result = fn(db);
+    save(db);
+    return result;
+  });
 }
 
 export function addLog(db: Db, entry: Omit<LogEntry, "id" | "at">) {
   db.log.unshift({ id: newId("log"), at: new Date().toISOString(), ...entry });
-  if (db.log.length > 400) db.log.length = 400;
+  if (db.log.length > 600) db.log.length = 600;
 }
 
-/** Put the sample data back (used by the "Reset demo" button). */
+/** Shortcut for hospital actions: one activity-log line inside the current transaction. */
+export function logAction(actor: string, action: string, target: string, actorType: LogEntry["actorType"] = "staff") {
+  mutate((db) => addLog(db, { actor, actorType, action, target }));
+}
+
+const HOSPITAL_TABLES = ["promissory_notes", "payments", "loas", "charges", "bed_moves", "encounters", "patients", "beds", "price_items", "counters"];
+
+/** Put all the sample data back (used by the "Reset demo data" button). */
 export function resetDb() {
-  const seed = buildSeed();
-  write(seed);
-  return seed;
+  tx(() => {
+    for (const t of HOSPITAL_TABLES) sql().exec(`DELETE FROM ${t}`);
+    sql().exec("DELETE FROM documents");
+    seedAll();
+  });
+  return readDb();
 }
 
-/** Remove every record tagged as sample, keeping settings and real entries. */
+/** Remove every record tagged as sample, keeping settings and real entries. Beds and the price list stay. */
 export function wipeSampleData() {
   return mutate((db) => {
     const keep = <T extends { sample?: boolean }>(list: T[]) => list.filter((x) => !x.sample);
@@ -70,7 +103,7 @@ export function wipeSampleData() {
     db.hmo = keep(db.hmo);
     db.packages = keep(db.packages);
     db.stories = keep(db.stories);
-    db.rooms = keep(db.rooms);
-    addLog(db, { actor: "System", actorType: "system", action: "Removed all sample data", target: "All collections" });
+    wipeSampleHospital();
+    addLog(db, { actor: "System", actorType: "system", action: "Removed all sample data, including sample patients and bills", target: "All collections" });
   });
 }

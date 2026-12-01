@@ -10,14 +10,11 @@ import type {
   Doctor,
   Feedback,
   NewsPost,
-  Room,
-  RoomStatus,
-  RoomType,
   User,
   Role,
 } from "./types";
 
-/** Password for the three demo staff accounts. Override with DEMO_PASSWORD in .env.local. */
+/** Password for the demo staff accounts. Override with DEMO_PASSWORD in .env.local. */
 export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "mmcc-demo-2026";
 
 export function hashPassword(password: string, salt: string) {
@@ -73,54 +70,6 @@ function doctors(): Doctor[] {
       sample: true,
     };
   });
-}
-
-function rooms(now: Date): Room[] {
-  const plan: { floor: number; ward: string; type: RoomType; beds: number; numbers: string[] }[] = [
-    { floor: 2, ward: "Intensive Care Unit", type: "ICU", beds: 1, numbers: ["ICU-1", "ICU-2", "ICU-3", "ICU-4"] },
-    { floor: 2, ward: "Newborn Intensive Care", type: "NICU", beds: 1, numbers: ["NICU-1", "NICU-2", "NICU-3"] },
-    { floor: 2, ward: "Maternity Wing", type: "Semi-private", beds: 2, numbers: ["201", "202", "203", "204", "205", "206"] },
-    { floor: 3, ward: "Medical-Surgical Ward", type: "Ward", beds: 4, numbers: ["301", "302", "303", "304"] },
-    { floor: 3, ward: "Medical-Surgical Wing", type: "Semi-private", beds: 2, numbers: ["305", "306", "307", "308", "309", "310"] },
-    { floor: 3, ward: "Pediatric Wing", type: "Private", beds: 1, numbers: ["311", "312", "313"] },
-    { floor: 4, ward: "Private Wing", type: "Private", beds: 1, numbers: ["401", "402", "403", "404", "405", "406", "407", "408", "409", "410"] },
-    { floor: 4, ward: "Executive Suites", type: "Suite", beds: 1, numbers: ["411", "412", "413", "414"] },
-  ];
-  // Fixed pattern so the board looks lived-in but is the same on every fresh start.
-  const pattern: RoomStatus[] = [
-    "occupied", "occupied", "available", "occupied", "cleaning", "occupied", "available",
-    "occupied", "reserved", "occupied", "available", "occupied", "occupied", "maintenance",
-    "available", "occupied", "cleaning", "available", "occupied", "reserved",
-  ];
-  const notes: Partial<Record<RoomStatus, string>> = {
-    cleaning: "Terminal cleaning after discharge",
-    reserved: "Held for scheduled admission",
-    maintenance: "Aircon servicing",
-  };
-  const staff = ["Nurse Station 2", "Nurse Station 3", "Nurse Station 4", "Housekeeping"];
-  const out: Room[] = [];
-  let i = 0;
-  for (const w of plan) {
-    for (const number of w.numbers) {
-      const status = pattern[i % pattern.length];
-      const t = new Date(now.getTime() - ((i * 37) % 400) * 60_000 - (status === "cleaning" && i % 2 ? 5 * 3600_000 : 0));
-      out.push({
-        id: `room-${number.toLowerCase()}`,
-        number,
-        floor: w.floor,
-        ward: w.ward,
-        type: w.type,
-        beds: w.beds,
-        status,
-        note: notes[status] ?? "",
-        updatedAt: t.toISOString(),
-        updatedBy: staff[i % staff.length],
-        sample: true,
-      });
-      i++;
-    }
-  }
-  return out;
 }
 
 function news(now: Date): NewsPost[] {
@@ -260,7 +209,7 @@ export function buildSeed(now = new Date()): Db {
       },
       stats: [
         { label: "Hours open, every day", value: 24 },
-        { label: "Patient rooms and suites", value: 40 },
+        { label: "Patient beds", value: 47 },
         { label: "Doctors and specialists", value: docs.length },
         { label: "Clinical departments", value: 6 },
       ],
@@ -327,7 +276,7 @@ export function buildSeed(now = new Date()): Db {
       { id: "guide-billing", slug: "billing", title: "Billing and payment", icon: "receipt", sample: true,
         intro: "No surprises. You can ask for your running bill at any time.",
         steps: [
-          { title: "Deposit", text: "A deposit may be asked on admission for patients without an HMO." },
+          { title: "Deposit", text: "For planned admissions without an HMO, a deposit may be asked. Emergency patients are never asked for a deposit before treatment." },
           { title: "Running bill", text: "Ask the nurse station or billing office for an updated statement any day of your stay." },
           { title: "Ways to pay", text: "Cash, debit or credit card, and e-wallets are accepted at the cashier, which is open 24 hours." },
           { title: "Discounts", text: "Senior citizen and PWD discounts are applied when you present your ID." },
@@ -406,11 +355,14 @@ export function buildSeed(now = new Date()): Db {
       { id: "story-04", name: "Rodel M.", department: "Surgery", rating: 4, sample: true,
         quote: "My gallbladder surgery was explained clearly, including the bill. I was home in two days. The room was spotless." },
     ],
-    rooms: rooms(now),
+    rooms: [], // beds live in the hospital tables (src/lib/hospital/seed.ts)
     users: [
       user("usr-admin", "Demo Administrator", "admin@mmcc.demo", "admin", "Hospital Administrator"),
       user("usr-nurse", "Demo Nurse Station", "nurse@mmcc.demo", "nurse", "Nurse Supervisor"),
       user("usr-editor", "Demo Editor", "editor@mmcc.demo", "editor", "Communications Officer"),
+      user("usr-admitting", "Demo Admitting Clerk", "admitting@mmcc.demo", "admitting", "Admitting and ER Desk"),
+      user("usr-billing", "Demo Billing Officer", "billing@mmcc.demo", "billing", "Billing and HMO Officer"),
+      user("usr-cashier", "Demo Cashier", "cashier@mmcc.demo", "cashier", "Cashier"),
     ],
     log: [
       { id: "log-seed", at: now.toISOString(), actor: "System", actorType: "system", action: "Loaded sample data", target: "Presentation build" },

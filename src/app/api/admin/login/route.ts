@@ -3,7 +3,7 @@ import { DEMO_MODE, startSession, verifyLogin } from "@/lib/auth";
 import { addLog, mutate, readDb } from "@/lib/db";
 import type { Role } from "@/lib/types";
 
-const ROLES: Role[] = ["admin", "nurse", "editor"];
+const ROLES: Role[] = ["admin", "nurse", "editor", "admitting", "billing", "cashier"];
 
 export async function POST(request: Request) {
   if (!rateLimit(request, "admin-login", 20, 60_000)) return fail("Too many attempts. Please wait a minute.", 429);

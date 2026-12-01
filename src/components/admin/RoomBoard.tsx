@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/admin/client";
 import { occupancy, STATUS_META, timeAgo } from "@/lib/format";
 import { ROOM_STATUSES, type Room, type RoomStatus, type RoomType } from "@/lib/types";
+import type { BedView } from "@/lib/hospital/types";
+import { since } from "./hospital/shared";
 import { useEscape, useNow } from "./hooks";
 import { Icon } from "./icons";
 import { EmptyState, ErrorNote, PageHeader, SampleTag } from "./ui";
@@ -15,8 +18,19 @@ const floorName = (n: number) => `${ORDINAL[n] ?? `${n}th`} floor`;
 
 type Filter<T> = T | "all";
 
+/** One tile per bed. The admitted patient is included for signed-in staff. */
+type BoardRoom = Room & { patient?: BedView["patient"] };
+
+// "Occupied" is never set by hand: it follows admission, transfer and discharge.
+const MANUAL_STATUSES = ROOM_STATUSES.filter((s) => s !== "occupied");
+
+function shortName(name: string) {
+  const [last, rest = ""] = name.split(", ");
+  return `${rest.split(" ")[0]} ${last}`.trim();
+}
+
 export function RoomBoard({ userName }: { userName: string }) {
-  const [rooms, setRooms] = useState<Room[] | null>(null);
+  const [rooms, setRooms] = useState<BoardRoom[] | null>(null);
   const [error, setError] = useState("");
   const [syncedAt, setSyncedAt] = useState(0);
   const [statusFilter, setStatusFilter] = useState<Filter<RoomStatus>>("all");
@@ -36,7 +50,7 @@ export function RoomBoard({ userName }: { userName: string }) {
   const load = useCallback(async () => {
     const startedAt = Date.now();
     try {
-      const { rooms: fresh } = await api<{ rooms: Room[] }>("/api/admin/rooms");
+      const { rooms: fresh } = await api<{ rooms: BoardRoom[] }>("/api/admin/rooms");
       // A reply that was requested before our own save finished may be out of date: skip it.
       if (startedAt < lastSaveAt.current) return;
       const changed: string[] = [];
@@ -79,22 +93,22 @@ export function RoomBoard({ userName }: { userName: string }) {
   const close = useCallback(() => setSelectedId(null), []);
   useEscape(close, !!selected);
 
-  function openRoom(room: Room) {
+  function openRoom(room: BoardRoom) {
     setSelectedId(room.id);
     setNoteDraft(room.note);
     setSaveError("");
   }
 
-  async function save(room: Room, patch: { status?: RoomStatus; note?: string }) {
+  async function save(room: BoardRoom, patch: { status?: RoomStatus; note?: string }) {
     setSaveError("");
     const previous = room;
-    const optimistic: Room = { ...room, ...patch, updatedAt: new Date().toISOString(), updatedBy: userName };
+    const optimistic: BoardRoom = { ...room, ...patch, updatedAt: new Date().toISOString(), updatedBy: userName };
     pending.current.add(room.id);
     setRooms((list) => list?.map((r) => (r.id === room.id ? optimistic : r)) ?? list);
     try {
       const { room: saved } = await api<{ room: Room }>(`/api/admin/rooms/${room.id}`, { method: "PATCH", body: patch });
       seen.current.set(saved.id, saved.updatedAt); // our own change: do not flash it
-      setRooms((list) => list?.map((r) => (r.id === saved.id ? saved : r)) ?? list);
+      setRooms((list) => list?.map((r) => (r.id === saved.id ? { ...saved, patient: r.patient } : r)) ?? list);
     } catch (err) {
       setRooms((list) => list?.map((r) => (r.id === previous.id ? previous : r)) ?? list);
       setSaveError(err instanceof Error ? err.message : "Could not save. Please try again.");
@@ -110,7 +124,7 @@ export function RoomBoard({ userName }: { userName: string }) {
   const floors = useMemo(() => {
     if (!rooms) return [];
     const visible = rooms.filter((r) => (statusFilter === "all" || r.status === statusFilter) && (typeFilter === "all" || r.type === typeFilter));
-    const byFloor = new Map<number, Map<string, Room[]>>();
+    const byFloor = new Map<number, Map<string, BoardRoom[]>>();
     for (const r of visible) {
       if (!byFloor.has(r.floor)) byFloor.set(r.floor, new Map());
       const wards = byFloor.get(r.floor)!;
@@ -127,8 +141,8 @@ export function RoomBoard({ userName }: { userName: string }) {
     <>
       <PageHeader
         eyebrow="Hospital"
-        title="Room board"
-        description="Every room, floor by floor. Tap a room to change its status. Changes show on every open screen within two seconds."
+        title="Bed board"
+        description="Every bed, floor by floor, with the patient in it. Tap an empty bed to change its status. Changes show on every open screen within two seconds."
         actions={
           <span className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold ${error ? "border-[#f4c7cb] bg-er-soft text-er" : "border-line bg-white text-navy"}`}>
             <span className="relative flex h-2.5 w-2.5">
@@ -141,7 +155,7 @@ export function RoomBoard({ userName }: { userName: string }) {
       />
 
       {!rooms && !error && (
-        <div className="space-y-4" aria-busy="true" aria-label="Loading rooms">
+        <div className="space-y-4" aria-busy="true" aria-label="Loading beds">
           <div className="skeleton h-28 rounded-[1.25rem]" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {Array.from({ length: 12 }).map((_, i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}
@@ -162,14 +176,14 @@ export function RoomBoard({ userName }: { userName: string }) {
                   <span className="text-5xl font-bold tracking-tight">{stats.rate}%</span>
                   <span className="text-sm text-white/70">{stats.byStatus.occupied} of {stats.total - stats.byStatus.maintenance} in service</span>
                 </p>
-                <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label="Rooms by status">
+                <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label="Beds by status">
                   {ROOM_STATUSES.map((s) => (
                     <div key={s} className="h-full transition-all duration-700" style={{ width: `${(stats.byStatus[s] / Math.max(1, stats.total)) * 100}%`, background: s === "occupied" ? "#4ba3d9" : STATUS_META[s].color }} />
                   ))}
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-white/60">Available now, by room type</p>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-white/60">Free beds now, by type</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                   {stats.byType.map((t) => (
                     <button
@@ -195,7 +209,7 @@ export function RoomBoard({ userName }: { userName: string }) {
             <p className="mb-4 flex items-start gap-2 rounded-xl border border-[#f0de8a] bg-[#fff7d1] px-4 py-2.5 text-sm text-[#7a5b00]">
               <Icon name="clock" size={16} className="mt-0.5 shrink-0" />
               <span>
-                {stats.staleCleaning.length === 1 ? "Room" : "Rooms"} <b>{stats.staleCleaning.map((r) => r.number).join(", ")}</b> {stats.staleCleaning.length === 1 ? "has" : "have"} been in cleaning for over {STALE_HOURS} hours.
+                {stats.staleCleaning.length === 1 ? "Bed" : "Beds"} <b>{stats.staleCleaning.map((r) => r.number).join(", ")}</b> {stats.staleCleaning.length === 1 ? "has" : "have"} been in cleaning for over {STALE_HOURS} hours.
               </span>
             </p>
           )}
@@ -203,13 +217,13 @@ export function RoomBoard({ userName }: { userName: string }) {
           {/* Legend + filters */}
           <div className="card mb-5 flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
-              <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")} label="All rooms" count={stats.total} />
+              <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")} label="All beds" count={stats.total} />
               {ROOM_STATUSES.map((s) => (
                 <FilterChip key={s} active={statusFilter === s} onClick={() => setStatusFilter(statusFilter === s ? "all" : s)} label={STATUS_META[s].label} count={stats.byStatus[s]} color={STATUS_META[s].color} />
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <label htmlFor="room-type" className="text-xs font-semibold text-muted">Room type</label>
+              <label htmlFor="room-type" className="text-xs font-semibold text-muted">Bed type</label>
               <select id="room-type" className="field min-h-9! w-auto! py-1.5! text-sm" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as Filter<RoomType>)}>
                 <option value="all">All types</option>
                 {types.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -220,8 +234,8 @@ export function RoomBoard({ userName }: { userName: string }) {
           {floors.length === 0 ? (
             <EmptyState
               icon="bed"
-              title={rooms.length ? "No rooms match these filters" : "No rooms yet"}
-              text={rooms.length ? "Clear the filters to see the whole board." : "Rooms will appear here once they are added."}
+              title={rooms.length ? "No beds match these filters" : "No beds yet"}
+              text={rooms.length ? "Clear the filters to see the whole board." : "Beds will appear here once they are added."}
               action={rooms.length ? <button type="button" className="btn btn-ghost" onClick={() => { setStatusFilter("all"); setTypeFilter("all"); }}>Clear filters</button> : undefined}
             />
           ) : (
@@ -231,7 +245,7 @@ export function RoomBoard({ userName }: { userName: string }) {
                   <div className="mb-3 flex items-center gap-3">
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy text-sm font-bold text-white">{f.floor}F</span>
                     <h2 className="text-lg font-bold text-ink">{floorName(f.floor)}</h2>
-                    <span className="text-xs font-medium text-muted">{f.count} room{f.count === 1 ? "" : "s"}</span>
+                    <span className="text-xs font-medium text-muted">{f.count} bed{f.count === 1 ? "" : "s"}</span>
                     <span className="h-px flex-1 bg-line" />
                   </div>
                   <div className="grid gap-4 xl:grid-cols-2">
@@ -257,23 +271,23 @@ export function RoomBoard({ userName }: { userName: string }) {
           )}
 
           <p className="mt-6 flex items-center gap-2 text-xs text-muted">
-            <Icon name="shield" size={14} /> This board holds room status only. It stores no patient names, diagnoses or records.
+            <Icon name="shield" size={14} /> Patient names show to signed-in staff only. Occupancy changes through admission, transfer and discharge; empty beds can be marked for cleaning, reservation or maintenance.
           </p>
         </>
       )}
 
       {/* Edit panel */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch" role="dialog" aria-modal="true" aria-label={`Room ${selected.number}`}>
+        <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch" role="dialog" aria-modal="true" aria-label={`Bed ${selected.number}`}>
           <button type="button" aria-label="Close" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={close} />
           <div className="animate-rise relative flex max-h-[90vh] w-full flex-col overflow-y-auto rounded-t-3xl bg-white shadow-lift sm:max-h-none sm:w-[26rem] sm:rounded-none sm:rounded-l-3xl">
             <div className="flex items-start justify-between gap-3 border-b border-line p-5" style={{ background: STATUS_META[selected.status].soft }}>
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: STATUS_META[selected.status].text }}>{selected.ward}</p>
                 <p className="mt-1 flex items-center gap-2 text-3xl font-bold tracking-tight text-ink">
-                  Room {selected.number} {selected.sample && <SampleTag />}
+                  Bed {selected.number} {selected.sample && <SampleTag />}
                 </p>
-                <p className="mt-1 text-sm text-muted">{floorName(selected.floor)} · {selected.type} · {selected.beds} bed{selected.beds === 1 ? "" : "s"}</p>
+                <p className="mt-1 text-sm text-muted">{floorName(selected.floor)} · {selected.type}</p>
               </div>
               <button type="button" onClick={close} aria-label="Close panel" className="rounded-lg p-2 text-muted hover:bg-white/70 hover:text-ink">
                 <Icon name="close" size={20} />
@@ -281,10 +295,31 @@ export function RoomBoard({ userName }: { userName: string }) {
             </div>
 
             <div className="flex-1 space-y-5 p-5">
+              {selected.patient ? (
+                <div className="space-y-3">
+                  <div className="rounded-2xl border border-line p-4">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Patient</p>
+                    <p className="mt-1 text-lg font-bold text-ink">{selected.patient.name}</p>
+                    <p className="font-mono text-xs text-muted">{selected.patient.hospitalNo} · {selected.patient.encNo}</p>
+                    <dl className="mt-3 space-y-1.5 text-sm">
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-muted">Doctor</dt><dd className="text-ink">{selected.patient.doctorName || "Not set"}</dd></div>
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-muted">Diagnosis</dt><dd className="text-ink">{selected.patient.diagnosis || "Not set"}</dd></div>
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-muted">In this bed</dt><dd className="text-ink">{since(selected.patient.since, now)}</dd></div>
+                    </dl>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link href={`/admin/encounters/${selected.patient.encounterId}`} className="btn btn-primary"><Icon name="receipt" size={16} /> Account</Link>
+                    <Link href="/admin/admissions" className="btn btn-ghost">Admissions</Link>
+                  </div>
+                  <p className="flex items-start gap-2 rounded-xl bg-cloud px-3 py-2.5 text-xs text-muted">
+                    <Icon name="info" size={14} className="mt-0.5 shrink-0" /> Occupancy changes through admission, transfer or discharge, so this bed has no manual status buttons.
+                  </p>
+                </div>
+              ) : (
               <div>
                 <p className="label">Status</p>
-                <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Room status">
-                  {ROOM_STATUSES.map((s) => {
+                <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Bed status">
+                  {MANUAL_STATUSES.map((s) => {
                     const active = selected.status === s;
                     return (
                       <button
@@ -303,7 +338,9 @@ export function RoomBoard({ userName }: { userName: string }) {
                     );
                   })}
                 </div>
+                <p className="mt-2 text-xs text-muted">To put a patient in this bed, admit them from Admissions or the ER.</p>
               </div>
+              )}
 
               <div>
                 <label className="label" htmlFor="room-note">Note for staff <span className="font-normal text-muted">(no patient details)</span></label>
@@ -352,14 +389,14 @@ function FilterChip({ active, onClick, label, count, color }: { active: boolean;
   );
 }
 
-function RoomTile({ room, now, flashing, selected, onOpen }: { room: Room; now: number; flashing: boolean; selected: boolean; onOpen: () => void }) {
+function RoomTile({ room, now, flashing, selected, onOpen }: { room: BoardRoom; now: number; flashing: boolean; selected: boolean; onOpen: () => void }) {
   const meta = STATUS_META[room.status];
   const stale = room.status === "cleaning" && now - new Date(room.updatedAt).getTime() > STALE_HOURS * 3600_000;
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Room ${room.number}, ${room.type}, ${meta.label}. Updated ${timeAgo(room.updatedAt, now)} by ${room.updatedBy}`}
+      aria-label={`Bed ${room.number}, ${room.type}, ${meta.label}${room.patient ? `, ${room.patient.name}` : ""}. Updated ${timeAgo(room.updatedAt, now)} by ${room.updatedBy}`}
       className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-soft ${selected ? "ring-2 ring-navy ring-offset-2" : ""} ${flashing ? "scale-[1.04] shadow-lift ring-4 ring-gold" : ""}`}
       style={{ background: meta.soft, borderColor: `${meta.color}33` }}
     >
@@ -376,12 +413,19 @@ function RoomTile({ room, now, flashing, selected, onOpen }: { room: Room; now: 
         <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
         {meta.label}
       </span>
-      <span className="mt-1 block truncate pl-1.5 text-[0.7rem] text-muted">
-        {room.type} · {room.beds} bed{room.beds === 1 ? "" : "s"}
-      </span>
-      <span className="mt-0.5 block truncate pl-1.5 text-[0.68rem] text-muted/80">
-        {room.note ? room.note : `${timeAgo(room.updatedAt, now)} · ${room.updatedBy}`}
-      </span>
+      {room.patient ? (
+        <>
+          <span className="mt-1 block truncate pl-1.5 text-[0.75rem] font-semibold text-ink">{shortName(room.patient.name)}</span>
+          <span className="mt-0.5 block truncate pl-1.5 text-[0.68rem] text-muted">{room.type} · {since(room.patient.since, now)}</span>
+        </>
+      ) : (
+        <>
+          <span className="mt-1 block truncate pl-1.5 text-[0.7rem] text-muted">{room.type}</span>
+          <span className="mt-0.5 block truncate pl-1.5 text-[0.68rem] text-muted/80">
+            {room.note ? room.note : `${timeAgo(room.updatedAt, now)} · ${room.updatedBy}`}
+          </span>
+        </>
+      )}
     </button>
   );
 }

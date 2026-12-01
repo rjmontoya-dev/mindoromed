@@ -7,9 +7,9 @@ import { useState, type ReactNode } from "react";
 import { api } from "@/lib/admin/client";
 import { Icon, type IconName } from "./icons";
 
-export type NavItem = { area: string; href: string; label: string; icon: IconName; badge?: number; group: "Overview" | "Hospital" | "Website" | "System" };
+export type NavItem = { area: string; href: string; label: string; icon: IconName; badge?: number; group: "Overview" | "Patients" | "Billing" | "Hospital" | "Website" | "System" };
 
-const ROLE_LABEL: Record<string, string> = { admin: "Administrator", nurse: "Nurse station", editor: "Editor" };
+const ROLE_LABEL: Record<string, string> = { admin: "Administrator", nurse: "Nurse station", admitting: "Admitting and ER desk", billing: "Billing and HMO", cashier: "Cashier", editor: "Editor" };
 
 export function Shell({ user, nav, children }: { user: { name: string; role: string; title: string }; nav: NavItem[]; children: ReactNode }) {
   const pathname = usePathname();
@@ -26,7 +26,7 @@ export function Shell({ user, nav, children }: { user: { name: string; role: str
 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
   const current = nav.find((n) => isActive(n.href));
-  const groups = (["Overview", "Hospital", "Website", "System"] as const)
+  const groups = (["Overview", "Patients", "Billing", "Hospital", "Website", "System"] as const)
     .map((g) => ({ name: g, items: nav.filter((n) => n.group === g) }))
     .filter((g) => g.items.length);
 

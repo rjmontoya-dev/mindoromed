@@ -390,7 +390,7 @@ export function rulesOpsSummary(db: Db): OpsSummary {
   const flags: OpsSummary["flags"] = [];
   for (const r of o.staleCleaning) {
     const hrs = Math.round((Date.now() - new Date(r.updatedAt).getTime()) / 3600_000);
-    flags.push({ level: "warn", text: `Room ${r.number} has been in cleaning for about ${hrs} hours. Check with housekeeping.` });
+    flags.push({ level: "warn", text: `Bed ${r.number} has been in cleaning for about ${hrs} hours. Check with housekeeping.` });
   }
   const icu = o.byType.find((x) => x.type === "ICU");
   if (icu && icu.available === 0) flags.push({ level: "warn", text: "No ICU bed is available. Review pending transfers." });
@@ -399,7 +399,7 @@ export function rulesOpsSummary(db: Db): OpsSummary {
   if (!flags.length) flags.push({ level: "info", text: "No issues need attention right now." });
 
   return {
-    headline: `${o.byStatus.occupied} of ${o.total} rooms occupied (${o.rate}%). ${o.byStatus.available} available now.`,
+    headline: `${o.byStatus.occupied} of ${o.total} beds occupied (${o.rate}%). ${o.byStatus.available} ready now.`,
     bullets: [
       `Available by type: ${freeByType}.`,
       `${o.byStatus.cleaning} being cleaned, ${o.byStatus.reserved} reserved, ${o.byStatus.maintenance} under maintenance.`,
@@ -429,8 +429,8 @@ export function rulesOpsAsk(db: Db, question: string): OpsAnswer {
   if (statusKey) {
     const match = list.filter((r) => r.status === statusKey);
     const scope = parts.length ? ` (${parts.join(", ")})` : "";
-    if (!match.length) return answer(`No rooms are ${STATUS_META[statusKey].label.toLowerCase()}${scope} right now.`);
-    return answer(`${match.length} room${match.length === 1 ? " is" : "s are"} ${STATUS_META[statusKey].label.toLowerCase()}${scope}: ${match.map((r) => r.number).join(", ")}.`);
+    if (!match.length) return answer(`No beds are ${STATUS_META[statusKey].label.toLowerCase()}${scope} right now.`);
+    return answer(`${match.length} bed${match.length === 1 ? " is" : "s are"} ${STATUS_META[statusKey].label.toLowerCase()}${scope}: ${match.map((r) => r.number).join(", ")}.`);
   }
   if (type || floor) {
     const counts = (Object.keys(STATUS_META) as (keyof typeof STATUS_META)[])
@@ -438,9 +438,9 @@ export function rulesOpsAsk(db: Db, question: string): OpsAnswer {
       .filter(([, n]) => n > 0)
       .map(([k, n]) => `${n} ${STATUS_META[k].label.toLowerCase()}`)
       .join(", ");
-    return answer(`${parts.join(", ")}: ${list.length} rooms. ${counts}.`);
+    return answer(`${parts.join(", ")}: ${list.length} beds. ${counts}.`);
   }
-  if (has(t, ["occupancy", "rate", "how full", "census"])) return answer(`Occupancy is ${o.rate}%: ${o.byStatus.occupied} of ${o.total - o.byStatus.maintenance} rooms in service are occupied.`);
+  if (has(t, ["occupancy", "rate", "how full", "census"])) return answer(`Occupancy is ${o.rate}%: ${o.byStatus.occupied} of ${o.total - o.byStatus.maintenance} beds in service are occupied.`);
   if (has(t, ["feedback", "complain", "concern"])) {
     const open = db.feedback.filter((f) => f.status !== "resolved");
     return answer(`${open.length} feedback items are open: ${open.filter((f) => f.status === "new").length} new and ${open.filter((f) => f.status === "in_review").length} in review.`);
@@ -454,7 +454,7 @@ export function rulesOpsAsk(db: Db, question: string): OpsAnswer {
     return answer(`${on.length} doctors have clinic hours today (${DAY_LONG[today]}): ${on.map((d) => d.name.replace("Dr. ", "")).join("; ")}.`);
   }
   const s = rulesOpsSummary(db);
-  return answer(`${s.headline} ${s.bullets[0]} Try asking "how many private rooms are free?" or "which rooms are in cleaning?"`);
+  return answer(`${s.headline} ${s.bullets[0]} Try asking "how many private beds are free?" or "which beds are in cleaning?"`);
 }
 
 function dayName(day: Day, fil: boolean) {

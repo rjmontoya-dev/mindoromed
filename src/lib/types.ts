@@ -1,7 +1,7 @@
 // Shared data shapes for the MMCC site and admin.
 // Every record created by the seed carries `sample: true` so it can be wiped in one step.
 
-export type Role = "admin" | "nurse" | "editor";
+export type Role = "admin" | "nurse" | "editor" | "admitting" | "billing" | "cashier";
 
 export type Phone = { label: string; display: string; tel: string; emergency?: boolean };
 

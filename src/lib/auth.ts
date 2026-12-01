@@ -65,8 +65,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
 /** What each role may open in the admin side. */
 export const ROLE_ACCESS: Record<Role, string[]> = {
-  admin: ["dashboard", "rooms", "content", "feedback", "appointments", "careers", "agents", "users", "log", "settings"],
-  nurse: ["dashboard", "rooms", "appointments", "feedback", "agents"],
+  admin: ["dashboard", "census", "patients", "er", "admissions", "rooms", "charges", "billing", "cashier", "content", "feedback", "appointments", "careers", "agents", "users", "log", "settings"],
+  nurse: ["dashboard", "census", "patients", "er", "admissions", "rooms", "charges", "appointments", "feedback", "agents"],
+  admitting: ["dashboard", "census", "patients", "er", "admissions", "rooms", "appointments"],
+  billing: ["dashboard", "census", "patients", "charges", "billing", "agents"],
+  cashier: ["dashboard", "census", "patients", "cashier"],
   editor: ["dashboard", "content", "feedback", "careers", "agents"],
 };
 

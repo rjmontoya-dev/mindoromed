@@ -5,6 +5,8 @@ import { readDb } from "@/lib/db";
 import { formatDate, occupancy, STATUS_META, timeAgo } from "@/lib/format";
 import { requireArea } from "@/lib/admin/server";
 import { ROOM_STATUSES } from "@/lib/types";
+import { peso } from "@/lib/hospital/billing";
+import { getCensus } from "@/lib/hospital/queries";
 import { Icon, type IconName } from "@/components/admin/icons";
 import { EngineTag, PageHeader, Pill } from "@/components/admin/ui";
 
@@ -56,6 +58,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const showRooms = can(user, "rooms");
   const o = occupancy(db.rooms);
   const summary = showRooms ? await opsSummary() : null;
+  const census = can(user, "census") ? getCensus() : null;
+  const showMoney = can(user, "cashier") || can(user, "billing");
 
   const hour = Number(new Intl.DateTimeFormat("en-PH", { hour: "numeric", hour12: false, timeZone: "Asia/Manila" }).format(new Date()));
   const greeting = hour < 12 ? "Magandang umaga" : hour < 18 ? "Magandang hapon" : "Magandang gabi";
@@ -76,7 +80,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         actions={
           showRooms ? (
             <Link href="/admin/rooms" className="btn btn-primary">
-              <Icon name="bed" size={17} /> Open room board
+              <Icon name="bed" size={17} /> Open bed board
             </Link>
           ) : undefined
         }
@@ -88,11 +92,40 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </p>
       )}
 
+      {census && (
+        <section aria-label="Hospital today" className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            { href: "/admin/admissions", area: "admissions", icon: "door" as IconName, value: String(census.inpatients), label: "Inpatients", hint: `${census.admittedToday} admitted · ${census.dischargedToday} discharged today` },
+            { href: "/admin/er", area: "er", icon: "siren" as IconName, value: String(census.erNow), label: "In the ER now", hint: `${census.opdToday} clinic visits today` },
+            { href: "/admin/billing", area: "billing", icon: "shield" as IconName, value: String(census.pendingLoas), label: "HMO approvals pending", hint: "Letters of authorization" },
+            showMoney
+              ? { href: "/admin/cashier", area: "cashier", icon: "wallet" as IconName, value: peso(census.collectedToday), label: "Collected today", hint: `Open balances ${peso(census.openBalances)}` }
+              : { href: "/admin/census", area: "census", icon: "chart" as IconName, value: `${census.occupancyRate}%`, label: "Bed occupancy", hint: `${census.bedsAvailable} beds ready` },
+          ].map((t) => {
+            const inner = (
+              <>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-blue"><Icon name={t.icon} size={19} /></span>
+                <span className="min-w-0">
+                  <span className="block text-xl font-bold tabular-nums leading-tight text-ink">{t.value}</span>
+                  <span className="block text-sm font-semibold text-navy">{t.label}</span>
+                  <span className="block truncate text-xs text-muted">{t.hint}</span>
+                </span>
+              </>
+            );
+            return can(user, t.area) ? (
+              <Link key={t.label} href={t.href} className="card flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-lift">{inner}</Link>
+            ) : (
+              <div key={t.label} className="card flex items-center gap-3 p-4">{inner}</div>
+            );
+          })}
+        </section>
+      )}
+
       <div className="grid gap-5 xl:grid-cols-3">
         {showRooms && (
           <section className="card p-5 md:p-6 xl:col-span-2" aria-labelledby="occ-title">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id="occ-title" className="text-base font-bold text-ink">Rooms right now</h2>
+              <h2 id="occ-title" className="text-base font-bold text-ink">Beds right now</h2>
               <Pill tone="green" dot>Live</Pill>
             </div>
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
@@ -109,12 +142,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 ))}
                 <div className="rounded-xl border border-line px-3 py-2.5">
                   <p className="text-2xl font-bold leading-none text-ink">{o.total}</p>
-                  <p className="mt-1 text-xs font-semibold text-muted">Total rooms</p>
+                  <p className="mt-1 text-xs font-semibold text-muted">Total beds</p>
                 </div>
               </div>
             </div>
             <div className="mt-5 border-t border-line pt-4">
-              <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-muted">Available by room type</p>
+              <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-muted">Available by bed type</p>
               <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-3">
                 {o.byType.map((t) => (
                   <div key={t.type}>

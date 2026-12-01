@@ -7,6 +7,7 @@ import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { addLog, mutate, newId } from "../db";
+import { getCensus } from "../hospital/queries";
 import { DAY_ORDER, occupancy, scheduleLines, STATUS_META, timeAgo, todayKey } from "../format";
 import type { Db, Doctor, Feedback, NewsCategory } from "../types";
 import { FEEDBACK_TOPICS } from "./types";
@@ -270,14 +271,16 @@ Write plainly and warmly for patients and families: a clear headline under 80 ch
 
 function opsSnapshot(db: Db) {
   const o = occupancy(db.rooms);
+  const census = getCensus();
   const now = Date.now();
   return [
     `Day: ${todayKey()} (${DAY_ORDER.join(", ")} are the day codes).`,
-    `Rooms: ${o.total} total. Occupancy ${o.rate}% of rooms in service.`,
+    `Beds: ${o.total} total. Occupancy ${o.rate}% of beds in service.`,
+    `Patients: ${census.inpatients} admitted, ${census.erNow} in the ER now, ${census.opdToday} clinic visits today, ${census.admittedToday} admitted and ${census.dischargedToday} discharged today. ${census.pendingLoas} HMO approvals pending.`,
     `By status: ${(Object.keys(o.byStatus) as (keyof typeof o.byStatus)[]).map((k) => `${STATUS_META[k].label} ${o.byStatus[k]}`).join(", ")}.`,
     `By type: ${o.byType.map((t) => `${t.type}: ${t.available} available, ${t.occupied} occupied of ${t.total}`).join("; ")}.`,
     "",
-    "Room list (number | floor | ward | type | status | last change | note):",
+    "Bed list (bed | floor | ward | type | status | last change | note):",
     ...db.rooms.map((r) => `${r.number} | ${r.floor} | ${r.ward} | ${r.type} | ${r.status} | ${timeAgo(r.updatedAt, now)} by ${r.updatedBy} | ${r.note || "-"}`),
     "",
     `Feedback: ${db.feedback.filter((f) => f.status === "new").length} new, ${db.feedback.filter((f) => f.status === "in_review").length} in review, ${db.feedback.filter((f) => f.urgency === "high" && f.status !== "resolved").length} high urgency open.`,
@@ -287,7 +290,7 @@ function opsSnapshot(db: Db) {
   ].join("\n");
 }
 
-const OPS_CONTEXT = `You are the operations assistant for the administrators and nurse supervisors of Mindoro Medical Center-Calapan. You see a live snapshot of room status and of the feedback, appointment and careers queues. The board tracks rooms only; there is no patient information in it, and you should not speculate about patients.
+const OPS_CONTEXT = `You are the operations assistant for the administrators and nurse supervisors of Mindoro Medical Center-Calapan. You see a live snapshot of bed status, patient counts, and the feedback, appointment and careers queues. The snapshot has no patient names or diagnoses, and you should not speculate about individual patients.
 
 Base everything on the snapshot. Give exact counts and room numbers. If the snapshot cannot answer something, say what is missing instead of estimating.`;
 

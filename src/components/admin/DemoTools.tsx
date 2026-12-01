@@ -11,13 +11,13 @@ const TOOLS: { action: Action; word: string; title: string; text: string; button
   {
     action: "reset", word: "RESET", icon: "refresh", danger: false,
     title: "Reset demo data",
-    text: "Puts every collection back to the original sample set: rooms, doctors, news, feedback, appointments and applications. Anything added or edited since is replaced. Use this before each presentation.",
+    text: "Puts everything back to the original sample set: patients, visits, bills, payments, beds, doctors, news, feedback, appointments and applications. Anything added or edited since is replaced. Use this before each presentation.",
     button: "Reset demo data",
   },
   {
     action: "wipe", word: "REMOVE", icon: "trash", danger: true,
     title: "Remove all sample data",
-    text: "Deletes every record tagged as sample, leaving only real entries, site settings and staff accounts. Do this once, when the hospital's real data is ready to go in.",
+    text: "Deletes every record tagged as sample, including sample patients and their bills, leaving real entries, site settings and staff accounts. Beds and the price list stay, so you can start admitting real patients. Do this once, when the hospital's real data is ready to go in.",
     button: "Remove sample data",
   },
 ];
