@@ -6,6 +6,7 @@ import { logAction, readDb } from "../db";
 import { tx } from "../sqlite";
 import type { RoomStatus } from "../types";
 import { DISCOUNT_LABEL, METHOD_LABEL, fullName, peso } from "./billing";
+import { completeOrders } from "./clinical";
 import { getAccount, findDuplicates } from "./queries";
 import {
   closeOpenMove, getBedRow, getEncounterRow, getPatientRow, getPriceItem, insertBedMove, insertCharge, insertEncounter, insertLoa, insertPatient,
@@ -182,6 +183,7 @@ export function admit(
       type: "INPATIENT", status: "admitted", admittedAt: now(), bedId: bed.id, doctorId: a.doctorId, diagnosis: text(a.diagnosis, 200),
       erDisposition: enc.type === "ER" ? "admitted" : enc.erDisposition,
     });
+    completeOrders(enc.id, "admit", actor);
     const p = getPatientRow(enc.patientId)!;
     logAction(actor, `Admitted to ${bed.type} ${bed.code}`, `${label(p)} · ${enc.encNo}`);
     return getEncounterRow(enc.id)!;
@@ -255,6 +257,7 @@ export function discharge(encounterId: string, d: { condition: string; notes: st
     requireCleared(enc.id, "Discharge");
     releaseBed(enc.bedId, actor, "Cleaning after discharge");
     updateEncounterRow(enc.id, { status: "discharged", bedId: null, dischargeCondition: text(d.condition, 60), dischargeNotes: text(d.notes, 1000) });
+    completeOrders(enc.id, "discharge", actor);
     const p = getPatientRow(enc.patientId)!;
     logAction(actor, "Discharged the patient", `${label(p)} · ${enc.encNo}`);
     return getEncounterRow(enc.id)!;

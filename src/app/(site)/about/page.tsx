@@ -1,22 +1,48 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { Accent, PageHero, SectionHeading } from "@/components/site/Blocks";
-import { LOGO_SRC } from "@/components/site/BrandLogo";
-import { FiguresBand } from "@/components/site/FiguresBand";
-import { Icon } from "@/components/site/Icon";
+import { Breadcrumb, CtaSlab, FeatureCard, PageHero, Section, Steps, type HeroFact, type StepItem } from "@/components/site/Blocks";
+import { payerCount } from "@/lib/hmoNames";
+import { CubeIcon } from "@/components/site/HeroBits";
+import { Icon, IconTile } from "@/components/site/Icon";
+import { TourButton } from "@/components/site/motion/TourButton";
+import { BuildingGallery } from "@/components/site/pages/about/BuildingGallery";
+import { Mission } from "@/components/site/pages/about/Mission";
+import { OnTheRecord } from "@/components/site/pages/about/OnTheRecord";
 import { readDb } from "@/lib/db";
 import { getLang } from "@/lib/lang";
+import { localLandmark } from "@/lib/landmark";
 import { BUILDING } from "@/lib/media";
+import { NEW_TAB, LINK_HOVER } from "@/components/site/Links";
 
-/** The hospital's real emblem (same image as its Facebook profile picture). */
-const LOGO = { src: LOGO_SRC, width: 2000, height: 2000 };
+export async function generateMetadata(): Promise<Metadata> {
+  const fil = (await getLang()) === "fil";
+  return fil
+    ? {
+        title: "Tungkol sa MMCC",
+        description: "Mindoro Medical Center-Calapan: pribadong Level 2 na ospital na accredited ng PhilHealth, sa Strong Republic Nautical Highway, Masipit, Calapan City, bukas 24 oras.",
+      }
+    : {
+        title: "About MMCC",
+        description: "Mindoro Medical Center-Calapan: a private, PhilHealth-accredited Level 2 hospital on the Strong Republic Nautical Highway in Masipit, Calapan City, open 24 hours.",
+      };
+}
 
-export const metadata: Metadata = { title: "About MMCC" };
 
 export default async function AboutPage() {
   const fil = (await getLang()) === "fil";
-  const { settings } = readDb();
+  const { settings, hmo, news } = readDb();
+
+  const beds = settings.stats.find((s) => /bed/i.test(s.label))?.value;
+  const landmark = localLandmark(settings.landmark, fil);
+  // The real First Friday Holy Mass post (not sample), when it is still published.
+  const massPost = news.find((p) => p.status === "published" && !p.sample && /holy-mass/i.test(p.slug));
+
+  const facts: HeroFact[] = [
+    { icon: "calendar", label: fil ? "Binuksan" : "Opened", value: fil ? "Marso 11, 2024" : "March 11, 2024" },
+    { icon: "shield", label: "PhilHealth", value: beds ? (fil ? `Level 2 · ${beds} kama` : `Level 2 · ${beds} beds`) : "Level 2" },
+    { icon: "clock", label: fil ? "Bukas" : "Open", value: fil ? "24 oras" : "24 hours" },
+  ];
 
   const values = fil
     ? [
@@ -32,132 +58,227 @@ export default async function AboutPage() {
         { icon: "users", title: "Made for Mindoro", body: "A hospital built for Calapan and the whole province, so families don't have to cross the sea for good care." },
       ];
 
-  const timeline = [
-    { when: "March 11, 2024", title: fil ? "Pagbabasbas at pagbubukas" : "Blessing and inauguration", body: fil ? "Binasbasan at pormal na binuksan ang ospital sa Masipit, Calapan." : "The hospital was blessed and formally opened in Masipit, Calapan." },
-    { when: fil ? "Araw-araw" : "Every day", title: fil ? "24-oras na serbisyo" : "Round-the-clock care", body: fil ? "Emergency, laboratoryo, imaging at botika na bukas anumang oras." : "Emergency, laboratory, imaging and pharmacy open at any hour." },
-    { when: fil ? "Tuwing unang Biyernes" : "Every first Friday", title: fil ? "Banal na Misa" : "First Friday Holy Mass", body: fil ? "Para sa mga pasyente, pamilya at kawani, naka-live din sa Facebook." : "For patients, families and staff, also streamed live on Facebook." },
-    { when: fil ? "Susunod" : "Next", title: fil ? "Online na serbisyo" : "Care online", body: fil ? "Appointment, HMO at feedback na magagawa mula sa cellphone." : "Appointments, HMO help and feedback from your phone, starting with this website." },
+  const timeline: StepItem[] = [
+    {
+      meta: fil ? "Marso 11, 2024" : "March 11, 2024",
+      title: fil ? "Pagbabasbas at pagbubukas" : "Blessing and inauguration",
+      body: fil ? "Binasbasan at pormal na binuksan ang ospital sa Masipit, Calapan." : "The hospital was blessed and formally opened in Masipit, Calapan.",
+    },
+    {
+      meta: fil ? "Araw-araw" : "Every day",
+      title: fil ? "24-oras na serbisyo" : "Round-the-clock care",
+      body: fil ? "Emergency room, laboratoryo at botika na bukas anumang oras." : "Emergency room, laboratory and pharmacy open at any hour.",
+    },
+    {
+      meta: fil ? "Tuwing unang Biyernes" : "Every first Friday",
+      title: fil ? "Banal na Misa" : "First Friday Holy Mass",
+      body: (
+        <>
+          <p>{fil ? "Para sa mga pasyente, pamilya at kawani, naka-live din sa Facebook." : "For patients, families and staff, also streamed live on Facebook."}</p>
+          {massPost ? (
+            <Link
+              href={`/news/${massPost.slug}`}
+              className={`group mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold text-blue ${LINK_HOVER}`}
+            >
+              {fil ? "Basahin ang balita" : "Read the post"}
+              <Icon name="arrow" size={16} className="arrow-nudge" />
+            </Link>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      meta: fil ? "Susunod" : "Next",
+      title: fil ? "Online na serbisyo" : "Care online",
+      body: fil ? "Appointment, HMO at feedback na magagawa mula sa cellphone." : "Appointments, HMO help and feedback from your phone, starting with this website.",
+    },
   ];
 
   return (
     <>
       <PageHero
+        variant="photo"
         kicker={fil ? "Tungkol sa MMCC" : "About MMCC"}
-        title={fil ? <>Ospital na <Accent>tahanan</Accent> ng malasakit</> : <>A hospital that feels like <Accent>home</Accent></>}
+        title={
+          fil ? (
+            <>
+              Ospital na <span className="accent-serif accent-grad">tahanan</span> ng malasakit
+            </>
+          ) : (
+            <>
+              A hospital that feels like <span className="accent-serif accent-grad">home</span>
+            </>
+          )
+        }
         lead={
           fil
-            ? "Ang Mindoro Medical Center-Calapan ay isang pribadong ospital sa Strong Republic Nautical Highway, katapat ng MinSU. Bukas kami 24 oras na may emergency room, mga specialist clinic, laboratoryo at imaging, at sariling HMO department."
-            : "Mindoro Medical Center-Calapan is a private hospital on the Strong Republic Nautical Highway, across MinSU. We are open 24 hours, with an emergency room, specialist clinics, laboratory and imaging, and our own HMO department."
+            ? "Ang Mindoro Medical Center-Calapan ay isang pribadong ospital sa Strong Republic Nautical Highway, Masipit, Lungsod ng Calapan. Bukas kami 24 oras na may emergency room, mga specialist clinic, laboratoryo at imaging, at sariling HMO department."
+            : "Mindoro Medical Center-Calapan is a private hospital on the Strong Republic Nautical Highway in Masipit, Calapan City. We are open 24 hours, with an emergency room, specialist clinics, laboratory and imaging, and our own HMO department."
         }
+        breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Tungkol sa amin" : "About" }]} />}
         photo={BUILDING.aerialFront}
-        photoBadge={{ icon: "calendar", title: fil ? "Binuksan noong Marso 11, 2024" : "Opened March 11, 2024", text: "Masipit, Calapan City" }}
+        photoShape="tilt"
+        photoBadge={{ icon: "pin", title: "Masipit, Calapan City", text: "Strong Republic Nautical Highway" }}
+        facts={facts}
+        jump={[
+          { href: "#record", label: fil ? "Nakatala" : "On the record", icon: "shield" },
+          { href: "#mission", label: fil ? "Misyon" : "Mission", icon: "heart" },
+          { href: "#promises", label: fil ? "Mga pangako" : "Promises", icon: "check" },
+          { href: "#story", label: fil ? "Kuwento" : "Story", icon: "calendar" },
+          { href: "#building", label: fil ? "Gusali" : "Building", icon: "building" },
+        ]}
+        watermark="MMCC"
+        fil={fil}
       />
 
-      <section aria-labelledby="mission-title" className="container-page grid items-center gap-10 py-16 md:gap-12 md:py-24 lg:grid-cols-2">
-        <div className="reveal relative">
-          {/* Real building photo with the mission card overlapping its corner (text sits on the solid card, not the photo) */}
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line shadow-soft sm:aspect-[16/11]">
-            <Image src={BUILDING.aerialWide.src} alt={BUILDING.aerialWide.alt} fill sizes="(min-width: 1248px) 36rem, (min-width: 1024px) 46vw, 100vw" className="object-cover" />
-          </div>
-          <div className="surface-teal relative -mt-16 ml-4 mr-4 rounded-3xl p-6 shadow-lift sm:-mt-24 sm:ml-auto sm:mr-6 sm:max-w-md md:p-7">
-            <h2 id="mission-title" className="eyebrow !text-aqua"><span aria-hidden="true" className="h-px w-6 bg-aqua" />{fil ? "Aming misyon" : "Our mission"}</h2>
-            <blockquote className="mt-3 text-[clamp(1.3rem,2.4vw,1.6rem)] font-bold leading-snug text-white">
-              {fil
-                ? "“Magbigay ng ligtas, mabilis at magalang na pangangalaga sa bawat taga-Mindoro, anumang oras sila dumating.”"
-                : "“To give every Mindoreño safe, prompt and respectful care, whatever the hour they arrive.”"}
-            </blockquote>
-            <p className="mt-4 text-base text-white/85">{fil ? "Sample na pahayag ng misyon para sa preview na ito." : "Sample mission statement for this preview."}</p>
-          </div>
-        </div>
-        <figure className="reveal grid place-items-center rounded-3xl border border-line bg-gradient-to-br from-surface to-mist p-8 shadow-soft md:p-10">
-          {/* The emblem file has a white background, so it sits on a white disc in both themes. */}
-          <span className="grid aspect-square w-[min(70%,260px)] place-items-center rounded-full bg-white p-[8%] shadow-lift ring-1 ring-line">
-            <Image src={LOGO.src} alt={fil ? "Sagisag ng Mindoro Medical Center-Calapan" : "Emblem of Mindoro Medical Center-Calapan"} width={LOGO.width} height={LOGO.height} sizes="260px" className="h-auto w-full" />
-          </span>
-          <figcaption className="mt-6 grid max-w-sm justify-items-center gap-3 text-center text-base leading-relaxed text-muted">
-            <span>
-              {fil
-                ? "Ang walong talulot ay ang komunidad na nakapalibot sa krus ng pangangalaga, at ang tungkod ni Asclepius sa gitna ang aming pangako sa paggaling."
-                : "Eight petals for the community gathered around the cross of care, with the rod of Asclepius at the centre as our promise of healing."}
-            </span>
-            {/* Not confirmed by MMCC yet: labelled as sample until the hospital supplies its own explanation. */}
-            <span className="sample-tag">{fil ? "Halimbawang paliwanag para sa preview na ito" : "Sample description for this preview"}</span>
-          </figcaption>
-        </figure>
-      </section>
+      <Section
+        id="record"
+        tone="surface"
+        index="01"
+        kicker={fil ? "Nakatala" : "On the record"}
+        title={fil ? "Mga datos na masusuri ninyo" : "Facts you can check"}
+        accent={fil ? 2 : 1}
+        headLayout="split"
+        lead={
+          fil
+            ? "Mga datos mula sa pampublikong pinagmulan: mga listahan ng PhilHealth, listahan ng provider ng bawat HMO, mga balita at ang sariling mga post ng ospital. May link sa pinagmulan kung mayroon."
+            : "Figures from public sources: PhilHealth's lists, each HMO's provider list, news reports and the hospital's own posts. Each one links to its source where there is one."
+        }
+        actions={
+          <Link href="/services#hmo-partners" className="btn btn-ghost group">
+            <Icon name="card" size={18} /> {fil ? "Tingnan ang mga HMO" : "See accepted HMOs"}
+            <Icon name="arrow" size={18} className="arrow-nudge" />
+          </Link>
+        }
+      >
+        <OnTheRecord settings={settings} payers={payerCount(hmo)} fil={fil} />
+      </Section>
 
-      <section className="surface-soft py-16 md:py-24">
-        <div className="container-page">
-          <SectionHeading kicker={fil ? "Ang nagpapaiba sa amin" : "What makes us different"} title={fil ? <>Apat na pangako sa <Accent>bawat pasyente</Accent></> : <>Four promises to <Accent>every patient</Accent></>} />
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
-            {values.map((v, i) => (
-              <li key={v.title} className="reveal card !rounded-3xl p-6 transition hover:-translate-y-0.5 hover:shadow-lift" style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}>
-                <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-2xl bg-mist text-blue"><Icon name={v.icon} size={22} /></span>
-                <h3 className="mt-5 text-xl font-bold text-ink">{v.title}</h3>
-                <p className="mt-2 text-base leading-relaxed text-muted">{v.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <Section
+        id="mission"
+        tone="cloud"
+        index="02"
+        kicker={fil ? "Aming misyon" : "Our mission"}
+        title={fil ? "Ang aming misyon at sagisag" : "Our mission and emblem"}
+        accent={1}
+      >
+        <Mission fil={fil} />
+      </Section>
 
-      <section className="container-page py-16 md:py-24">
-        <SectionHeading kicker={fil ? "Aming kuwento" : "Our story"} title={fil ? <>Mula sa pagbabasbas <Accent>hanggang ngayon</Accent></> : <>From blessing day <Accent>to today</Accent></>} />
-        <ol className="relative mt-10 grid gap-8 border-l-2 border-glass pl-8 md:mt-12 md:grid-cols-4 md:gap-6 md:border-l-0 md:border-t-2 md:pl-0 md:pt-8">
-          {timeline.map((item, i) => (
-            <li key={item.title} className="reveal relative" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
-              <span aria-hidden="true" className="absolute -left-[41px] top-1 h-4 w-4 rounded-full border-4 border-cloud bg-blue md:-top-[41px] md:left-0" />
-              <p className="text-sm font-bold uppercase tracking-wider text-blue">{item.when}</p>
-              <h3 className="mt-2 text-xl font-bold text-ink">{item.title}</h3>
-              <p className="mt-1.5 text-base leading-relaxed text-muted">{item.body}</p>
+      <Section
+        id="promises"
+        tone="soft"
+        index="03"
+        kicker={fil ? "Ang nagpapaiba sa amin" : "What makes us different"}
+        title={fil ? "Apat na pangako sa bawat pasyente" : "Four promises to every patient"}
+        accent={2}
+        headAlign="center"
+      >
+        <ul role="list" className="grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4 lg:pb-10">
+          {values.map((v, i) => (
+            // Cards 2 and 4 sit lower on wide screens (a static offset for rhythm, not an animation).
+            <li key={v.title} className={`min-w-0 ${i % 2 === 1 ? "lg:translate-y-10" : ""}`}>
+              <FeatureCard title={v.title} icon={v.icon} index={String(i + 1).padStart(2, "0")} revealIndex={i}>
+                <p>{v.body}</p>
+              </FeatureCard>
             </li>
           ))}
-        </ol>
-      </section>
+        </ul>
+      </Section>
 
-      {/* Real photos of the building */}
-      <section aria-labelledby="building-title" className="surface-soft py-16 md:py-24">
-        <div className="container-page">
-          <SectionHeading
-            id="building-title"
-            kicker={fil ? "Ang aming gusali" : "Our building"}
-            title={fil ? <>Ang aming tahanan sa <Accent>Calapan</Accent></> : <>Our home in <Accent>Calapan</Accent></>}
-            lead={fil ? "Ang ospital sa tabi ng Strong Republic Nautical Highway sa Masipit, katabi ng mga palayan." : "The hospital on the Strong Republic Nautical Highway in Masipit, beside the rice fields."}
-          />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 md:mt-12 lg:grid-cols-3">
-            {[
-              { p: BUILDING.facade, cls: "sm:col-span-2 lg:row-span-2 aspect-[16/10] lg:aspect-auto lg:min-h-[26rem]", sizes: "(min-width: 1248px) 50rem, (min-width: 1024px) 64vw, 100vw" },
-              { p: BUILDING.frontRamp, cls: "aspect-[4/3] lg:aspect-auto lg:min-h-[12.5rem]", sizes: "(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" },
-              { p: BUILDING.aerialFields, cls: "aspect-[4/3] lg:aspect-auto lg:min-h-[12.5rem]", sizes: "(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" },
-            ].map(({ p, cls, sizes }) => (
-              <li key={p.src} className={`reveal relative overflow-hidden rounded-3xl border border-line bg-mist shadow-soft ${cls}`}>
-                <Image src={p.src} alt={p.alt} fill sizes={sizes} className="object-cover" />
-              </li>
-            ))}
-            <li className="reveal relative aspect-[16/6] overflow-hidden rounded-3xl border border-line bg-mist shadow-soft sm:col-span-2 lg:col-span-3">
-              <Image src={BUILDING.wing.src} alt={BUILDING.wing.alt} fill sizes="(min-width: 1248px) 76rem, 100vw" className="object-cover" />
-            </li>
-          </ul>
-        </div>
-      </section>
+      <Section
+        id="story"
+        tone="surface"
+        index="04"
+        kicker={fil ? "Aming kuwento" : "Our story"}
+        title={fil ? "Mula sa pagbabasbas hanggang ngayon" : "From blessing day to today"}
+        accent={2}
+        headLayout="split"
+        lead={
+          fil
+            ? "Bagong ospital sa Nautical Highway, at ang mga nagawa nito mula nang magbukas noong Marso 11, 2024."
+            : "A young hospital on the Nautical Highway, and what it has done since opening on March 11, 2024."
+        }
+      >
+        <Steps items={timeline} variant="timeline" />
+      </Section>
 
-      <section aria-label={fil ? "MMCC sa bilang" : "MMCC at a glance"} className="container-page py-16 md:py-20">
-        <FiguresBand stats={settings.stats} fil={fil} className="reveal" />
-      </section>
+      <Section
+        id="building"
+        tone="navy"
+        index="05"
+        kicker={fil ? "Ang aming gusali" : "Our building"}
+        title={fil ? "Ang aming tahanan sa Calapan" : "Our home in Calapan"}
+        accent={1}
+        headLayout="split"
+        lead={
+          fil
+            ? "Ang ospital sa tabi ng Strong Republic Nautical Highway sa Masipit, katabi ng mga palayan."
+            : "The hospital on the Strong Republic Nautical Highway in Masipit, beside the rice fields."
+        }
+        watermark="05"
+      >
+        <BuildingGallery fil={fil} />
+      </Section>
 
-      <section aria-labelledby="visit-title" className="container-page pb-16 md:pb-24">
-        <div className="hero-bg relative isolate flex flex-col items-center gap-6 overflow-hidden rounded-3xl px-6 py-12 text-center shadow-lift md:py-16">
-          <span aria-hidden="true" className="absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-white/5" />
-          <h2 id="visit-title" className="reveal text-[clamp(1.75rem,3.4vw,2.25rem)] font-extrabold text-white">{fil ? "Gusto ninyong makita ang ospital?" : "Want to see the hospital for yourself?"}</h2>
-          <div className="reveal flex flex-wrap justify-center gap-3">
-            <Link href="/contact" className="btn btn-light"><Icon name="pin" size={18} /> {fil ? "Paano pumunta" : "How to get here"}</Link>
-            <a href={settings.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-glass relative">
+      <CtaSlab
+        id="visit-cta"
+        kicker={fil ? "Bumisita" : "Visit us"}
+        title={fil ? "Gusto ninyong makita ang ospital?" : "Want to see the hospital for yourself?"}
+        accent={fil ? 1 : 2}
+        lead={
+          fil
+            ? "Dumaan anumang oras: hindi nagsasara ang emergency room. O silipin muna kami sa Facebook o sa 3D tour."
+            : "Drop by any time: the emergency room never closes. Or look around first, on Facebook or in the 3D tour."
+        }
+        watermark="MMCC"
+        actions={
+          <>
+            <Link href="/contact" className="btn btn-light group">
+              <Icon name="pin" size={18} /> {fil ? "Paano pumunta" : "How to get here"}
+              <Icon name="arrow" size={18} className="arrow-nudge" />
+            </Link>
+            <a href={settings.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-glass">
               <Icon name="facebook" size={18} /> Facebook
-              <span className="visually-hidden">{fil ? "(bubukas sa bagong tab)" : "(opens in a new tab)"}</span>
+              <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
             </a>
+            <TourButton stop={0} className="btn btn-glass">
+              <CubeIcon size={18} /> {fil ? "Mag-3D tour" : "Take the 3D tour"}
+            </TourButton>
+          </>
+        }
+        aside={
+          <div className="glass-dark reveal rounded-feature p-6 md:p-7" style={{ "--reveal-delay": "160ms" } as CSSProperties}>
+            <ul role="list" className="grid gap-5">
+              <li className="flex items-start gap-3">
+                <IconTile name="pin" size="sm" tone="dark" />
+                <div className="min-w-0 pt-0.5">
+                  <p className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-aqua">{fil ? "Tirahan" : "Address"}</p>
+                  <p className="font-semibold leading-snug text-white [overflow-wrap:anywhere]">{settings.address}</p>
+                </div>
+              </li>
+              {landmark.text ? (
+                <li className="flex items-start gap-3">
+                  <IconTile name="building" size="sm" tone="dark" />
+                  <div className="min-w-0 pt-0.5">
+                    <p className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-aqua">{fil ? "Palatandaan" : "Landmark"}</p>
+                    <p lang={landmark.en ? "en" : undefined} className="font-semibold leading-snug text-white">
+                      {landmark.text}
+                    </p>
+                  </div>
+                </li>
+              ) : null}
+              <li className="flex items-start gap-3">
+                <IconTile name="clock" size="sm" tone="dark" />
+                <div className="min-w-0 pt-0.5">
+                  <p className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-aqua">Emergency room</p>
+                  <p className="font-semibold leading-snug text-white">{fil ? "Bukas 24 oras, araw-araw" : "Open 24 hours, every day"}</p>
+                </div>
+              </li>
+            </ul>
           </div>
-        </div>
-      </section>
+        }
+      />
     </>
   );
 }

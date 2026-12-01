@@ -74,7 +74,140 @@ const fixed = [
   ["#082F45", "#F7AD19", 4.5, "Navy label on amber button"],
   ["#082F45", "#9FE7F5", 7, "Navy text on palette aqua"],
   ["#053F5C", "#FFFFFF", 7, "Deep navy headings on white"],
+  // Home redesign (motion kit and sections)
+  ["#F7AD19", "#053F5C", 4.5, "Amber eyebrow numbers on navy"],
+  ["#082F45", "#F7AD19", 3, "Ticker focus ring on amber"],
+  ["#9FE7F5", "#053F5C", 4.5, "Aqua text on navy"],
+  ["#9FE7F5", "#0A5577", 4.5, "Aqua text on navy-soft"],
+  ["#FFFFFF", "#C42B34", 4.5, "White on ER button in navy bands"],
+  ["#FFFFFF", "#C42B34", 3, "White ring around ER button (edge vs red)"],
+  ["#FFFFFF", "#053F5C", 3, "White ring around ER button (edge vs navy)"],
+  ["#7FD3EA", "#0B2534", 4.5, "Dark mode: aqua/blue text on surface (also in DARK blueText vs surface)"],
+  // Gradient accent words (.accent-grad / .accent-grad-words, --ag-a -> --ag-b). Headings only
+  // (smallest is 20px extrabold; >= 18.66px bold = large text, AA 3:1); the first stop also clears 4.5:1. Every stop on every background.
+  ["#176685", "#FFFFFF", 4.5, "Light accent gradient start on cards"],
+  ["#176685", "#F4FAFC", 4.5, "Light accent gradient start on page"],
+  ["#176685", "#E6F6FA", 4.5, "Light accent gradient start on mist (page-hero top)"],
+  ["#2A86A8", "#FFFFFF", 3, "Light accent gradient end on cards (large text)"],
+  ["#2A86A8", "#F4FAFC", 3, "Light accent gradient end on page (large text)"],
+  ["#2A86A8", "#E6F6FA", 3, "Light accent gradient end on mist (large text)"],
+  ["#2A86A8", "#C9F0F8", 3, "Light accent gradient end over hero glass circle (large text)"],
+  ["#7FD3EA", "#061A26", 4.5, "Dark accent gradient start on page"],
+  ["#7FD3EA", "#0F2F42", 4.5, "Dark accent gradient start on mist"],
+  ["#7FD3EA", "#154058", 4.5, "Dark accent gradient start over hero glass circle"],
+  ["#B6EEF9", "#061A26", 4.5, "Dark accent gradient end on page"],
+  ["#B6EEF9", "#0B2534", 4.5, "Dark accent gradient end on surface"],
+  ["#B6EEF9", "#154058", 4.5, "Dark accent gradient end over hero glass circle"],
+  ["#9FE7F5", "#04324A", 4.5, "Navy-band accent gradient start on surface-deep end"],
+  ["#D6F6FC", "#053F5C", 4.5, "Navy-band accent gradient end on navy"],
+  ["#D6F6FC", "#04324A", 4.5, "Navy-band accent gradient end on surface-deep end"],
+  ["#D6F6FC", "#0A5577", 4.5, "Navy-band accent gradient end on navy-soft"],
+  // Story chapter dock: current chapter = navy on an aqua pill.
+  ["#053F5C", "#9FE7F5", 7, "Current chapter (dock) navy text on aqua pill"],
+  // Header ER pill (from 1280px): "ER 24/7" in 12px extrabold above the number, white on ER red.
+  ["#FFFFFF", "#C42B34", 4.5, "Header ER pill two-line label"],
+
+  // ---- Site design system v2 (globals.css "Site design system v2" block) ----
+  // bg-mesh worst case: light = mist + 38% aqua (#CBF0F8); dark = dark mist + 9% aqua (#1C4052).
+  ["#082F45", "#CBF0F8", 7, "Mesh: ink on light worst case"],
+  ["#35566A", "#CBF0F8", 4.5, "Mesh: muted (lead, sample note) on light worst case"],
+  ["#176685", "#CBF0F8", 4.5, "Mesh: blue eyebrow/links on light worst case"],
+  ["#2A86A8", "#CBF0F8", 3, "Mesh: accent gradient end on light worst case (large text)"],
+  ["#EAF6FA", "#1C4052", 7, "Mesh: dark ink on dark worst case"],
+  ["#BCD3DD", "#1C4052", 4.5, "Mesh: dark muted on dark worst case"],
+  ["#7FD3EA", "#1C4052", 4.5, "Mesh: dark blue / accent start on dark worst case"],
+  ["#B6EEF9", "#1C4052", 4.5, "Mesh: dark accent gradient end on dark worst case"],
+  // glass = surface 80% over the mesh worst case: light #F5FCFE, dark #0E2A3A.
+  ["#082F45", "#F5FCFE", 7, "Glass: ink (facts, breadcrumb, panels)"],
+  ["#35566A", "#F5FCFE", 4.5, "Glass: muted labels"],
+  ["#176685", "#F5FCFE", 4.5, "Glass: blue links"],
+  ["#B0242D", "#F5FCFE", 4.5, "Glass: ER text"],
+  ["#EAF6FA", "#0E2A3A", 7, "Glass (dark): ink"],
+  ["#BCD3DD", "#0E2A3A", 4.5, "Glass (dark): muted labels"],
+  ["#7FD3EA", "#0E2A3A", 4.5, "Glass (dark): blue links"],
+  ["#FF8A8F", "#0E2A3A", 4.5, "Glass (dark): ER text"],
+  // navy-band: #053F5C -> #04324A plus a 14% aqua glow top-right (#1B5771 worst case).
+  ["#FFFFFF", "#1B5771", 4.5, "Navy band: white on the aqua glow"],
+  ["#BFE3EE", "#1B5771", 4.5, "Navy band: soft text (#BFE3EE) on the glow"],
+  ["#BFE3EE", "#04324A", 7, "Navy band: soft text on gradient end"],
+  ["#D9E2E7", "#053F5C", 7, "Navy band: white/85 (composite) body on navy"],
+  ["#D9E2E7", "#1B5771", 4.5, "Navy band: white/85 (composite) body on the glow"],
+  ["#9FE7F5", "#1B5771", 4.5, "Navy band: aqua eyebrow/links on the glow"],
+  ["#F7AD19", "#1B5771", 3, "Navy band: amber eyebrow numbers / step numbers on the glow (bold, large or non-text)"],
+  ["#F7AD19", "#04324A", 4.5, "Navy band: amber numbers on gradient end"],
+  ["#D6F6FC", "#1B5771", 4.5, "Navy band: accent gradient end on the glow"],
+  // glass-dark rows (white 8% over navy = #194E69; over the glow #2D647C; hover white 15% = #2A5C74).
+  ["#FFFFFF", "#194E69", 7, "Glass-dark: white on navy"],
+  ["#BFE3EE", "#194E69", 4.5, "Glass-dark: soft label on navy"],
+  ["#D9E2E7", "#194E69", 4.5, "Glass-dark: white/85 on navy"],
+  ["#FFFFFF", "#2D647C", 4.5, "Glass-dark: white over the glow"],
+  ["#BFE3EE", "#2D647C", 4.5, "Glass-dark: soft label over the glow"],
+  ["#FFFFFF", "#2A5C74", 4.5, "Glass-dark: white on hover"],
+  ["#9FE7F5", "#194E69", 3, "Glass-dark: aqua icons (non-text)"],
+  ["#FFFFFF", "#1E526C", 4.5, "Badge dark: white on white/10 over navy"],
+  // surface-teal end (#176685): white text; aqua text is checked too (FeatureCard teal eyebrow).
+  ["#FFFFFF", "#176685", 4.5, "Teal band end: white"],
+  ["#9FE7F5", "#176685", 4.5, "Teal band end: aqua eyebrow / CTA text"],
+  // amber-soft tiles: light #FFF6E4, dark #3A2A0C.
+  ["#082F45", "#FFF6E4", 7, "Amber-soft: ink"],
+  ["#35566A", "#FFF6E4", 4.5, "Amber-soft: muted body"],
+  ["#176685", "#FFF6E4", 4.5, "Amber-soft: blue eyebrow / CTA"],
+  ["#8A5300", "#FFF6E4", 4.5, "Amber-soft: gold-deep icon and badge text"],
+  ["#EAF6FA", "#3A2A0C", 7, "Amber-soft (dark): ink"],
+  ["#BCD3DD", "#3A2A0C", 4.5, "Amber-soft (dark): muted"],
+  ["#7FD3EA", "#3A2A0C", 4.5, "Amber-soft (dark): blue"],
+  ["#F7C25A", "#3A2A0C", 4.5, "Amber-soft (dark): gold-deep icon and badge text"],
+  // Callouts.
+  ["#082F45", "#FDECEE", 7, "Callout er: ink body on er-soft"],
+  ["#EAF6FA", "#3A1418", 7, "Callout er (dark): ink body on er-soft"],
+  ["#B0242D", "#FDECEE", 3, "Callout er: er-text border (non-text)"],
+  ["#FF8A8F", "#3A1418", 3, "Callout er (dark): border (non-text)"],
+  ["#082F45", "#E2F8F1", 7, "Callout ok: ink body on mint-soft"],
+  ["#EAF6FA", "#0F3A33", 7, "Callout ok (dark): ink body"],
+  // Search highlight (.search-mark): ink on the glass token.
+  ["#082F45", "#C9F0F8", 7, "Search mark: ink on glass"],
+  ["#EAF6FA", "#154058", 7, "Search mark (dark): ink on glass"],
+  // Floated label (blue, 13px bold) and valid-field border/icon.
+  ["#176685", "#FFFFFF", 4.5, "Float label on field"],
+  ["#7FD3EA", "#0B2534", 4.5, "Float label on field (dark)"],
+  ["#0A6B52", "#FFFFFF", 3, "Valid field border + check (non-text)"],
+  ["#5FE0BD", "#0B2534", 3, "Valid field border + check (dark, non-text)"],
+  // Selected chip count pill: blue on white inside the filled chip.
+  ["#176685", "#FFFFFF", 4.5, "Selected chip count"],
+  // Translucent header (surface 80%) and phone bar (surface 88%) over the darkest/brightest content.
+  ["#082F45", "#D9E2E7", 7, "Header glass (surface 85%) over a navy band: ink"],
+  ["#176685", "#D9E2E7", 4.5, "Header glass (surface 85%) over a navy band: blue (Calapan label)"],
+  ["#EAF6FA", "#2E3930", 7, "Header glass (dark, 85%) over the amber ticker: ink"],
+  ["#7FD3EA", "#2E3930", 4.5, "Header glass (dark, 85%) over the amber ticker: blue"],
+  ["#176685", "#E1E8EB", 4.5, "Phone bar glass over navy: blue icons/labels"],
+  ["#082F45", "#E1E8EB", 7, "Phone bar glass over navy: ink"],
+  ["#7FD3EA", "#283F4C", 4.5, "Phone bar glass (dark) over white: blue"],
+  ["#EAF6FA", "#283F4C", 7, "Phone bar glass (dark) over white: ink"],
+  // Location card (MapCard): caption on the solid navy scrim, white pin chip on the photo.
+  ["#FFFFFF", "#053F5C", 7, "Location card: address on navy scrim"],
+  ["#BFE3EE", "#053F5C", 7, "Location card: 'Where we are' label on navy scrim"],
+  ["#053F5C", "#FFFFFF", 7, "Location card: navy pin chip text on white"],
+  // Condition-guide cover: caption pill = white/10 over navy (#1E526C).
+  ["#FFFFFF", "#1E526C", 4.5, "Guide cover: category name on white/10 pill over navy"],
+  ["#BFE3EE", "#1E526C", 4.5, "Guide cover: 'Plain-language guide' on white/10 pill over navy"],
+  ["#9FE7F5", "#2A5F78", 3, "Guide cover: aqua body-system icon on white/10 over the navy glow (non-text)"],
+  // Department mosaic tiles (hero): amber tile label, glass tile label.
+  ["#082F45", "#F7AD19", 4.5, "Department mosaic: navy label on amber tile"],
+  ["#FFFFFF", "#C42B34", 4.5, "Department mosaic: white label on ER tile"],
+  // Conditions A–Z letter tiles: count (muted) on mist; letter = accent gradient (large) on mist.
+  ["#35566A", "#E6F6FA", 4.5, "Letter tile: count on mist"],
+  ["#BCD3DD", "#0F2F42", 4.5, "Letter tile (dark): count on mist"],
+  // Doctor profile closing tile + careers ER tile: aqua link text on navy band.
+  ["#9FE7F5", "#053F5C", 4.5, "Closing 'see all doctors' tile: aqua link on navy"],
+  // Decorative only (no requirement): header/article progress bars, dot-grid, outline-word
+  // watermarks, grain, ring-grad hairlines, aqua rings, amber dots.
 ];
+
+// Pairs that FAIL by design and are therefore banned in the DS (printed for reference, not counted).
+const banned = [
+  ["#52707F", "#CBF0F8", 4.5, "text-subtle on bg-mesh (use text-muted there)"],
+];
+// "Navy ticker text on amber" (#082F45 on #F7AD19, min 4.5) is the amber button pair above.
 
 let failed = 0;
 const row = (mode, what, fg, bg, r, min) => {
@@ -86,5 +219,7 @@ for (const [mode, t] of [["light", LIGHT], ["dark", DARK]]) {
   for (const [f, b, min, what] of PAIRS) row(mode, what, t[f], t[b], ratio(t[f], t[b]), min);
 }
 for (const [f, b, min, what] of fixed) row("both", what, f, b, ratio(f, b), min);
+console.log("\nBanned pairs (fail by design; never used):");
+for (const [f, b, min, what] of banned) console.log(`INFO  ${ratio(f, b).toFixed(2).padStart(5)}:1  (min ${min})  ${what}  ${f} on ${b}`);
 console.log(failed ? `\n${failed} pair(s) below minimum` : "\nAll pairs meet their minimum");
 process.exitCode = failed ? 1 : 0;

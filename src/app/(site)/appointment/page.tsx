@@ -1,67 +1,80 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { Accent, PageHero } from "@/components/site/Blocks";
+import { Accent, Breadcrumb, PageHero } from "@/components/site/Blocks";
 import { AppointmentForm } from "@/components/site/Forms";
-import { Icon } from "@/components/site/Icon";
+import { CallCard, ErNotice, SideSteps } from "@/components/site/pages/forms-search/FormSide";
 import { readDb } from "@/lib/db";
-import { getLang } from "@/lib/lang";
-import { PHOTOS } from "@/lib/media";
+import { getLang, langMetadata } from "@/lib/lang";
+import { clinicPhone, mainPhone } from "@/lib/phones";
 
-export const metadata: Metadata = { title: "Request an appointment" };
+export function generateMetadata(): Promise<Metadata> {
+  return langMetadata({ title: "Request an appointment" }, { title: "Humiling ng appointment" });
+}
 
+/**
+ * Appointment request (site-spec 5.7): `form` hero. Left = title, lead, how it works and the clinic
+ * line; right = the ER notice and the form card itself. The ER notice lives in the media column on
+ * purpose: PageHero fades its left-column extras in, and Call ER must never be opacity-animated.
+ * Nothing else before the footer, so the page stays on its one task. Copy never says "book".
+ */
 export default async function AppointmentPage(props: PageProps<"/appointment">) {
   const fil = (await getLang()) === "fil";
   const sp = await props.searchParams;
   const db = readDb();
-  const info = db.settings.phones[1] ?? db.settings.phones[0];
-  const photo = PHOTOS["care-consult"];
+  const clinic = clinicPhone(db.settings.phones);
+  const er = mainPhone(db.settings.phones);
 
-  const steps = fil
-    ? ["Ipadala ang request", "Tatawagan kayo ng staff para kumpirmahin", "Dumating 15 minuto bago ang oras, dala ang ID at HMO card"]
-    : ["Send your request", "Our staff call you to confirm", "Arrive 15 minutes early with your ID and HMO card"];
+  const callLabel = fil ? "Mas gustong tumawag? Klinika" : "Prefer to call? Clinic line";
+  const callNote = fil ? "Para sa appointment at iskedyul ng doktor." : "For appointments and doctors' schedules.";
 
   return (
-    <>
-      <PageHero
-        kicker={fil ? "Appointment" : "Appointments"}
-        title={fil ? <>Magpa-appointment <Accent>sa loob ng isang minuto</Accent></> : <>Request an appointment <Accent>in a minute</Accent></>}
-        lead={fil ? "Sabihin kung sino at kailan. Kami na ang tatawag para kumpirmahin." : "Tell us who and when. We'll call you to confirm."}
-      />
-      <section aria-label={fil ? "Form ng request" : "Request form"} className="container-page grid items-start gap-8 py-16 md:py-24 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
-        <AppointmentForm
-          departments={db.departments.map((d) => ({ id: d.id, name: d.name }))}
-          doctors={db.doctors.map((d) => ({ id: d.id, name: d.name, specialty: d.specialty, departmentId: d.departmentId }))}
-          initialDoctor={typeof sp.doctor === "string" ? sp.doctor : undefined}
-          fil={fil}
+    <PageHero
+      variant="form"
+      fil={fil}
+      kicker={fil ? "Appointment" : "Appointments"}
+      // "appointment" is one long word in a 5/12 column, so the title runs a step smaller than
+      // display-lg (it would otherwise break mid-word at 1024-1440px). Same weight, tracking and gradient.
+      title={
+        <span className="block text-[clamp(2.25rem,1.35rem_+_2.34vw,3.75rem)]">
+          {fil ? (
+            <>
+              Magpa-appointment <Accent>sa loob ng isang minuto</Accent>
+            </>
+          ) : (
+            <>
+              Request an appointment <Accent>in a minute</Accent>
+            </>
+          )}
+        </span>
+      }
+      lead={fil ? "Sabihin kung sino at kailan. Tatawagan kayo ng aming staff para kumpirmahin." : "Tell us who and when. Our staff call you to confirm."}
+      breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Magpa-appointment" : "Request an appointment" }]} />}
+      watermark="MMCC"
+      media={
+        <div className="grid gap-5">
+          <ErNotice fil={fil} tel={er.tel} display={er.display} title={fil ? "Emergency? Huwag gamitin ang form na ito." : "Emergency? Don't use this form."} />
+          <AppointmentForm
+            departments={db.departments.map((d) => ({ id: d.id, name: d.name }))}
+            doctors={db.doctors.map((d) => ({ id: d.id, name: d.name, specialty: d.specialty, departmentId: d.departmentId }))}
+            initialDoctor={typeof sp.doctor === "string" ? sp.doctor : undefined}
+            fil={fil}
+          />
+          {/* Phones: the clinic line follows the form (on desktop it sits in the left column). */}
+          <CallCard fil={fil} label={callLabel} tel={clinic.tel} display={clinic.display} note={callNote} className="lg:hidden" />
+        </div>
+      }
+    >
+      <div className="grid gap-4">
+        <SideSteps
+          id="ap-how"
+          title={fil ? "Paano ito gumagana" : "How it works"}
+          items={[
+            { icon: "send", title: fil ? "Ipadala ang request" : "Send the request", text: fil ? "Pangalan, numero, departamento at petsa." : "Name, number, department and date." },
+            { icon: "phone", title: fil ? "Tatawagan kayo ng staff" : "Staff call to confirm", text: fil ? "Kukumpirmahin namin ang araw at oras." : "We confirm the day and time with you." },
+            { icon: "clock", title: fil ? "Dumating 15 minuto nang maaga" : "Arrive 15 minutes early", text: fil ? "Dalhin ang ID at HMO card." : "Bring your ID and HMO card." },
+          ]}
         />
-        <aside aria-labelledby="ap-how" className="grid content-start gap-4 lg:sticky lg:top-24">
-          <div className="card overflow-hidden">
-            {/* Illustrative stock photo; the heading below carries the meaning. */}
-            <div className="relative aspect-[16/9] bg-mist">
-              <Image src={photo.src} alt="" fill sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
-            </div>
-            <div className="p-6">
-              <h2 id="ap-how" className="text-lg font-extrabold">{fil ? "Paano ito gumagana" : "How it works"}</h2>
-              <ol className="mt-5 grid gap-4">
-                {steps.map((s, i) => (
-                  <li key={s} className="flex gap-3">
-                    <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-mist text-sm font-extrabold text-blue ring-1 ring-line">{i + 1}</span>
-                    <span className="pt-1 text-[17px] font-medium text-ink">{s}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-          <a href={`tel:${info.tel}`} className="card group flex min-h-20 items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:border-blue hover:shadow-lift">
-            <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mist text-blue"><Icon name="phone" size={22} /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[16px] text-subtle">{fil ? "Mas gusto tumawag?" : "Prefer to call?"}</span>
-              <span className="text-lg font-bold tabular-nums text-ink">{info.display}</span>
-            </span>
-            <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-action text-white transition-transform group-hover:translate-x-0.5"><Icon name="arrow" size={18} /></span>
-          </a>
-        </aside>
-      </section>
-    </>
+        <CallCard fil={fil} label={callLabel} tel={clinic.tel} display={clinic.display} note={callNote} className="max-lg:hidden" />
+      </div>
+    </PageHero>
   );
 }

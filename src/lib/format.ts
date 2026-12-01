@@ -7,11 +7,19 @@ export const DAY_LONG: Record<Day, string> = {
   Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday",
 };
 
+/** No-break space: keeps "12:00" and "PM" on one line. */
+const NBSP = " ";
+
 export function time12(t: string) {
   const [h, m] = t.split(":").map(Number);
   const suffix = h >= 12 ? "PM" : "AM";
   const hour = h % 12 === 0 ? 12 : h % 12;
-  return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
+  return `${hour}:${String(m).padStart(2, "0")}${NBSP}${suffix}`;
+}
+
+/** Stored hours text ("Mon to Sat, 8:00 AM to 5:00 PM"): glue each time to its AM/PM so a line never breaks inside one. */
+export function keepTimes(text: string) {
+  return text.replace(/(\d{1,2}:\d{2}) (AM|PM|noon)/g, `$1${NBSP}$2`);
 }
 
 /** "Mon, Wed, Fri · 9:00 AM – 12:00 PM" (groups days that share the same hours). */
@@ -41,8 +49,8 @@ export function todayKey(date = new Date()): Day {
   return DAY_ORDER[(date.getDay() + 6) % 7];
 }
 
-export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }) {
-  return new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", ...opts }).format(new Date(iso));
+export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }, locale: "en-PH" | "fil-PH" = "en-PH") {
+  return new Intl.DateTimeFormat(locale, { timeZone: "Asia/Manila", ...opts }).format(new Date(iso));
 }
 
 export function formatDateTime(iso: string) {

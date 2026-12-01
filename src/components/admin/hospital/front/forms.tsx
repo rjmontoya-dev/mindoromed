@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/admin/client";
 import { TRIAGE } from "@/lib/hospital/billing";
+import { ACCEPTED_HMO_NAMES } from "@/lib/hmoNames";
 import type { Encounter, Patient, PatientInput } from "@/lib/hospital/types";
 import { Icon } from "../../icons";
 import { ErrorNote } from "../../ui";
@@ -18,7 +19,7 @@ const EMPTY: PatientInput = {
   emergencyName: "", emergencyPhone: "", emergencyRelation: "", seniorId: "", pwdId: "", hmoProvider: "", hmoMemberNo: "", allergies: "",
 };
 
-const HMOS = ["Pacific Cross", "Medocare"];
+const HMOS = ACCEPTED_HMO_NAMES;
 
 /* ---------------- Patient details ---------------- */
 

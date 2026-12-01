@@ -1,9 +1,35 @@
 // Shared data shapes for the MMCC site and admin.
 // Every record created by the seed carries `sample: true` so it can be wiped in one step.
 
-export type Role = "admin" | "nurse" | "editor" | "admitting" | "billing" | "cashier";
+export type Role = "admin" | "nurse" | "editor" | "admitting" | "billing" | "cashier" | "doctor" | "medtech";
 
-export type Phone = { label: string; display: string; tel: string; emergency?: boolean };
+export type Phone = { label: string; display: string; tel: string; emergency?: boolean; labelFil?: string; sourceUrl?: string };
+
+/** A plain EN/FIL text pair. */
+export type Bilingual = { en: string; fil: string };
+
+/** An accreditation backed by a public document (never invented). */
+export type Accreditation = {
+  id: string;
+  name: Bilingual;
+  detail: Bilingual;
+  /** Public document that lists MMCC. */
+  evidenceUrl: string;
+  /** Date the source list is "as of" (YYYY-MM-DD). */
+  asOf: string;
+  /** Expiry printed on the source list (YYYY-MM-DD). */
+  validUntil?: string;
+};
+
+/** A real, publicly reported fact about MMCC, with its source. */
+export type VerifiedFact = {
+  id: string;
+  text: Bilingual;
+  sourceUrl: string;
+  sourceName: string;
+  /** Date of the source (YYYY-MM-DD) when it shows one. */
+  date?: string;
+};
 
 export type Settings = {
   name: string;
@@ -18,6 +44,12 @@ export type Settings = {
   visitingHours: string;
   advisory: { active: boolean; text: string; level: "info" | "urgent" };
   stats: { label: string; value: number; suffix?: string }[];
+  /** Public source for the tagline (the hospital's own posts). */
+  taglineSourceUrl?: string;
+  /** Accreditations backed by public lists (PhilHealth etc.). */
+  accreditations?: Accreditation[];
+  /** Other verified facts with their public sources. */
+  facts?: VerifiedFact[];
 };
 
 export type Department = {
@@ -57,7 +89,35 @@ export type Doctor = {
   acceptsHmo: boolean;
   avatar: { skin: string; hair: string; hairStyle: "short" | "bun" | "long" | "crop"; coat: string };
   sample?: boolean;
+  // ---- Profile page fields (all optional; older records may lack them) ----
+  /** URL slug: kebab-case of the name without "Dr." (use doctorSlug() from src/lib/doctors.ts). */
+  slug?: string;
+  /** Portrait path, e.g. /images/doctors/doc-01.webp (use doctorPhoto()). */
+  photo?: string;
+  /** Job title, e.g. "Emergency Medicine Physician". */
+  title?: string;
+  titleFil?: string;
+  /** Filipino name of the specialty. */
+  specialtyFil?: string;
+  /** Consultation languages in English, e.g. ["Filipino", "English"] (see LANGUAGE_FIL). */
+  languages?: string[];
+  education?: DoctorEducation[];
+  training?: DoctorTraining[];
+  /** Short areas of focus. */
+  expertise?: string[];
+  expertiseFil?: string[];
+  /** Professional societies matching the credentials (e.g. FPCP). Proper names, same in EN and FIL. */
+  memberships?: string[];
+  /** Condition slugs from src/lib/conditions.ts. */
+  conditionSlugs?: string[];
+  /** 3-4 sentence profile. */
+  bioLong?: Bilingual;
+  /** Filipino version of the short bio. */
+  bioFil?: string;
 };
+
+export type DoctorEducation = { degree: string; degreeFil?: string; school: string; schoolFil?: string; year?: number };
+export type DoctorTraining = { program: string; programFil?: string; place: string; placeFil?: string };
 
 export type NewsCategory = "Announcement" | "Health tip" | "Training" | "Community";
 
@@ -97,6 +157,21 @@ export type Job = {
   postedAt: string;
   open: boolean;
   sample?: boolean;
+  // ---- Optional detail fields ----
+  /** URL slug (use jobSlug() from src/lib/doctors.ts for records without one). */
+  slug?: string;
+  /** Public posting this record was copied from (real postings only). */
+  sourceUrl?: string;
+  location?: string;
+  titleFil?: string;
+  summaryFil?: string;
+  requirementsFil?: string[];
+  responsibilities?: string[];
+  responsibilitiesFil?: string[];
+  /** Only benefits the hospital has published. */
+  benefits?: string[];
+  benefitsFil?: string[];
+  howToApply?: Bilingual;
 };
 
 export type Application = {
@@ -149,7 +224,24 @@ export type Appointment = {
   sample?: boolean;
 };
 
-export type HmoPartner = { id: string; name: string; note: string; verified: boolean; sample?: boolean };
+export type HmoKind = "hmo" | "government" | "insurer";
+
+export type HmoPartner = {
+  id: string;
+  name: string;
+  note: string;
+  verified: boolean;
+  sample?: boolean;
+  /** Logo path under /images/hmo/ (transparent PNG or SVG). */
+  logo?: string;
+  /** Public provider list that names MMCC. */
+  evidenceUrl?: string;
+  /** "government" = PhilHealth; "insurer" = health insurer, not an HMO. Missing = "hmo". */
+  kind?: HmoKind;
+  noteFil?: string;
+  /** Set for logos with a small source file; show at about this width or less (px). */
+  logoMaxWidth?: number;
+};
 
 export type HealthPackage = {
   id: string;
@@ -167,6 +259,8 @@ export type Story = {
   quote: string;
   rating: number;
   sample?: boolean;
+  /** Language the quote is written in (screen readers switch pronunciation; SC 3.1.2). */
+  lang?: "en" | "fil";
 };
 
 export type RoomStatus = "available" | "occupied" | "cleaning" | "reserved" | "maintenance";
@@ -195,6 +289,8 @@ export type User = {
   salt: string;
   passwordHash: string;
   sample?: boolean;
+  /** For doctor accounts: the doctor record this person signs as (orders, discharge packets). */
+  doctorId?: string;
 };
 
 export type LogEntry = {
@@ -206,7 +302,7 @@ export type LogEntry = {
   target: string;
 };
 
-export type AgentName = "front-desk" | "feedback" | "content" | "operations";
+export type AgentName = "front-desk" | "feedback" | "content" | "operations" | "registration" | "discharge" | "charge-check" | "claims" | "close-out";
 
 export type AgentRun = {
   id: string;
@@ -222,6 +318,8 @@ export type AgentRun = {
 
 export type Db = {
   version: number;
+  /** Named data migrations already applied to this document (see src/lib/db.ts). */
+  meta?: { migrations: string[] };
   settings: Settings;
   departments: Department[];
   services: Service[];

@@ -9,7 +9,8 @@ import { Icon } from "../../icons";
 import { EmptyState, ErrorNote, PageHeader, Pill, SkeletonRows } from "../../ui";
 import { Money, PatientName, TriagePill, since, useVisitAction, when } from "../shared";
 import { Dialog, PatientSearch, manilaDay, type SearchPatient } from "./common";
-import { AdmitForm, DispositionForm, PatientForm, StartVisitForm, TriagePicker } from "./forms";
+import { AdmitForm, DispositionForm, StartVisitForm, TriagePicker } from "./forms";
+import { AssistedPatientForm } from "./IdHelper";
 
 type List = { encounters: EncounterSummary[] };
 type Panel =
@@ -215,7 +216,7 @@ function NewArrival({ onDone }: { onDone: () => void }) {
       {mode === "search" ? (
         <PatientSearch autoFocus onPick={(p) => { setPatient(p); setActive(p.active); }} />
       ) : (
-        <PatientForm quick onSaved={(p) => setPatient(p)} />
+        <AssistedPatientForm quick onSaved={(p) => setPatient(p)} />
       )}
       {mode === "register" ? <p className="text-xs text-muted">Only the essentials. Complete the record from the patient page once the patient is stable.</p> : null}
     </div>

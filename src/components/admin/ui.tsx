@@ -1,6 +1,7 @@
 // Small presentational pieces shared by the admin screens (usable in server and client components).
 
 import type { ReactNode } from "react";
+import type { Role } from "@/lib/types";
 import { Icon, type IconName } from "./icons";
 
 export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
@@ -79,3 +80,7 @@ export function EngineTag({ engine }: { engine: "claude" | "rules" }) {
 }
 
 export const URGENCY_TONE: Record<"low" | "medium" | "high", Tone> = { low: "green", medium: "amber", high: "red" };
+
+export const ROLE_TONE: Record<Role, Tone> = {
+  admin: "navy", nurse: "green", admitting: "blue", billing: "amber", cashier: "red", editor: "purple", doctor: "blue", medtech: "purple",
+};

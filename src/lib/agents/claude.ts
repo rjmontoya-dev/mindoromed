@@ -9,6 +9,7 @@ import { z } from "zod";
 import { addLog, mutate, newId } from "../db";
 import { getCensus } from "../hospital/queries";
 import { DAY_ORDER, occupancy, scheduleLines, STATUS_META, timeAgo, todayKey } from "../format";
+import { doctorSlug } from "../doctors";
 import type { Db, Doctor, Feedback, NewsCategory } from "../types";
 import { FEEDBACK_TOPICS } from "./types";
 import type { ArticleDraft, ChatCard, ChatMessage, ChatReply, Lang, OpsAnswer, OpsSummary, TriageResult } from "./types";
@@ -48,7 +49,7 @@ function hospitalFacts(db: Db) {
     `Phones: ${s.phones.map((p) => `${p.label}: ${p.display}`).join("; ")}. Email: ${s.email}.`,
     `Emergency room, laboratory and pharmacy: open 24 hours, every day.`,
     `Visiting hours: ${s.visitingHours}`,
-    `HMO partners confirmed for this site: ${db.hmo.filter((h) => h.verified).map((h) => h.name).join(", ")}. For any other HMO, ask the visitor to call and check.`,
+    `HMO partners confirmed for this site: ${db.hmo.filter((h) => h.verified && !h.sample && h.evidenceUrl).map((h) => h.name).join(", ")}. For any other HMO, ask the visitor to call and check.`,
     "",
     "Departments:",
     ...db.departments.map((d) => `- ${d.name}: ${d.summary} Covers ${d.covers.join(", ")}. Hours: ${d.hours}. Location: ${d.location}.`),
@@ -64,7 +65,8 @@ function hospitalFacts(db: Db) {
     "",
     `Open job positions: ${db.jobs.filter((j) => j.open).map((j) => j.title).join(", ") || "none"}.`,
     "",
-    "Site pages you can point to: /doctors, /departments, /services, /appointment, /patient-guide, /news, /careers, /feedback, /contact.",
+    "Site pages you can point to: /doctors (each doctor also has a profile page, shown on their card), /departments, /services, /services#hmo-partners (accepted HMOs and PhilHealth), /conditions (plain-language guides to common conditions), /search, /appointment, /patient-guide, /news, /careers, /feedback, /contact.",
+    "Doctor profiles on this site are sample profiles for a concept preview; never present them as real MMCC staff.",
   ].join("\n");
 }
 
@@ -108,7 +110,7 @@ export async function claudeChat(db: Db, messages: ChatMessage[], lang: Lang): P
       if (wanted) list = list.filter((d) => d.schedule.some((s) => s.day === wanted));
       for (const d of list.slice(0, 4)) {
         if (!cards.some((c) => c.type === "doctor" && c.id === d.id)) {
-          cards.push({ type: "doctor", id: d.id, name: d.name, specialty: d.specialty, room: d.room, schedule: scheduleLines(d.schedule).map((s) => `${s.days}, ${s.hours}`).join("; ") });
+          cards.push({ type: "doctor", id: d.id, href: `/doctors/${doctorSlug(d)}`, name: d.name, specialty: d.specialty, room: d.room, schedule: scheduleLines(d.schedule).map((s) => `${s.days}, ${s.hours}`).join("; ") });
         }
       }
       if (!list.length) return "No doctor matched. Offer the full directory at /doctors or the phone number.";

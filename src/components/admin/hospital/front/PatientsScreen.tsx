@@ -9,7 +9,7 @@ import { Icon } from "../../icons";
 import { EmptyState, ErrorNote, PageHeader, Pill, SampleTag, SkeletonRows } from "../../ui";
 import { PatientName, when } from "../shared";
 import { Dialog, type SearchPatient } from "./common";
-import { PatientForm } from "./forms";
+import { AssistedPatientForm } from "./IdHelper";
 
 export function PatientsScreen({ canRegister }: { canRegister: boolean }) {
   const router = useRouter();
@@ -111,7 +111,7 @@ export function PatientsScreen({ canRegister }: { canRegister: boolean }) {
               <Link href={`/admin/patients/${created.id}`} className="block text-center text-sm font-semibold text-blue hover:underline">Just open the record</Link>
             </div>
           ) : (
-            <PatientForm onSaved={(p) => { setCreated(p); setTerm(""); setQ(""); }} onCancel={() => setRegistering(false)} />
+            <AssistedPatientForm onSaved={(p) => { setCreated(p); setTerm(""); setQ(""); }} onCancel={() => setRegistering(false)} />
           )}
         </Dialog>
       ) : null}

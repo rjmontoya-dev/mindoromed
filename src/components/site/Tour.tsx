@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./tour.css";
-import { CubeIcon, OPEN_TOUR_EVENT } from "./HeroBits";
+import { CubeIcon } from "./HeroBits";
+import { OPEN_TOUR_EVENT } from "./motion/gate";
 import { Icon } from "./Icon";
 import { useEscDismiss } from "./useEscDismiss";
 import { BuildingIllustration } from "../three/building/BuildingIllustration";
@@ -74,8 +75,8 @@ const STOPS: Stop[] = [
     kicker: ["Welcome", "Maligayang pagdating"],
     title: ["Mindoro Medical Center-Calapan", "Mindoro Medical Center-Calapan"],
     body: [
-      "On the Strong Republic Nautical Highway in Masipit, right across Mindoro State University. Look for the blue glass tower with our emblem.",
-      "Nasa Strong Republic Nautical Highway, Masipit, katapat ng MinSU. Hanapin ang asul na glass tower na may aming simbolo.",
+      "On the Strong Republic Nautical Highway in Masipit, Calapan City. Look for the blue glass tower with our emblem.",
+      "Nasa Strong Republic Nautical Highway, Masipit, Lungsod ng Calapan. Hanapin ang asul na glass tower na may aming simbolo.",
     ],
     link: { href: "/contact", label: ["Get directions", "Paano pumunta"] },
   },
@@ -207,7 +208,9 @@ export function TourLauncher({ lang }: { lang: Lang }) {
           setStartAt(0);
           setOpen(true);
         }}
-        className={`group fixed bottom-[calc(156px+env(safe-area-inset-bottom))] right-4 z-[60] grid h-14 w-14 place-items-center rounded-full border-[1.5px] border-field bg-surface text-blue shadow-lift transition hover:-translate-y-0.5 hover:border-blue hover:bg-mist md:bottom-[92px] md:right-6 ${open ? "pointer-events-none opacity-0" : ""}`}
+        // Phones (< 768px): no floating tour button (it covered text and controls); the tour opens from
+        // the menu and the in-page "Take the 3D tour" buttons.
+        className={`group fixed bottom-[calc(156px+env(safe-area-inset-bottom))] right-4 z-[60] grid h-14 w-14 place-items-center rounded-full border-[1.5px] border-field bg-surface text-blue shadow-lift transition hover:-translate-y-0.5 hover:border-blue hover:bg-mist max-md:hidden md:bottom-[92px] md:right-6 ${open ? "pointer-events-none opacity-0" : ""}`}
         aria-label={fil ? "Libutin sa 3D tour ang gusali" : "Take the 3D tour of the building"}
         aria-haspopup="dialog"
         inert={open}

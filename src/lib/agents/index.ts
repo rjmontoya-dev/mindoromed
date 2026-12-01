@@ -10,6 +10,8 @@ import { emergencyReply, guessLang, isEmergency, rulesArticle, rulesChat, rulesO
 import type { ArticleDraft, ChatMessage, ChatReply, Lang, OpsAnswer, OpsSummary, TriageResult } from "./types";
 
 export * from "./types";
+// The five hospital-side agents (registration, discharge packet, charge check, claims prep, close-out).
+export * from "./hospital";
 
 export function aiEnabled() {
   return !!process.env.ANTHROPIC_API_KEY;

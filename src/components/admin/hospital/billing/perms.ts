@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { can, getSessionUser, type SessionUser } from "@/lib/auth";
 import type { Perms } from "./common";
 
-export const HOSPITAL_AREAS = ["patients", "er", "admissions", "rooms", "charges", "billing", "cashier", "census"];
+// Areas that open patient-level data. "census" is left out: the management view sees totals only.
+export const HOSPITAL_AREAS = ["patients", "er", "admissions", "rooms", "charges", "billing", "cashier", "chart", "orders"];
 
 export function permsFor(user: SessionUser): Perms {
   return {
@@ -15,6 +16,8 @@ export function permsFor(user: SessionUser): Perms {
     admissions: can(user, "admissions"),
     er: can(user, "er"),
     patients: can(user, "patients"),
+    chart: can(user, "chart"),
+    orders: can(user, "orders"),
   };
 }
 

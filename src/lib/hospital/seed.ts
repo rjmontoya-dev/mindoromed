@@ -349,7 +349,7 @@ export function wipeSampleHospital() {
   const db = sql();
   const encs = "SELECT id FROM encounters WHERE sample = 1";
   db.exec(`UPDATE beds SET status = 'available', encounter_id = NULL, note = '' WHERE encounter_id IN (${encs})`);
-  for (const t of ["promissory_notes", "payments", "loas", "charges", "bed_moves"]) db.exec(`DELETE FROM ${t} WHERE encounter_id IN (${encs})`);
+  for (const t of ["claim_drafts", "discharge_packets", "med_given", "clinical_notes", "vitals", "orders", "promissory_notes", "payments", "loas", "charges", "bed_moves"]) db.exec(`DELETE FROM ${t} WHERE encounter_id IN (${encs})`);
   db.exec("DELETE FROM encounters WHERE sample = 1");
   db.exec("DELETE FROM patients WHERE sample = 1 AND id NOT IN (SELECT patient_id FROM encounters)");
 }

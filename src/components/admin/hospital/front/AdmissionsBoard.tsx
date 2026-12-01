@@ -10,6 +10,7 @@ import { EmptyState, ErrorNote, PageHeader, Pill, SkeletonRows } from "../../ui"
 import { Money, PatientName, since, when } from "../shared";
 import { Dialog, PatientSearch, manilaDay, type SearchPatient } from "./common";
 import { AdmitForm, DischargeForm, TransferForm } from "./forms";
+import { OrdersQueue } from "./OrdersQueue";
 
 type List = { encounters: EncounterSummary[] };
 type Panel = { kind: "admit" } | { kind: "transfer"; enc: EncounterSummary } | { kind: "discharge"; enc: EncounterSummary } | null;
@@ -59,7 +60,7 @@ export function AdmissionsBoard() {
       <PageHeader
         eyebrow="Patients"
         title="Admissions"
-        description="Everyone admitted now, bed by bed. Admit, transfer and discharge from here."
+        description="Doctor orders waiting for the desk, then everyone admitted now, bed by bed. Assign beds, transfer and complete discharges from here."
         actions={<button type="button" className="btn btn-primary" onClick={() => setPanel({ kind: "admit" })}><Icon name="door" size={17} /> Admit a patient</button>}
       />
 
@@ -69,6 +70,8 @@ export function AdmissionsBoard() {
         <Stat label="Discharged today" value={String(dischargedToday.length)} />
         <Stat label="HMO approvals pending" value={String((admitted.data?.encounters ?? []).filter((e) => e.pendingLoas > 0).length)} />
       </section>
+
+      <OrdersQueue onChanged={reloadAll} />
 
       <div className="card mb-4 flex flex-col gap-2 p-3 md:flex-row md:items-center">
         <div className="relative flex-1">

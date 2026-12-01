@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ACCEPTED_HMO_NAMES } from "@/lib/hmoNames";
 import { peso } from "@/lib/hospital/billing";
 import type { Loa, LoaStatus } from "@/lib/hospital/types";
 import { ErrorNote, EmptyState, Pill, type Tone } from "../../ui";
@@ -9,7 +10,7 @@ import { Field, PesoInput, Section, SuccessNote, pesoInput, type Perms } from ".
 
 export const LOA_TONE: Record<LoaStatus, Tone> = { requested: "amber", approved: "green", denied: "red", cancelled: "neutral" };
 export const LOA_LABEL: Record<LoaStatus, string> = { requested: "Waiting for HMO", approved: "Approved", denied: "Denied", cancelled: "Cancelled" };
-const KNOWN_HMOS = ["Pacific Cross", "Medocare"];
+const KNOWN_HMOS = ACCEPTED_HMO_NAMES;
 
 export function HmoPanel({ account, perms, onChanged }: { account: Account; perms: Perms; onChanged: () => void }) {
   const open = account.encounter.status === "open" || account.encounter.status === "admitted";

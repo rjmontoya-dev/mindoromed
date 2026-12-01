@@ -24,7 +24,7 @@ export function CashierDesk({ today }: { today: string }) {
   };
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[1fr_1.15fr]">
+    <div className="grid gap-5 *:min-w-0 xl:grid-cols-[1fr_1.15fr]">
       <FindAccount accounts={accounts.data?.encounters ?? []} loading={accounts.loading && !accounts.data} error={accounts.error} onPaid={refresh} />
       <DailyReport date={date} today={today} setDate={setDate} data={report.data?.report ?? null} loading={report.loading && !report.data} error={report.error} onChanged={refresh} />
     </div>
@@ -179,7 +179,7 @@ function DailyReport({ date, today, setDate, data, loading, error, onChanged }: 
           {data.payments.length === 0 ? (
             <div className="mt-4"><EmptyState icon="receipt" title="No receipts on this day" /></div>
           ) : (
-            <div className="mt-4 overflow-x-auto">
+            <div className="relative mt-4 overflow-x-auto">
               <table className="w-full min-w-[36rem] text-sm">
                 <thead className="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
                   <tr>

@@ -2,125 +2,252 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumb, Callout, CtaSlab, InfoRow, ListRow, PageHero, Section } from "@/components/site/Blocks";
 import { Icon } from "@/components/site/Icon";
+import { FromFacebook, catLabel, isFacebookPost, postDate, postTitle } from "@/components/site/pages/news-careers/news";
+import { ShareLink } from "@/components/site/pages/news-careers/ShareLink";
 import { readDb } from "@/lib/db";
-import { formatDate } from "@/lib/format";
 import { getLang } from "@/lib/lang";
 import { isStockPhoto, newsPhoto } from "@/lib/newsPhoto";
-import type { NewsCategory } from "@/lib/types";
-
-const CAT_ICON: Record<NewsCategory, string> = { Announcement: "info", "Health tip": "heart-pulse", Training: "badge", Community: "users" };
+import { NEW_TAB, LINK_HOVER } from "@/components/site/Links";
 
 export async function generateMetadata(props: PageProps<"/news/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
+  const fil = (await getLang()) === "fil";
   const post = readDb().news.find((n) => n.slug === slug && n.status === "published");
-  return { title: post?.title ?? "News" };
+  if (!post) return { title: fil ? "Balita" : "News" };
+  return {
+    title: fil && post.titleFil ? post.titleFil : post.title,
+    description: fil && post.bodyFil?.length ? post.bodyFil[0] : post.excerpt,
+  };
 }
+
 
 export default async function NewsPostPage(props: PageProps<"/news/[slug]">) {
   const { slug } = await props.params;
   const fil = (await getLang()) === "fil";
   const db = readDb();
+  const { settings } = db;
   const post = db.news.find((n) => n.slug === slug && n.status === "published");
   if (!post) notFound();
 
-  const title = fil && post.titleFil ? post.titleFil : post.title;
-  const body = fil && post.bodyFil?.length ? post.bodyFil : post.body;
-  const more = db.news.filter((n) => n.id !== post.id && n.status === "published").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const t = postTitle(post, fil);
+  const filBody = fil && post.bodyFil?.length ? post.bodyFil : null;
+  const body = filBody ?? post.body;
+  const bodyLang = fil && !filBody ? "en" : undefined;
+  // The English excerpt leads the page in English (and on Filipino pages without a translation);
+  // with a Filipino body, the body's first paragraph plays that role instead.
+  const leadText = filBody ? null : post.excerpt;
   const photo = newsPhoto(post);
+  const stock = isStockPhoto(photo);
+  const er = settings.phones.find((p) => p.emergency) ?? settings.phones[0];
+
+  // Related: real posts first, then the same topic, then newest.
+  const more = db.news
+    .filter((n) => n.id !== post.id && n.status === "published")
+    .sort(
+      (a, b) =>
+        Number(Boolean(a.sample)) - Number(Boolean(b.sample)) ||
+        Number(b.category === post.category) - Number(a.category === post.category) ||
+        b.date.localeCompare(a.date),
+    )
+    .slice(0, 3);
 
   return (
-    <article aria-labelledby="post-title">
-      <header className="relative isolate overflow-hidden border-b border-line bg-gradient-to-b from-mist to-cloud">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <span className="absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-glass/50" />
-          <span className="absolute -left-24 bottom-[-9rem] h-64 w-64 rounded-full bg-glass/30" />
-        </div>
-        <div className="container-page relative max-w-3xl pb-28 pt-12 md:pb-36 md:pt-20">
-          <Link href="/news" className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[16px] font-semibold text-muted transition hover:text-blue">
-            <Icon name="arrow" size={16} className="rotate-180" /> {fil ? "Lahat ng balita" : "All news"}
-          </Link>
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-sm font-bold text-blue ring-1 ring-line">
-              <Icon name={CAT_ICON[post.category]} size={15} /> {post.category}
-            </span>
-            <time dateTime={post.date} className="text-[16px] font-semibold text-subtle">
-              {formatDate(post.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
-            </time>
-          </div>
-          <h1 id="post-title" className="mt-4 text-[clamp(2rem,4.8vw,3.4rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">{title}</h1>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <p className="text-base text-muted">{post.author}</p>
-            {post.sample ? null : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-soft px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-ok">
-                <Icon name="facebook" size={13} /> {fil ? "Mula sa Facebook" : "From Facebook"}
+    <>
+      <article aria-labelledby="page-hero-title">
+        <PageHero
+          variant="article"
+          kicker={catLabel(post.category, fil)}
+          title={<span lang={t.lang}>{t.text}</span>}
+          lead={leadText ? <p lang={bodyLang}>{leadText}</p> : undefined}
+          breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Balita" : "News", href: "/news" }, { label: t.text }]} />}
+          photo={photo}
+          photoShape="squircle"
+          caption={
+            stock ? (
+              <span className="inline-flex items-center gap-2">
+                <Icon name="info" size={16} className="shrink-0 text-blue" />
+                {fil ? "Stock photo, hindi kawani ng MMCC" : "Stock photo, not MMCC staff"}
               </span>
+            ) : undefined
+          }
+          fil={fil}
+        >
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+            {isFacebookPost(post) ? (
+              // Date and author were not copied from Facebook: link to the page instead of inventing them.
+              <InfoRow icon="facebook" label={fil ? "Pinagmulan" : "Source"}>
+                <a
+                  href={settings.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex min-h-11 items-center gap-1.5 font-bold text-blue ${LINK_HOVER}`}
+                >
+                  {fil ? "Naka-post sa aming Facebook page" : "Posted on our Facebook page"}
+                  <Icon name="external" size={14} className="shrink-0" />
+                  <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
+                </a>
+              </InfoRow>
+            ) : (
+              <>
+                <InfoRow icon="users" label={fil ? "May-akda" : "Written by"}>
+                  {post.author}
+                </InfoRow>
+                <InfoRow icon="calendar" label={fil ? "Inilathala" : "Published"}>
+                  <time dateTime={post.date}>{postDate(post.date, fil)}</time>
+                </InfoRow>
+              </>
+            )}
+            {post.sample ? null : <FromFacebook fil={fil} />}
+          </div>
+        </PageHero>
+
+        <div className="container-prose section-pad-sm">
+          <div lang={bodyLang} className="grid gap-6 text-[1.125rem] leading-[1.75] text-ink">
+            {body.map((p, i) =>
+              i === 0 ? (
+                <p
+                  key={i}
+                  className="text-[clamp(1.1875rem,0.713rem_+_0.96vw,1.3125rem)] leading-[1.65] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[4.25rem] first-letter:italic first-letter:leading-[0.8] first-letter:text-blue"
+                >
+                  {p}
+                </p>
+              ) : (
+                <p key={i}>{p}</p>
+              ),
             )}
           </div>
-        </div>
-      </header>
 
-      {/* Header image overlaps the banner's lower edge; no text sits on it. */}
-      <figure className="container-page relative max-w-4xl">
-        <div className="relative -mt-20 aspect-[16/9] overflow-hidden rounded-3xl border border-line bg-mist shadow-lift md:-mt-28">
-          <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 960px) 896px, 100vw" className="object-cover" />
-        </div>
-        {isStockPhoto(photo) ? (
-          <figcaption className="mt-3 flex items-center gap-2 text-base text-muted">
-            <Icon name="info" size={16} className="shrink-0 text-subtle" />
-            {fil ? "Stock photo, hindi kawani ng MMCC" : "Stock photo, not MMCC staff"}
-          </figcaption>
-        ) : null}
-      </figure>
+          {post.category === "Health tip" ? (
+            <Callout
+              tone="er"
+              className="mt-10"
+              title={fil ? "Pangkalahatang impormasyon lamang ito" : "This is general information only"}
+              action={
+                <a href={`tel:${er.tel}`} className="btn btn-er">
+                  <Icon name="phone" size={18} />
+                  <span>
+                    {fil ? "Tawagan ang ER" : "Call ER"} <span className="tabular-nums">{er.display}</span>
+                  </span>
+                </a>
+              }
+            >
+              {fil
+                ? "Kung may nararamdaman, magpatingin sa doktor o pumunta sa aming ER na bukas 24 oras."
+                : "If you feel unwell, see a doctor or come to our ER, open 24 hours."}
+            </Callout>
+          ) : null}
 
-      <div className="container-page max-w-3xl py-12 md:py-16">
-        <p className="prose-width text-xl leading-relaxed text-ink">{post.excerpt}</p>
-        <div className="prose-width mt-8 grid gap-6 text-lg leading-[1.7] text-ink">
-          {body.map((p, i) => <p key={i}>{p}</p>)}
+          {post.sample ? (
+            <Callout tone="sample" className="mt-10">
+              {fil
+                ? "Halimbawang post para sa preview na ito, papalitan ng balita ng MMCC. Totoo lang ang mga post na may tatak na “Mula sa Facebook”."
+                : "Sample post for this preview, to be replaced with MMCC's updates. Only posts tagged “From Facebook” are real."}
+            </Callout>
+          ) : null}
+
+          <div className="glass mt-10 flex flex-col gap-5 rounded-panel p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0">
+              <p className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted">{fil ? "Ibahagi ang post na ito" : "Share this post"}</p>
+              {post.sample ? null : (
+                <a
+                  href={settings.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-blue ${LINK_HOVER}`}
+                >
+                  <Icon name="facebook" size={18} className="shrink-0" />
+                  {fil ? "Makikita rin sa aming Facebook page" : "Also on our Facebook page"}
+                  <Icon name="external" size={14} className="shrink-0" />
+                  <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
+                </a>
+              )}
+            </div>
+            <ShareLink title={`${post.title} · Mindoro Medical Center-Calapan`} fil={fil} />
+          </div>
+
+          <p className="mt-8">
+            <Link href="/news" className="group inline-flex min-h-11 items-center gap-2 font-bold text-blue">
+              <Icon name="arrow-left" size={18} className="shrink-0" />
+              {fil ? "Bumalik sa lahat ng balita" : "Back to all news"}
+            </Link>
+          </p>
         </div>
-        {post.sample ? <p className="mt-10"><span className="sample-tag">{fil ? "Halimbawang post para sa preview na ito" : "Sample post for this preview"}</span></p> : null}
-        {post.category === "Health tip" ? (
-          <aside aria-label={fil ? "Paalala" : "Health note"} className="prose-width mt-10 flex gap-4 rounded-3xl border border-er-text/30 bg-er-soft p-6 text-base leading-relaxed text-ink">
-            <Icon name="alert" size={22} className="mt-0.5 shrink-0 text-er-text" />
-            <p>{fil ? "Pangkalahatang impormasyon lamang ito. Kung may nararamdaman, magpatingin sa doktor o pumunta sa aming ER na bukas 24 oras." : "This is general information only. If you feel unwell, see a doctor or come to our ER, open 24 hours."}</p>
-          </aside>
-        ) : null}
-      </div>
+      </article>
 
       {more.length ? (
-        <section aria-labelledby="more-news" className="border-t border-line bg-surface py-12 md:py-16">
-          <div className="container-page">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="more-news" className="text-2xl font-extrabold text-ink">{fil ? "Iba pang balita" : "More news"}</h2>
-              <Link href="/news" className="btn btn-ghost">
-                {fil ? "Tingnan lahat" : "View all"} <Icon name="arrow" size={18} />
-              </Link>
-            </div>
-            <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {more.map((n) => {
-                const ph = newsPhoto(n);
-                return (
-                  <li key={n.id} className="flex">
-                    <Link href={`/news/${n.slug}`} className="card group flex w-full items-start gap-4 p-4 transition hover:-translate-y-0.5 hover:border-blue hover:shadow-lift">
-                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-mist">
-                        <Image src={ph.src} alt="" fill sizes="96px" className="object-cover" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-mist px-2.5 py-0.5 text-sm font-bold text-blue">
-                          <Icon name={CAT_ICON[n.category]} size={14} /> {n.category}
-                        </span>
-                        <h3 className="mt-2 text-lg font-bold leading-snug text-ink group-hover:text-blue">{fil && n.titleFil ? n.titleFil : n.title}</h3>
-                        <time dateTime={n.date} className="mt-1 block text-[16px] text-subtle">{formatDate(n.date)}</time>
-                        {n.sample ? <span className="sample-tag mt-2">{fil ? "Halimbawa" : "Sample"}</span> : null}
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
+        <Section
+          id="more-news"
+          tone="surface"
+          pad="sm"
+          kicker={fil ? "Magbasa pa" : "Keep reading"}
+          title={fil ? "Iba pang balita" : "More news"}
+          accent={1}
+          headLayout="split"
+          actions={
+            <Link href="/news" className="btn btn-ghost group">
+              {fil ? "Tingnan lahat" : "View all"} <Icon name="arrow" size={18} className="arrow-nudge" />
+            </Link>
+          }
+          className="border-t border-line"
+        >
+          {!post.sample && more.some((n) => n.sample) ? (
+            <Callout tone="sample" className="mb-5">
+              {fil ? "May kasamang halimbawang post para sa preview na ito, papalitan ng balita ng MMCC." : "Includes sample posts for this preview, to be replaced with MMCC's updates."}
+            </Callout>
+          ) : null}
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {more.map((n, i) => {
+              const ph = newsPhoto(n);
+              const nt = postTitle(n, fil);
+              return (
+                <li key={n.id} className="flex min-w-0">
+                  <ListRow
+                    className="w-full"
+                    href={`/news/${n.slug}`}
+                    title={<span lang={nt.lang}>{nt.text}</span>}
+                    media={
+                      <span aria-hidden="true" className="media-zoom relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-mist">
+                        <Image src={ph.src} alt="" fill sizes="80px" className="object-cover" />
+                      </span>
+                    }
+                    meta={
+                      <>
+                        {catLabel(n.category, fil)} · {isFacebookPost(n) ? "Facebook" : <time dateTime={n.date}>{postDate(n.date, fil, false)}</time>}
+                      </>
+                    }
+                    revealIndex={i}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
       ) : null}
-    </article>
+
+      <CtaSlab
+        id="follow"
+        kicker={fil ? "Manatiling updated" : "Stay updated"}
+        title={fil ? "Sundan kami sa Facebook" : "Follow us on Facebook"}
+        accent={1}
+        accentStyle="serif-mark"
+        lead={fil ? "Mga live na Misa, abiso at balita mula sa ospital." : "Live Masses, advisories and updates from the hospital."}
+        watermark="MMCC"
+        actions={
+          <>
+            <a href={settings.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-light group">
+              <Icon name="facebook" size={18} />
+              {fil ? "Buksan ang Facebook" : "Open Facebook"}
+              <Icon name="arrow-up-right" size={18} className="arrow-nudge" />
+              <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
+            </a>
+            <Link href="/news" className="btn btn-glass">
+              {fil ? "Lahat ng balita" : "All news"}
+            </Link>
+          </>
+        }
+      />
+    </>
   );
 }

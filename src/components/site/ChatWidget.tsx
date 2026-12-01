@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BrandLogo } from "./BrandLogo";
 import { Icon } from "./Icon";
 import { useEscDismiss } from "./useEscDismiss";
@@ -162,15 +162,17 @@ export function ChatWidget({ lang, erTel, erDisplay }: { lang: Lang; erTel: stri
     }, 30);
   }
 
+  // Effect event: always sees the current lang, busy flag and copy (the widget stays mounted
+  // across language switches), so a page ChatButton never posts the old language or starts a
+  // second request while one is pending.
+  const onOpenRequest = useEffectEvent((q?: string) => {
+    openChat();
+    if (q) void send(q);
+  });
   useEffect(() => {
-    const onOpen = (e: Event) => {
-      openChat();
-      const q = (e as CustomEvent<string | undefined>).detail;
-      if (q) void send(q);
-    };
+    const onOpen = (e: Event) => onOpenRequest((e as CustomEvent<string | undefined>).detail);
     window.addEventListener(OPEN_CHAT_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -277,7 +279,7 @@ export function ChatWidget({ lang, erTel, erDisplay }: { lang: Lang; erTel: stri
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls="mmcc-chat-panel"
-          className="group relative grid h-14 w-14 place-items-center rounded-full bg-action text-white shadow-lift ring-4 ring-surface transition hover:scale-[1.04] hover:bg-cobalt-deep active:scale-95"
+          className="group relative grid h-12 w-12 place-items-center rounded-full bg-action text-white shadow-lift ring-4 ring-surface transition hover:scale-[1.04] hover:bg-cobalt-deep active:scale-95 md:h-14 md:w-14"
           aria-label={c.title}
           {...launcherLabel.handlers}
         >
@@ -458,7 +460,7 @@ function Card({ card, lang }: { card: ChatCard; lang: Lang }) {
   }
   if (card.type === "doctor") {
     return (
-      <Link href={`/doctors?d=${card.id}`} className="block rounded-2xl border-[1.5px] border-field bg-surface p-3.5 transition hover:border-blue">
+      <Link href={card.href ?? `/doctors?d=${card.id}`} className="block rounded-2xl border-[1.5px] border-field bg-surface p-3.5 transition hover:border-blue">
         <p className="text-base font-bold text-ink">{card.name}</p>
         <p className="text-sm font-semibold text-blue">{card.specialty}</p>
         <p className="mt-1.5 flex items-start gap-1.5 text-sm text-muted"><Icon name="clock" size={16} className="mt-0.5 shrink-0" />{card.schedule}</p>

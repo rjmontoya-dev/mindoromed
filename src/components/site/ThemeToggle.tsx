@@ -1,18 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { useClientValue } from "@/lib/useClientValue";
+import { useSyncExternalStore } from "react";
 
 export type ThemeChoice = "system" | "light" | "dark";
 export const THEME_KEY = "mmcc-theme";
 
+/** The <html data-site-theme> attribute is the source of truth (set before paint from storage, and by apply()). */
 function readChoice(): ThemeChoice {
-  try {
-    const v = localStorage.getItem(THEME_KEY);
-    return v === "light" || v === "dark" ? v : "system";
-  } catch {
-    return "system";
-  }
+  const v = document.documentElement.getAttribute("data-site-theme");
+  return v === "light" || v === "dark" ? v : "system";
 }
 
 function apply(choice: ThemeChoice) {
@@ -28,6 +24,17 @@ function apply(choice: ThemeChoice) {
   window.dispatchEvent(new CustomEvent("mmcc:theme", { detail: choice }));
 }
 
+/** Every toggle (header bar and phone/tablet menu) reads the same store, so they never disagree. */
+function subscribe(cb: () => void) {
+  window.addEventListener("mmcc:theme", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("mmcc:theme", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+const serverChoice = (): ThemeChoice => "system";
+
 const NEXT: Record<ThemeChoice, ThemeChoice> = { system: "light", light: "dark", dark: "system" };
 
 const LABEL: Record<"en" | "fil", Record<ThemeChoice, string>> = {
@@ -37,18 +44,14 @@ const LABEL: Record<"en" | "fil", Record<ThemeChoice, string>> = {
 
 /** Cycles device → light → dark. Always shows its current state in words for screen readers. */
 export function ThemeToggle({ lang = "en", className = "" }: { lang?: "en" | "fil"; className?: string }) {
-  const initial = useClientValue(readChoice);
-  const [picked, setPicked] = useState<ThemeChoice | null>(null);
-  const choice: ThemeChoice = picked ?? initial ?? "system";
+  const choice = useSyncExternalStore(subscribe, readChoice, serverChoice);
   const label = LABEL[lang][choice];
 
   return (
     <button
       type="button"
       onClick={() => {
-        const next = NEXT[choice];
-        setPicked(next);
-        apply(next);
+        apply(NEXT[choice]);
       }}
       className={`grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-field bg-surface text-ink transition hover:border-blue hover:bg-mist hover:text-blue ${className}`}
       aria-label={`${label}. ${lang === "fil" ? "Pindutin para palitan" : "Press to change"}`}

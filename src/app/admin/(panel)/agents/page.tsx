@@ -5,5 +5,5 @@ import { AgentsConsole } from "@/components/admin/AgentsConsole";
 
 export default async function AgentsPage() {
   const user = await requireArea("agents");
-  return <AgentsConsole live={aiEnabled()} canContent={can(user, "content")} canRooms={can(user, "rooms")} />;
+  return <AgentsConsole live={aiEnabled()} canContent={can(user, "content")} canRooms={can(user, "rooms") || can(user, "ops")} />;
 }

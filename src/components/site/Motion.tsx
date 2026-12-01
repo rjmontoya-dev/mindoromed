@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { manilaHour, useClientValue } from "@/lib/useClientValue";
+import { useEffect } from "react";
 
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -19,7 +18,9 @@ export function RevealObserver() {
       : new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
-              if (e.isIntersecting) {
+              // Also settle anything already scrolled past (fast scroll, End key, jump links),
+              // so it never sits hidden above the reader waiting to animate in backwards.
+              if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
                 e.target.classList.add("is-in");
                 io?.unobserve(e.target);
               }
@@ -51,110 +52,34 @@ export function RevealObserver() {
       }
     });
     mo.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+
+    // Safety net for fast flings on slow phones: IntersectionObserver only reports threshold
+    // crossings on rendered frames, so an element that passes through the viewport between two
+    // frames never fires. Once scrolling settles, settle anything at or above the fold.
+    let idle = 0;
+    const sweep = () => {
+      const fold = window.innerHeight;
+      const edge = window.innerWidth;
+      document.querySelectorAll(".reveal:not(.is-in)").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        // Cards waiting off to the side in a swipe row keep their entrance for the swipe.
+        if (r.top < fold && r.left < edge && r.right > 0) {
+          el.classList.add("is-in");
+          io?.unobserve(el);
+        }
+      });
+    };
+    const onScroll = () => {
+      window.clearTimeout(idle);
+      idle = window.setTimeout(sweep, 160);
+    };
+    if (io) window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       mo.disconnect();
       io?.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(idle);
     };
   }, []);
   return null;
-}
-
-/**
- * Counts up from zero the first time it scrolls into view. Screen readers get
- * the final number only; with reduced motion the final number shows at once.
- */
-export function CountUp({ to, suffix = "", duration = 1200 }: { to: number; suffix?: string; duration?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      if (prefersReducedMotion()) {
-        setValue(to);
-        return;
-      }
-      const start = performance.now();
-      const step = (now: number) => {
-        const p = Math.min(1, (now - start) / duration);
-        setValue(Math.round(to * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [to, duration]);
-  return (
-    <span ref={ref} className="tabular-nums">
-      <span aria-hidden="true">
-        {value}
-        {suffix}
-      </span>
-      <span className="visually-hidden">
-        {to}
-        {suffix}
-      </span>
-    </span>
-  );
-}
-
-const TILT_LIMIT = 3;
-
-/**
- * Card that leans slightly toward a mouse pointer (3° at most) with a soft
- * highlight. Off for touch, pen and reduced motion.
- */
-export function Tilt({ children, className = "", max = TILT_LIMIT }: { children: ReactNode; className?: string; max?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const deg = Math.min(Math.abs(max), TILT_LIMIT);
-  function onMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `perspective(1000px) rotateX(${(-y * deg).toFixed(2)}deg) rotateY(${(x * deg).toFixed(2)}deg) translateY(-2px)`;
-    el.style.setProperty("--mx", `${((x + 0.5) * 100).toFixed(1)}%`);
-    el.style.setProperty("--my", `${((y + 0.5) * 100).toFixed(1)}%`);
-  }
-  function onLeave() {
-    const el = ref.current;
-    if (el) el.style.transform = "";
-  }
-  return (
-    <div ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className={`tilt group relative ${className}`}>
-      {children}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 motion-reduce:hidden group-hover:opacity-100"
-        style={{ background: "radial-gradient(24rem circle at var(--mx, 50%) var(--my, 50%), rgb(66 158 189 / 0.1), transparent 45%)" }}
-      />
-    </div>
-  );
-}
-
-/**
- * "Magandang umaga" style greeting based on the time in the Philippines.
- * The English half uses the muted text token; pass `subClassName="text-white/85"`
- * when it sits on a deep blue band.
- */
-export function TimeGreeting({ lang, subClassName = "text-muted" }: { lang: "en" | "fil"; subClassName?: string }) {
-  const hour = useClientValue(manilaHour);
-  const h = hour ?? 9;
-  const fil = h < 12 ? "Magandang umaga" : h < 18 ? "Magandang hapon" : "Magandang gabi";
-  const en = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  return (
-    <span className={`transition-opacity duration-300 ${hour === null ? "opacity-0" : "opacity-100"}`}>
-      <span lang="fil">{fil}</span>
-      {lang === "en" ? <span className={subClassName}> · {en}</span> : null}
-    </span>
-  );
 }

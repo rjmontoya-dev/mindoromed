@@ -23,11 +23,29 @@ const AGENTS: { key: AgentName; name: string; icon: IconName; where: string; doe
   { key: "operations", name: "Operations", icon: "activity", where: "Dashboard and this page",
     does: "Summarises rooms and queues, flags rooms stuck in cleaning, and answers questions like \"how many private rooms are free?\"",
     guard: "Reads room status only. It sees no patient names or records and changes nothing." },
+  { key: "registration", name: "Registration helper", icon: "userPlus", where: "Patients › Register (Admitting)",
+    does: "Fills the registration form from a photo of the patient's ID, or from typed ID details, and warns when the person may already have a record.",
+    guard: "The photo is read and not saved. The clerk checks every field and decides on any possible duplicate." },
+  { key: "discharge", name: "Discharge packet", icon: "clipboard", where: "Visit › Discharge (Doctor)",
+    does: "Drafts the discharge summary, take-home medicines, warning signs and follow-up date in English or Filipino from the chart.",
+    guard: "Stays a draft until the doctor edits and signs it. Never adds a medicine that is not on the chart." },
+  { key: "charge-check", name: "Charge checker", icon: "list", where: "Visit › Checks (Billing)",
+    does: "Compares doctor orders, lab work, medicines given and room days against the posted charges, and flags missed or doubled items.",
+    guard: "The comparison is done in code. Billing posts or removes each item after checking the chart." },
+  { key: "claims", name: "Claims prep", icon: "shield", where: "Visit › Checks (Billing)",
+    does: "Fills the PhilHealth claim fields, suggests the ICD-10 code, lists missing documents and drafts the HMO letter of authorization request.",
+    guard: "Case-rate amounts in this demo are samples. Billing confirms the amount before the deduction is applied." },
+  { key: "close-out", name: "Close-out reconciler", icon: "wallet", where: "Cashier › Close my shift",
+    does: "Matches the shift's receipts with the counted cash, card, e-wallet and checks, finds skipped receipt numbers and explains any difference.",
+    guard: "Amounts come from the receipts, never from the model. It does not accuse anyone; the supervisor reviews the close." },
 ];
 
 const RUN_TONE: Record<AgentRun["status"], Tone> = { pending: "amber", approved: "green", dismissed: "neutral", info: "blue" };
 const RUN_LABEL: Record<AgentRun["status"], string> = { pending: "Waiting for staff", approved: "Approved by staff", dismissed: "Dismissed", info: "Information only" };
-const AGENT_LABEL: Record<AgentName, string> = { "front-desk": "Front desk", feedback: "Feedback", content: "Content", operations: "Operations" };
+const AGENT_LABEL: Record<AgentName, string> = {
+  "front-desk": "Front desk", feedback: "Feedback", content: "Content", operations: "Operations", registration: "Registration helper",
+  discharge: "Discharge packet", "charge-check": "Charge checker", claims: "Claims prep", "close-out": "Close-out reconciler",
+};
 const CATEGORIES: NewsCategory[] = ["Announcement", "Health tip", "Training", "Community"];
 const ASK_IDEAS = ["How many private rooms are free?", "Which rooms are in cleaning?", "What is the occupancy rate?", "How many ICU beds are available?", "Which doctors have clinic today?"];
 
@@ -39,7 +57,7 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
       <PageHeader
         eyebrow="System"
         title="Agents"
-        description="Four helpers that take routine work off your staff."
+        description="Nine helpers that take routine work off your staff. Each one drafts or checks; a person decides."
         actions={
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-semibold text-navy">
             <span className={`h-2.5 w-2.5 rounded-full ${live ? "bg-[#7a4fd0]" : "bg-[#7c8598]"}`} />
@@ -56,7 +74,7 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {AGENTS.map((a) => (
           <article key={a.key} className="card flex flex-col p-5">
             <div className="mb-3 flex items-center justify-between">
@@ -77,7 +95,7 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
         {canContent ? <ContentAgent onChange={runs.reload} /> : (
           <section className="card p-5 md:p-6">
             <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-ink"><Icon name="pen" size={18} className="text-[#7a4fd0]" /> Content agent</h2>
-            <p className="text-sm text-muted">Your role does not edit website content, so this tool is available to editors and administrators.</p>
+            <p className="text-sm text-muted">Your role does not edit website content, so this tool is available to editors.</p>
           </section>
         )}
         {canRooms ? <OperationsAgent onChange={runs.reload} /> : (

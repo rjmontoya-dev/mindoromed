@@ -11,6 +11,11 @@ export function useData<T>(url: string, intervalMs = 0) {
   const alive = useRef(true);
 
   const reload = useCallback(async () => {
+    // An empty URL means "nothing to load" (for data a role may not see).
+    if (!url) {
+      if (alive.current) setLoading(false);
+      return;
+    }
     try {
       const result = await api<T>(url);
       if (!alive.current) return;

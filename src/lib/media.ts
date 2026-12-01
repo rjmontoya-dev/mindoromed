@@ -106,6 +106,39 @@ export function photoFor(slug: string): Photo {
   return PHOTOS[BY_SLUG[slug] ?? "care-consult"];
 }
 
+/**
+ * Shown once on doctor pages. Portraits in public/images/doctors are licensed Pexels
+ * stock models (authors and links in public/images/doctors/credits.json).
+ */
+export const DOCTOR_PHOTO_NOTE = {
+  en: "Doctor photos are licensed stock images for this concept; names and profiles are samples to be replaced with MMCC's roster.",
+  fil: "Ang mga larawan ng doktor ay lisensiyadong stock image para sa konseptong ito; sample lamang ang mga pangalan at profile at papalitan ng tunay na listahan ng mga doktor ng MMCC.",
+};
+
+/**
+ * Logo files in /public/images/hmo: intrinsic size (layout without shift) and an optical scale
+ * for compact marks (Medocare's small wordmark, Wellcare's near-square badge) that would
+ * otherwise look far smaller than the wide wordmarks at the same height.
+ */
+export const HMO_LOGO: Record<string, { w: number; h: number; scale?: number }> = {
+  "/images/hmo/philhealth.svg": { w: 1024, h: 374 },
+  "/images/hmo/allianz-pnb-life.svg": { w: 400, h: 99 },
+  "/images/hmo/avega.png": { w: 514, h: 174 },
+  "/images/hmo/cocolife.png": { w: 1059, h: 610 },
+  "/images/hmo/icare.png": { w: 1269, h: 416 },
+  "/images/hmo/intellicare.png": { w: 2375, h: 728 },
+  "/images/hmo/medicard.png": { w: 1501, h: 418 },
+  "/images/hmo/medocare.png": { w: 189, h: 92, scale: 1.45 },
+  "/images/hmo/pacific-cross.png": { w: 1658, h: 927 },
+  "/images/hmo/wellcare.png": { w: 584, h: 418, scale: 1.5 },
+};
+
+/** HMO logos are trademarks of their owners (sources in public/images/hmo/sources.json). */
+export const HMO_LOGO_NOTE = {
+  en: "Logos are trademarks of their owners and are shown only to identify each provider. Coverage depends on your plan; please check with your provider or our HMO desk.",
+  fil: "Ang mga logo ay trademark ng kani-kanilang may-ari at ipinapakita lamang para makilala ang bawat provider. Nakadepende ang coverage sa inyong plan; pakitanong sa inyong provider o sa aming HMO desk.",
+};
+
 /** Shown once in the footer wherever stock photos appear. */
 export const PHOTO_NOTE = {
   en: "Building photos: Mindoro Medical Center-Calapan. Other photos are licensed stock images used for this concept; they do not show MMCC staff, patients or rooms.",

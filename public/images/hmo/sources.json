@@ -1,0 +1,232 @@
+[
+  {
+    "id": "philhealth",
+    "name": "PhilHealth (Philippine Health Insurance Corporation)",
+    "kind": "government",
+    "verified": true,
+    "evidenceUrl": "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf",
+    "evidenceNote": "List of Accredited Hospitals and Infirmaries for CY 2026, updated as of September 30, 2026, page 37, entry 965: \"MINDORO MEDICAL CENTER-CALAPAN, INC. 60 LEVEL 2\" (Masipit, Calapan; expiry 12/31/2026; P = private). Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/philhealth.svg",
+    "logoSourceUrl": "https://commons.wikimedia.org/wiki/File:Philippine_Health_Insurance_Corporation_(PhilHealth).svg"
+  },
+  {
+    "id": "pacific-cross",
+    "name": "Pacific Cross",
+    "kind": "hmo",
+    "verified": true,
+    "evidenceUrl": "https://cdn.prod.website-files.com/685ac8e11e786ddc90278247/6a276aa6f639fc1cda20bfb7_Hospitals%20as%20of%2005%20June%202026_.pdf",
+    "evidenceNote": "Pacific Cross 'Accredited Providers | Hospitals as of 05 June 2026' (linked from pacificcross.com.ph/customer-center), row 435, Region IV-B: \"MINDORO MEDICAL CENTER - CALAPAN\", Strong Republic Nautical Highway, Masipit. Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/pacific-cross.png",
+    "logoSourceUrl": "https://cdn.prod.website-files.com/685ac8e11e786ddc90278247/697060da22dff0f25291fc3d_PBP%20Logo%20Website%20Footer_3001x1666px_2026-01%20(January%2020).png"
+  },
+  {
+    "id": "medocare",
+    "name": "Medocare Health Systems",
+    "kind": "hmo",
+    "verified": true,
+    "evidenceUrl": "https://www.medocare.ph/providers?field_city_tid=All&field_hospital_tid=8903",
+    "evidenceNote": "Medocare Providers page, hospital filter lists \"MINDORO MEDICAL CENTER - CALAPAN\", address Strong Republic Nautical Highway, Masipit, Calapan City. Retrieved 2026-12-01. Note: Insurance Commission lifted its June 2025 cease-and-desist order on Medocare effective 16 Dec 2025.",
+    "logoFile": "/images/hmo/medocare.png",
+    "logoSourceUrl": "https://www.medocare.ph/sites/default/files/logo.png"
+  },
+  {
+    "id": "medicard",
+    "name": "MediCard Philippines",
+    "kind": "hmo",
+    "verified": true,
+    "evidenceUrl": "https://www.medicardphils.com/accredited-providers/",
+    "evidenceNote": "MediCard accredited-providers search (hospital name 'mindoro'), backed by https://provider.medicardphils.com/api/prd-accr/public/hf/custom?size=100&sort=name,asc&name=mindoro, returns \"MINDORO MEDICAL CENTER - CALAPAN, INC\", Masipit, Calapan (Capital), Oriental Mindoro. Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/medicard.png",
+    "logoSourceUrl": "https://www.medicardphils.com/wp-content/uploads/2023/03/MediCard-Logo-Coloredv2.png"
+  },
+  {
+    "id": "intellicare",
+    "name": "Intellicare",
+    "kind": "hmo",
+    "verified": true,
+    "evidenceUrl": "https://www.intellicare.com.ph/agora/agoramap",
+    "evidenceNote": "Intellicare Agora Map, 'Search Accredited Clinics/Hospitals' for 'MINDORO' returns \"MINDORO MEDICAL CENTER - CALAPAN, INC.\"; the physician directory (intellicare.com.ph/agora/searchdoctors) also lists doctors under 'Hospital Accreditations' at this hospital. Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/intellicare.png",
+    "logoSourceUrl": "https://site.intellicare.com.ph/wp-content/uploads/2016/11/Intellicare_green-play.png"
+  },
+  {
+    "id": "avega",
+    "name": "Avega Managed Care",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": "https://www.avega.com.ph/agora/agoramap",
+    "evidenceNote": "Not confirmed. Avega and Intellicare run the same Agora portal; the Avega-domain captures (2026-12-01) show only 'Feature Not Available' or a sign-in screen, and the only search result naming \"MINDORO MEDICAL CENTER - CALAPAN, INC.\" came from the Intellicare side. No Avega-only source names MMCC. Hidden from the site (verified: false) until the MMCC HMO desk confirms. Checked 2026-12-01.",
+    "logoFile": "/images/hmo/avega.png",
+    "logoSourceUrl": "https://www.avega.com.ph/images/avegalogo.png"
+  },
+  {
+    "id": "icare",
+    "name": "Insular Health Care (iCare)",
+    "kind": "hmo",
+    "verified": true,
+    "evidenceUrl": "https://icare.com.ph/accredited-hospitals-and-clinics/",
+    "evidenceNote": "iCare Accredited Hospitals and Clinics search for 'MINDORO' (https://api-accredited.icare.com.ph/ecomm/search-providers?searchkey=MINDORO&perpage=50) returns provider 12940 \"MINDORO MEDICAL CENTER-CALAPAN INC.\", Calapan City, Oriental Mindoro. Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/icare.png",
+    "logoSourceUrl": "https://icare.com.ph/wp-content/uploads/2024/09/iCare_Official-Logo-Orange-Variant.png"
+  },
+  {
+    "id": "cocolife",
+    "name": "Cocolife Healthcare",
+    "kind": "hmo",
+    "verified": true,
+    "evidenceUrl": "https://www.cocolife.com/wp-content/uploads/2026/10/Hospital-List-as-of-Oct-26_Ruth-Alladoas-of-Sep26.csv",
+    "evidenceNote": "Cocolife accredited hospital list 'as of October 2026' (linked from cocolife.com/healthcare-providers), row 469: \"MINDORO MEDICAL CENTER-CALAPAN, INC.\", Strong Republic Nautical Highway, Masipit. Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/cocolife.png",
+    "logoSourceUrl": "https://www.cocolife.com/wp-content/uploads/2020/11/Cocolife-Logo_Colored.png"
+  },
+  {
+    "id": "wellcare",
+    "name": "WellCare Health Maintenance",
+    "kind": "hmo",
+    "verified": true,
+    "evidenceUrl": "https://wellcare.ph/Hospital.php",
+    "evidenceNote": "WellCare 'Accredited Hospitals' page lists the row \"MINDORO MEDICAL CENTER - CALAPAN, INC. | CALAPAN CITY (Capital) | REGION IV-B | HOSPITAL\". Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/wellcare.png",
+    "logoSourceUrl": "https://wellcare.ph/images/logo.png"
+  },
+  {
+    "id": "allianz-pnb-life",
+    "name": "Allianz PNB Life (Allianz Well! International Health Plan)",
+    "kind": "insurer",
+    "verified": true,
+    "evidenceUrl": "https://www.allianzpnblife.ph/solutions/health/allianz-well/ihp-list.html",
+    "evidenceNote": "Allianz PNB Life 'International Health Plan Accredited Healthcare Network', Mindoro section lists \"Mindoro Medical Center – Calapan\". Health insurer, not an HMO. Retrieved 2026-12-01.",
+    "logoFile": "/images/hmo/allianz-pnb-life.svg",
+    "logoSourceUrl": "https://commons.wikimedia.org/wiki/File:Allianz.svg"
+  },
+  {
+    "id": "maxicare",
+    "name": "Maxicare",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": "https://www.maxicare.com.ph/get-care/find-doctors-clinics-and-hospitals/",
+    "evidenceNote": "Not listed. The finder's 2,433-entry hospital/clinic list has no MMCC; Oriental Mindoro search (53 doctors) shows only Luna Goco, Ma. Estrella, Holy Cross, Sta. Maria Village, Pinamalayan Doctors, Labcure. Checked 2026-12-01.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "philcare",
+    "name": "PhilCare",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": "https://shop.philcare.com.ph/accredited-hospitals",
+    "evidenceNote": "Not listed. PhilCare accredited hospitals page ('Updated as of December 2024') shows only Hospital of the Holy Cross and Ma. Estrella General Hospital for Calapan. Main site philcare.com.ph blocked by Cloudflare. Checked 2026-12-01.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "etiqa",
+    "name": "Etiqa Philippines",
+    "kind": "insurer",
+    "verified": false,
+    "evidenceUrl": "https://www.etiqa.com.ph/hospitals-and-clinics.aspx",
+    "evidenceNote": "Not listed. Province = Oriental Mindoro returns 3 providers: Hospital of the Holy Cross, Luna Goco Medical Center, Pinamalayan Doctors' Hospital. Checked 2026-12-01.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "eastwest-healthcare",
+    "name": "EastWest Healthcare",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": "https://home.ewhci.com/providers",
+    "evidenceNote": "Not listed. The embedded Power BI 'List of Accredited Doctors' Hospital/Clinic filter returns 'No results found' for 'MINDORO'. Checked 2026-12-01.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "valucare",
+    "name": "ValuCare (Value Care Health Systems)",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. valucare.com.ph has an invalid TLS certificate and valuecarehealth.com blocked automated access (HTTP 503 'access limited'). No public list found.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "kaiser",
+    "name": "Kaiser International Healthgroup",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. No official online hospital directory found; a third-party copy of a Kaiser hospital list (dojcoop.com, July 2025) now returns 404.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "generali",
+    "name": "Generali Philippines",
+    "kind": "insurer",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. generali.com.ph did not respond; no public hospital list found.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "asiancare",
+    "name": "AsianCare Health Systems",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. asiancare.com.ph serves a bot-challenge redirect; no public hospital list found.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "amaphil",
+    "name": "AMAPHIL",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. amaphil.com is an unrelated sourcing company; no official HMO directory found.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "health-partners-hmi",
+    "name": "Health Partners / Health Maintenance Inc. (HMI)",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. hmi.com.ph shows no provider directory; healthpartners.com.ph serves a bot-challenge redirect.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "caritas",
+    "name": "Caritas Health Shield",
+    "kind": "hmo",
+    "verified": false,
+    "evidenceUrl": "https://caritashealthshield.com.ph/our_medical?providers=hospital",
+    "evidenceNote": "Could not tell. The hospitals page publishes no list and says to call its medical hotline instead.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "lacson-lacson",
+    "name": "Lacson & Lacson Insurance Brokers",
+    "kind": "broker",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. lacsonandlacson.com does not resolve; no public hospital list found.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  },
+  {
+    "id": "sun-life",
+    "name": "Sun Life Grepa / Sun Life health plans",
+    "kind": "insurer",
+    "verified": false,
+    "evidenceUrl": null,
+    "evidenceNote": "Could not tell. No public accredited-hospital list naming MMCC found.",
+    "logoFile": null,
+    "logoSourceUrl": null
+  }
+]

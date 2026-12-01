@@ -46,6 +46,39 @@ const PATHS: Record<string, string> = {
   wallet: "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2 M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
   percent: "M19 5L5 19 M6.5 6.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M17.5 17.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0",
   cross: "M9 2h6v7h7v6h-7v7H9v-7H2V9h7z",
+  // Site design system v2
+  "arrow-up-right": "M7 17L17 7 M8 7h9v9",
+  "arrow-left": "M19 12H5 M11 18l-6-6 6-6",
+  "arrow-up": "M12 19V5 M5 12l7-7 7 7",
+  up: "M18 15l-6-6-6 6",
+  external: "M15 3h6v6 M10 14L21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+  map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
+  route: "M6 19m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15 M18 5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  building: "M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18z M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4",
+  sun: "M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M6.3 17.7l-1.4 1.4 M19.1 4.9l-1.4 1.4",
+  pill: "M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z M8.5 8.5l7 7",
+  droplet: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z",
+  lungs: "M6.1 9.5A13.6 13.6 0 0 0 3 18v1a2 2 0 0 0 2 2h1a3 3 0 0 0 3-3V9.5a2.5 2.5 0 0 0-2.9-.5z M17.9 9.5A13.6 13.6 0 0 1 21 18v1a2 2 0 0 1-2 2h-1a3 3 0 0 1-3-3V9.5a2.5 2.5 0 0 1 2.9-.5z M12 3v8 M9 12l3-1 3 1",
+  brain: "M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8 4 4 0 0 0 .6 6.6A4 4 0 1 0 12 18z M12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8 4 4 0 0 1-.6 6.6A4 4 0 1 1 12 18z M12 5v13",
+  bone: "M17 10c.7-.7 1.7 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .8.7 1.8 0 2.5l-7 7c-.7.7-1.7 0-2.5 0a2.5 2.5 0 0 0 0 5c.3 0 .5.2.5.5a2.5 2.5 0 1 0 5 0c0-.8-.7-1.8 0-2.5z",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  filter: "M22 3H2l8 9.5V19l4 2v-8.5z",
+  grid: "M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z",
+  list: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",
+  share: "M18 5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M18 19m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M8.6 13.5l6.8 4 M15.4 6.5l-6.8 4",
+  copy: "M9 9h12v12H9z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
+  home: "M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10",
+  hourglass: "M5 22h14 M5 2h14 M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22 M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2",
+  "user-check": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M16 11l2 2 4-4",
+  sparkles: "M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z M20 3v4 M22 5h-4 M4 17v2 M5 18H3",
+  layers: "M12 2l10 5-10 5L2 7z M2 17l10 5 10-5 M2 12l10 5 10-5",
+  book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+  bell: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.9 1.9 0 0 0 3.4 0",
+  thermometer: "M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z",
+  activity: "M22 12h-4l-3 9L9 3l-3 9H2",
+  plus: "M12 5v14 M5 12h14",
+  minus: "M5 12h14",
+  dot: "M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
 };
 
 export type IconName = keyof typeof PATHS;
@@ -68,5 +101,23 @@ export function Icon({ name, size = 20, className, strokeWidth = 1.8 }: { name: 
     >
       <path d={d} />
     </svg>
+  );
+}
+
+export type IconTone = "teal" | "solid" | "er" | "amber" | "ok" | "dark";
+export type IconTileSize = "sm" | "md" | "lg" | "xl";
+
+const TILE_ICON: Record<IconTileSize, number> = { sm: 20, md: 24, lg: 26, xl: 32 };
+
+/**
+ * Rounded-square icon tile (`.icon-tile` in globals.css). Always aria-hidden: the meaning is in the
+ * text next to it. sm 40px, md 48px, lg 56px, xl 72px. Tones: teal (mist + blue, default; fills
+ * action-blue when its `.group` card is hovered or focused), solid, er, amber, ok, dark (on navy).
+ */
+export function IconTile({ name, size = "md", tone = "teal", className = "" }: { name: string; size?: IconTileSize; tone?: IconTone; className?: string }) {
+  return (
+    <span aria-hidden="true" data-size={size} data-tone={tone} className={`icon-tile ${className}`}>
+      <Icon name={name} size={TILE_ICON[size]} strokeWidth={size === "xl" ? 1.6 : 1.8} />
+    </span>
   );
 }

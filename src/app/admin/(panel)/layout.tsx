@@ -18,6 +18,9 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const all: NavItem[] = [
     { area: "dashboard", href: "/admin", label: "Dashboard", icon: "dashboard", group: "Overview" },
     { area: "census", href: "/admin/census", label: "Census", icon: "chart", group: "Overview" },
+    { area: "reports", href: "/admin/reports", label: "Reports", icon: "clipboard", group: "Overview" },
+    { area: "orders", href: "/admin/worklist", label: "My patients", icon: "stethoscope", group: "Patients" },
+    { area: "lab", href: "/admin/lab", label: "Laboratory", icon: "flask", group: "Patients", badge: count("SELECT count(*) AS n FROM orders WHERE kind = 'lab' AND status IN ('ordered','received')") },
     { area: "patients", href: "/admin/patients", label: "Patients", icon: "users", group: "Patients" },
     { area: "er", href: "/admin/er", label: "Emergency room", icon: "siren", group: "Patients", badge: count("SELECT count(*) AS n FROM encounters WHERE type = 'ER' AND status = 'open'") },
     { area: "admissions", href: "/admin/admissions", label: "Admissions", icon: "door", group: "Patients" },

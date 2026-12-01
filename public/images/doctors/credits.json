@@ -1,0 +1,142 @@
+[
+  {
+    "doctorId": "doc-01",
+    "file": "/images/doctors/doc-01.webp",
+    "author": "Hiếu Lê",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/confident-doctor-in-white-coat-with-stethoscope-38618419/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling man in his 40s in a white coat with a stethoscope around his neck, white studio background. Stock model photo used as a sample portrait for Dr. Ramon T. Villareal (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-02",
+    "file": "/images/doctors/doc-02.webp",
+    "author": "Tran Nhu Tuan",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/a-female-nurse-in-blue-scrubs-posing-for-a-photo-27666709/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Young woman with her hair tied back in navy scrubs with a stethoscope, light grey studio background. Stock model photo used as a sample portrait for Dr. Katrina Mae D. Soriano (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-03",
+    "file": "/images/doctors/doc-03.webp",
+    "author": "Hiếu Lê",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/smiling-male-doctor-in-white-lab-coat-posing-38618415/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling older man with dark-rimmed glasses in a white coat, arms crossed, white studio background. Stock model photo used as a sample portrait for Dr. Antonio L. Marasigan (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-04",
+    "file": "/images/doctors/doc-04.webp",
+    "author": "Mix and Match Studio",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/a-doctor-holding-blue-pills-4227090/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling woman with round glasses and tied-back hair in a white coat with a stethoscope, light grey background. Stock model photo used as a sample portrait for Dr. Liza Marie P. Gatdula (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-05",
+    "file": "/images/doctors/doc-05.webp",
+    "author": "Hiếu Lê",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/smiling-male-doctor-in-white-coat-portrait-38618417/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling man with glasses in a white coat over a striped shirt, white studio background. Stock model photo used as a sample portrait for Dr. Jerome C. Abad (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-06",
+    "file": "/images/doctors/doc-06.webp",
+    "author": "Hiếu Lê",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/confident-female-doctor-in-white-coat-portrait-38618416/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling woman with short hair and glasses in a white coat, white studio background. Stock model photo used as a sample portrait for Dr. Maria Corazon B. Leuterio (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-07",
+    "file": "/images/doctors/doc-07.webp",
+    "author": "Tran Nhu Tuan",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/smiling-young-doctor-15962798/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Young man with glasses in a white coat and tie with a stethoscope, light grey studio background. Stock model photo used as a sample portrait for Dr. Paolo Miguel S. Evangelista (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-08",
+    "file": "/images/doctors/doc-08.webp",
+    "author": "Tran Nhu Tuan",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/smiling-doctor-with-file-15641079/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling young woman with her hair tied back in a white coat over teal scrubs, white studio background. Stock model photo used as a sample portrait for Dr. Angelica R. Manalo (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-09",
+    "file": "/images/doctors/doc-09.webp",
+    "author": "Tima Miroshnichenko",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/a-woman-sitting-at-the-table-8376281/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Woman with her hair tied back in a white coat with a stethoscope, bright clinic room behind. Stock model photo used as a sample portrait for Dr. Bernadette Q. Aceron (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-10",
+    "file": "/images/doctors/doc-10.webp",
+    "author": "Tran Nhu Tuan",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/portrait-of-a-doctor-in-a-medical-apron-14438785/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Man in a white coat over navy scrubs with a stethoscope, light grey studio background. Stock model photo used as a sample portrait for Dr. Emmanuel V. Dimaculangan (fictional sample profile); cropped to 4:5 and resized. Stethoscope chest-piece emblem softened (blurred) to remove a small logo."
+  },
+  {
+    "doctorId": "doc-11",
+    "file": "/images/doctors/doc-11.webp",
+    "author": "Tran Nhu Tuan",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/confident-male-doctor-standing-with-arms-crossed-29995617/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Young man in a white coat over navy scrubs, arms crossed, white studio background. Stock model photo used as a sample portrait for Dr. Carlo Benedict M. Ilagan (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-12",
+    "file": "/images/doctors/doc-12.webp",
+    "author": "Hiếu Lê",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/confident-female-doctor-smiling-in-white-coat-38618420/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling older woman in a white coat with a stethoscope, white studio background. Stock model photo used as a sample portrait for Dr. Josefina A. Castillo (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-13",
+    "file": "/images/doctors/doc-13.webp",
+    "author": "Tran Nhu Tuan",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/man-in-white-lab-gown-wearing-eyeglasses-14628069/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Smiling man with glasses in a white coat over light blue scrubs, pale lavender studio background. Stock model photo used as a sample portrait for Dr. Rafael G. Punzalan (fictional sample profile); cropped to 4:5 and resized."
+  },
+  {
+    "doctorId": "doc-14",
+    "file": "/images/doctors/doc-14.webp",
+    "author": "Daniil Kondrashin",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/confident-female-doctor-in-white-coat-with-stethoscope-32254667/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "description": "Woman with long hair in a white coat over light blue scrubs with a stethoscope, light grey background. Stock model photo used as a sample portrait for Dr. Theresa N. Macalintal (fictional sample profile); cropped to 4:5 and resized."
+  }
+]

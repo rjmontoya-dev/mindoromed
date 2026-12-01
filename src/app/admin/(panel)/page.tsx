@@ -7,6 +7,7 @@ import { requireArea } from "@/lib/admin/server";
 import { ROOM_STATUSES } from "@/lib/types";
 import { peso } from "@/lib/hospital/billing";
 import { getCensus } from "@/lib/hospital/queries";
+import { sql } from "@/lib/sqlite";
 import { Icon, type IconName } from "@/components/admin/icons";
 import { EngineTag, PageHeader, Pill } from "@/components/admin/ui";
 
@@ -55,11 +56,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const user = await requireArea("dashboard");
   const { denied } = await searchParams;
   const db = readDb();
-  const showRooms = can(user, "rooms");
+  // Bed counts and the ops summary carry no patient data, so the management view sees them too.
+  const showRooms = can(user, "rooms") || can(user, "ops");
   const o = occupancy(db.rooms);
   const summary = showRooms ? await opsSummary() : null;
   const census = can(user, "census") ? getCensus() : null;
-  const showMoney = can(user, "cashier") || can(user, "billing");
+  const showMoney = can(user, "cashier") || can(user, "billing") || can(user, "reports");
+  const n = (q: string) => (sql().prepare(q).get() as { n: number }).n;
+  const labWaiting = can(user, "lab") ? n("SELECT count(*) AS n FROM orders WHERE kind = 'lab' AND status IN ('ordered','received')") : 0;
+  const labStat = can(user, "lab") ? n("SELECT count(*) AS n FROM orders WHERE kind = 'lab' AND status IN ('ordered','received') AND priority = 'stat'") : 0;
+  const resultsReady = can(user, "orders") ? n("SELECT count(*) AS n FROM orders o JOIN encounters e ON e.id = o.encounter_id WHERE o.kind = 'lab' AND o.status = 'released' AND e.status IN ('open','admitted')") : 0;
+  const erWaiting = can(user, "orders") ? n("SELECT count(*) AS n FROM encounters WHERE type = 'ER' AND status = 'open'") : 0;
+  const bedOrders = can(user, "admissions") ? n("SELECT count(*) AS n FROM orders WHERE kind IN ('admit','discharge') AND status = 'ordered'") : 0;
 
   const hour = Number(new Intl.DateTimeFormat("en-PH", { hour: "numeric", hour12: false, timeZone: "Asia/Manila" }).format(new Date()));
   const greeting = hour < 12 ? "Magandang umaga" : hour < 18 ? "Magandang hapon" : "Magandang gabi";
@@ -78,7 +86,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         title={`${greeting}, ${user.name.replace(/^Demo /, "")}`}
         description="Here is how the hospital and the website look right now."
         actions={
-          showRooms ? (
+          can(user, "rooms") ? (
             <Link href="/admin/rooms" className="btn btn-primary">
               <Icon name="bed" size={17} /> Open bed board
             </Link>
@@ -197,6 +205,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {can(user, "lab") && <QueueCard href="/admin/lab" icon="flask" label="Lab tests waiting" count={labWaiting} hint={labStat ? `${labStat} marked STAT` : "Specimens to take and results to release"} tone="bg-[#efe8fb] text-[#5a34a8]" />}
+        {can(user, "orders") && <QueueCard href="/admin/worklist" icon="stethoscope" label="Patients in the ER" count={erWaiting} hint="To assess and order for" tone="bg-er-soft text-er" />}
+        {can(user, "orders") && <QueueCard href="/admin/worklist" icon="flask" label="Lab results released" count={resultsReady} hint="On patients still in the hospital" tone="bg-mist text-blue" />}
+        {can(user, "admissions") && <QueueCard href="/admin/admissions" icon="door" label="Admit and discharge orders" count={bedOrders} hint="Waiting for the admitting desk" tone="bg-[#fff5d6] text-[#7a5600]" />}
         {can(user, "feedback") && <QueueCard href="/admin/feedback" icon="message" label="New feedback" count={newFeedback} hint="Waiting for a first look" tone="bg-er-soft text-er" />}
         {can(user, "appointments") && <QueueCard href="/admin/appointments" icon="calendar" label="Appointment requests" count={newApts} hint="To call back and confirm" tone="bg-mist text-blue" />}
         {can(user, "careers") && <QueueCard href="/admin/careers" icon="briefcase" label="New job applications" count={newApps} hint={`${db.jobs.filter((j) => j.open).length} open positions`} tone="bg-[#efe8fb] text-[#5a34a8]" />}

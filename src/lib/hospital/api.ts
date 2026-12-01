@@ -14,7 +14,8 @@ export async function staffFor(areas: string[]): Promise<{ user: SessionUser } |
   return { user };
 }
 
-export const HOSPITAL_AREAS = ["patients", "er", "admissions", "rooms", "charges", "billing", "cashier", "census"];
+// Areas that open patient-level data. "census" is left out: the management view sees totals only.
+export const HOSPITAL_AREAS = ["patients", "er", "admissions", "rooms", "charges", "billing", "cashier", "chart", "orders"];
 
 /** Runs a hospital action and turns its errors into clean JSON responses. */
 export async function run<T>(fn: () => T | Promise<T>): Promise<Response> {

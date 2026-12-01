@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode, type Ref } from "react";
-import { Icon } from "./Icon";
-import type { Job } from "@/lib/types";
+import { Icon, IconTile } from "./Icon";
+import { FEEDBACK_TOPICS, deptName, specialtyName } from "@/lib/deptNames";
+import { NEW_TAB, LINK_HOVER } from "./Links";
 
 type Status = { state: "idle" | "sending" | "done" | "error"; message?: string };
 type Errors = Partial<Record<string, string>>;
+
+/* ==========================================================================
+   Public forms (site-spec 3.12): form-card, numbered fieldset groups, floating
+   labels that never disappear, segmented radios, rating tiles. Validation runs on
+   submit, then on every blur once the visitor has tried to send. Invalid = red
+   border + icon + text; valid (after a try) = green border + check icon.
+   ========================================================================== */
 
 /* ---------------- Shared form pieces ---------------- */
 
@@ -24,43 +32,22 @@ function Honeypot() {
 
 type A11yProps = { id: string; "aria-invalid"?: true; "aria-describedby"?: string };
 
-/**
- * A labelled form field: visible label with "required" or "optional" in words,
- * an optional hint, and a specific inline error linked with aria-describedby.
- */
-function Field({
-  id,
-  label,
-  need,
-  hint,
-  error,
-  fil,
-  children,
-}: {
-  id: string;
-  label: ReactNode;
-  need: "required" | "optional";
-  hint?: ReactNode;
-  error?: string;
-  fil: boolean;
-  children: (a11y: A11yProps) => ReactNode;
-}) {
-  const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ");
-  return (
-    <div>
-      <label className="label" htmlFor={id}>
-        {label} <NeedTag need={need} fil={fil} />
-      </label>
-      {hint ? <p id={`${id}-hint`} className="-mt-0.5 mb-2 text-base leading-relaxed text-subtle">{hint}</p> : null}
-      {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy || undefined })}
-      <FieldError id={`${id}-error`} message={error} />
-    </div>
-  );
+function describedBy(id: string, hint?: ReactNode, error?: string) {
+  return [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined;
 }
 
 function NeedTag({ need, fil }: { need: "required" | "optional"; fil: boolean }) {
   const text = need === "required" ? (fil ? "kailangan" : "required") : fil ? "opsyonal" : "optional";
-  return <span className="text-sm font-medium text-subtle">({text})</span>;
+  return <span className="font-medium text-subtle">({text})</span>;
+}
+
+function Hint({ id, children }: { id: string; children?: ReactNode }) {
+  if (!children) return null;
+  return (
+    <p id={id} className="mt-1.5 text-[0.9375rem] leading-snug text-muted">
+      {children}
+    </p>
+  );
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -70,6 +57,108 @@ function FieldError({ id, message }: { id: string; message?: string }) {
       <Icon name="alert" size={18} className="mt-0.5 shrink-0" />
       <span>{message}</span>
     </p>
+  );
+}
+
+/**
+ * Floating-label text field (input or textarea). The label sits inside the field and moves up
+ * when the field is focused or filled; it never disappears and keeps "(required)/(optional)".
+ * Hints and errors sit below, linked with aria-describedby. Children get the a11y props and must
+ * render the control with placeholder=" " (the CSS uses :placeholder-shown).
+ */
+function FloatField({
+  id,
+  label,
+  need,
+  hint,
+  error,
+  valid = false,
+  icon,
+  textarea = false,
+  fil,
+  className = "",
+  children,
+}: {
+  id: string;
+  label: ReactNode;
+  need: "required" | "optional";
+  hint?: ReactNode;
+  error?: string;
+  valid?: boolean;
+  icon?: string;
+  textarea?: boolean;
+  fil: boolean;
+  className?: string;
+  children: (a11y: A11yProps & { placeholder: string; className: string }) => ReactNode;
+}) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <div className="float-field" data-icon={icon ? "" : undefined} data-valid={valid && !error ? "" : undefined}>
+        {children({
+          id,
+          placeholder: " ",
+          // `.float-field` (globals.css) sizes the control: 56px, label room, icon and check room.
+          className: "field",
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": describedBy(id, hint, error),
+        })}
+        {/* Textareas scroll under the label, so it gets the field's own background there. */}
+        <label htmlFor={id} className={textarea ? "rounded-sm bg-surface pr-1" : undefined}>
+          {label} <NeedTag need={need} fil={fil} />
+        </label>
+        {icon ? <Icon name={icon} size={20} className="float-icon" /> : null}
+        <Icon name="check" size={20} className="float-valid" />
+      </div>
+      <Hint id={`${id}-hint`}>{hint}</Hint>
+      <FieldError id={`${id}-error`} message={error} />
+    </div>
+  );
+}
+
+/** Static-label field for selects, dates and files (they always show a value, so no floating). */
+function Field({
+  id,
+  label,
+  need,
+  hint,
+  error,
+  fil,
+  className = "",
+  children,
+}: {
+  id: string;
+  label: ReactNode;
+  need: "required" | "optional";
+  hint?: ReactNode;
+  error?: string;
+  fil: boolean;
+  className?: string;
+  children: (a11y: A11yProps) => ReactNode;
+}) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <label className="label" htmlFor={id}>
+        {label} <NeedTag need={need} fil={fil} />
+      </label>
+      {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy(id, hint, error) })}
+      <Hint id={`${id}-hint`}>{hint}</Hint>
+      <FieldError id={`${id}-error`} message={error} />
+    </div>
+  );
+}
+
+/** Numbered fieldset group: `01 · Patient` legend (eyebrow), hairline between groups. */
+function Group({ index, title, aside, children }: { index: string; title: string; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <fieldset className="form-group">
+      <legend className="eyebrow-num mb-5 float-left w-full">
+        <b>{index}</b>
+        <span aria-hidden="true"> · </span>
+        <span>{title}</span>
+        {aside ? <span className="ml-auto normal-case tracking-normal">{aside}</span> : null}
+      </legend>
+      <div className="clear-left grid gap-5">{children}</div>
+    </fieldset>
   );
 }
 
@@ -94,53 +183,58 @@ function ErrorSummary({
       ? "Hindi naipadala"
       : "Not sent yet";
   return (
-    <div ref={innerRef} tabIndex={-1} role="alert" className="rounded-2xl border-2 border-er-text bg-er-soft p-4 text-ink md:p-5">
-      <p className="flex items-center gap-2 font-bold text-er-text">
-        <Icon name="alert" size={20} className="shrink-0" /> {title}
-      </p>
-      {n ? (
-        <ul className="mt-1 grid pl-7">
-          {items.map((it) => (
-            <li key={it.id}>
-              <a
-                href={`#${it.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const el = document.getElementById(it.id);
-                  el?.scrollIntoView({ block: "center", behavior: "smooth" });
-                  el?.focus({ preventScroll: true });
-                }}
-                className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4"
-              >
-                {it.message}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {server ? <p className="mt-2 pl-7">{server}</p> : null}
+    <div ref={innerRef} tabIndex={-1} role="alert" className="flex items-start gap-4 rounded-2xl border-[1.5px] border-er-text bg-er-soft p-4 text-ink md:p-5">
+      <IconTile name="alert" size="sm" tone="er" />
+      <div className="min-w-0 pt-1.5">
+        <p className="font-extrabold leading-snug text-er-text">{title}</p>
+        {n ? (
+          <ul className="mt-1 grid">
+            {items.map((it) => (
+              <li key={it.id}>
+                <a
+                  href={`#${it.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const el = document.getElementById(it.id);
+                    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+                    el?.focus({ preventScroll: true });
+                  }}
+                  className={`inline-flex min-h-11 items-center font-semibold text-ink ${LINK_HOVER}`}
+                >
+                  {it.message}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {server ? <p className="mt-1">{server}</p> : null}
+      </div>
     </div>
   );
 }
 
+const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+
 /**
  * Client-side checks that mirror the API rules. Validates on submit, then on
  * every blur once the visitor has tried to send, and moves focus to the first
- * invalid field.
+ * invalid field. `valid(name)` is true for a filled, valid field after a try.
  */
 function useFormCheck(fields: [name: string, id: string][], validate: (fd: FormData) => Errors) {
-  const [errors, setErrors] = useState<Errors>({});
+  const [check, setCheck] = useState<{ errors: Errors; filled: Record<string, boolean> }>({ errors: {}, filled: {} });
   const [tried, setTried] = useState(false);
 
   const run = (form: HTMLFormElement) => {
-    const next = validate(new FormData(form));
-    setErrors(next);
+    const fd = new FormData(form);
+    const next = validate(fd);
+    setCheck({ errors: next, filled: Object.fromEntries(fields.map(([name]) => [name, Boolean(str(fd, name))])) });
     return next;
   };
 
   return {
-    errors,
+    errors: check.errors,
     tried,
+    valid: (name: string) => tried && Boolean(check.filled[name]) && !check.errors[name],
     /** Returns true when the form is valid. */
     submitCheck(form: HTMLFormElement) {
       setTried(true);
@@ -157,7 +251,7 @@ function useFormCheck(fields: [name: string, id: string][], validate: (fd: FormD
     onBlur(e: FocusEvent<HTMLFormElement>) {
       if (tried) run(e.currentTarget);
     },
-    summary: fields.filter(([name]) => errors[name]).map(([name, id]) => ({ id, message: errors[name] as string })),
+    summary: fields.filter(([name]) => check.errors[name]).map(([name, id]) => ({ id, message: check.errors[name] as string })),
   };
 }
 
@@ -170,18 +264,30 @@ function useFocusWhen<T extends HTMLElement>(when: boolean) {
   return ref;
 }
 
-/** Success panel: announced politely, with focus moved to its heading. */
-function Done({ title, next, children, fil }: { title: string; next: ReactNode; children?: ReactNode; fil: boolean }) {
+/** Success panel: announced politely, with focus moved to its heading. One-shot entrance (guarded). */
+function Done({ title, steps, children, fil }: { title: string; steps: ReactNode[]; children?: ReactNode; fil: boolean }) {
   const heading = useFocusWhen<HTMLHeadingElement>(true);
   return (
-    <div role="status" className="card grid justify-items-center gap-4 border-ok/40 p-8 text-center md:p-12" style={{ animation: "rise 0.5s var(--ease-out-soft) both" }}>
-      <span className="grid h-16 w-16 place-items-center rounded-full bg-mint-soft text-ok"><Icon name="check" size={32} /></span>
-      <h2 ref={heading} tabIndex={-1} className="text-2xl font-extrabold md:text-3xl">{title}</h2>
-      <div className="grid max-w-[52ch] gap-2 text-left">
-        <h3 className="text-center text-sm font-bold uppercase tracking-[0.12em] text-blue">{fil ? "Ano ang susunod" : "What happens next"}</h3>
-        <div className="text-[17px] text-muted">{next}</div>
+    <div role="status" className="form-card intro-fade relative isolate overflow-hidden text-center">
+      <span aria-hidden="true" className="dot-grid absolute -top-10 left-1/2 -z-[1] h-48 w-48 -translate-x-1/2" />
+      <IconTile name="check" size="xl" tone="ok" className="intro-card mx-auto" />
+      <h2 ref={heading} tabIndex={-1} className="title-card mt-5 text-ink">
+        {title}
+      </h2>
+      <div className="mx-auto mt-6 max-w-[34rem] text-left">
+        <h3 className="text-center text-[0.8125rem] font-bold uppercase tracking-[0.1em] text-muted">{fil ? "Ano ang susunod" : "What happens next"}</h3>
+        <ol className="mt-4 grid gap-2.5">
+          {steps.map((s, i) => (
+            <li key={i} className="flex items-start gap-3 rounded-2xl border border-line bg-cloud p-3.5">
+              <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface text-sm font-extrabold tabular-nums text-blue ring-2 ring-sky/40">
+                {i + 1}
+              </span>
+              <span className="min-w-0 pt-0.5 text-base leading-snug text-ink">{s}</span>
+            </li>
+          ))}
+        </ol>
       </div>
-      {children}
+      {children ? <div className="mt-7 flex flex-wrap justify-center gap-3">{children}</div> : null}
     </div>
   );
 }
@@ -191,21 +297,28 @@ function errorText(status: Status, fil: boolean) {
   return status.message ?? (fil ? "Hindi naipadala. Suriin ang internet at subukang muli, o tawagan kami." : "We could not send this. Check your connection and try again, or call us.");
 }
 
-/** Form title row: a tinted icon tile beside the heading and its instruction line. */
+/** Form title row: icon tile beside the heading and its instruction line. */
 function FormHeader({ icon, children }: { icon: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-4 border-b border-line pb-6">
-      <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mist text-blue ring-1 ring-line">
-        <Icon name={icon} size={24} />
-      </span>
-      <div className="min-w-0">{children}</div>
+    <div className="flex items-start gap-4">
+      <IconTile name={icon} size="lg" tone="solid" />
+      <div className="min-w-0 pt-0.5">{children}</div>
     </div>
   );
 }
 
-/** One option in a radio group, styled as a tappable tile. State shows as fill and a check icon. */
-const optionTile =
-  "group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-field bg-surface px-3 font-semibold text-ink transition hover:border-blue has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-white has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid";
+/** Submit row: full-width button on phones, a reassurance line beside it. No spinner: "Sending…" text. */
+function SubmitRow({ sending, label, sendingLabel, note }: { sending: boolean; label: string; sendingLabel: string; note?: ReactNode }) {
+  return (
+    <div className="mt-8 flex flex-col gap-4 border-t border-line pt-7 sm:flex-row sm:items-center">
+      <button type="submit" aria-disabled={sending || undefined} aria-busy={sending || undefined} className="btn btn-primary group w-full !px-8 sm:w-auto">
+        <Icon name="send" size={18} className="arrow-nudge" />
+        {sending ? sendingLabel : label}
+      </button>
+      {note ? <p className="flex min-w-0 items-start gap-2 text-[0.9375rem] leading-snug text-muted"><Icon name="info" size={18} className="mt-0.5 shrink-0 text-blue" /><span>{note}</span></p> : null}
+    </div>
+  );
+}
 
 async function postJson(url: string, data: unknown): Promise<Status> {
   try {
@@ -217,7 +330,6 @@ async function postJson(url: string, data: unknown): Promise<Status> {
   }
 }
 
-const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const PHONE = /^[+\d][\d\s()-]{6,}$/;
 
 /* ---------------- Appointment ---------------- */
@@ -261,27 +373,29 @@ export function AppointmentForm({
       <Done
         fil={fil}
         title={fil ? "Natanggap ang inyong request" : "Request received"}
-        next={
-          <ol className="grid list-decimal gap-1 pl-6">
-            <li>{fil ? "Tatawagan kayo ng aming staff para kumpirmahin ang araw at oras." : "Our staff will call you to confirm the day and time."}</li>
-            <li>{fil ? "Dumating 15 minuto bago ang oras, dala ang ID at HMO card." : "Arrive 15 minutes early with your ID and HMO card."}</li>
-            <li className="font-semibold text-ink">{fil ? "Hindi pa ito kumpirmadong appointment hangga't hindi kayo natatawagan." : "This is not yet a confirmed appointment until we call you."}</li>
-          </ol>
-        }
+        steps={[
+          fil ? "Tatawagan kayo ng aming staff para kumpirmahin ang araw at oras." : "Our staff will call you to confirm the day and time.",
+          fil ? "Dumating 15 minuto bago ang oras, dala ang ID at HMO card." : "Arrive 15 minutes early with your ID and HMO card.",
+          <strong key="note" className="font-bold">{fil ? "Hindi pa ito kumpirmadong appointment hangga't hindi kayo natatawagan." : "This is not yet a confirmed appointment until we call you."}</strong>,
+        ]}
       >
-        <Link href="/" className="btn btn-primary mt-2">{fil ? "Bumalik sa Home" : "Back to home"}</Link>
+        <Link href="/" className="btn btn-primary">{fil ? "Bumalik sa Home" : "Back to home"}</Link>
+        <Link href="/patient-guide" className="btn btn-ghost">{fil ? "Gabay ng pasyente" : "Patient guide"}</Link>
       </Done>
     );
   }
 
   const sending = status.state === "sending";
   const serverError = errorText(status, fil);
+  const time: [value: string, label: string][] = [["Morning", fil ? "Umaga" : "Morning"], ["Afternoon", fil ? "Hapon" : "Afternoon"]];
 
   return (
     <form
+      // POST, never the default GET: a submit before hydration must not put names and numbers in the URL.
+      method="post"
       noValidate
       aria-labelledby="ap-title"
-      className="card relative grid gap-6 p-6 md:p-10"
+      className="form-card relative"
       onBlur={form.onBlur}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -297,74 +411,95 @@ export function AppointmentForm({
     >
       <Honeypot />
       <FormHeader icon="calendar">
-        <h2 id="ap-title" className="text-2xl font-extrabold">{fil ? "Ang inyong request" : "Your request"}</h2>
-        <p className="mt-1 text-[17px] text-muted">{fil ? "Lahat ng field ay kailangan maliban kung may nakasulat na opsyonal." : "All fields are required unless marked optional."}</p>
+        <h2 id="ap-title" className="title-card text-ink">{fil ? "Ang inyong request" : "Your request"}</h2>
+        <p className="mt-1 text-base text-muted">{fil ? "Lahat ng field ay kailangan maliban kung may nakasulat na opsyonal." : "All fields are required unless marked optional."}</p>
       </FormHeader>
 
       {(form.tried && form.summary.length) || serverError ? (
-        <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
+        <div className="mt-6">
+          <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
+        </div>
       ) : null}
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field id="ap-name" need="required" fil={fil} label={fil ? "Pangalan ng pasyente" : "Patient's name"} error={form.errors.name}>
-          {(a) => <input {...a} name="name" required minLength={2} maxLength={80} autoComplete="name" className="field" />}
-        </Field>
-        <Field id="ap-phone" need="required" fil={fil} label="Mobile number" hint={fil ? "Halimbawa: 09XX XXX XXXX" : "For example 09XX XXX XXXX"} error={form.errors.phone}>
-          {(a) => <input {...a} name="phone" type="tel" required maxLength={30} inputMode="tel" autoComplete="tel" className="field" />}
-        </Field>
-        <Field id="ap-dep" need="required" fil={fil} label={fil ? "Departamento" : "Department"} error={form.errors.departmentId}>
-          {(a) => (
-            <select {...a} name="departmentId" required className="field" value={dep} onChange={(e) => setDep(e.target.value)}>
-              <option value="" disabled>{fil ? "Pumili ng isa" : "Choose one"}</option>
-              {departments.filter((d) => d.id !== "dep-er").map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-          )}
-        </Field>
-        <Field id="ap-doc" need="optional" fil={fil} label={fil ? "Doktor" : "Doctor"}>
-          {(a) => (
-            <select key={dep} {...a} name="doctorId" className="field" defaultValue={pre?.id ?? ""}>
-              <option value="">{fil ? "Walang partikular" : "No preference"}</option>
-              {doctors.filter((d) => !dep || d.departmentId === dep).map((d) => <option key={d.id} value={d.id}>{d.name} · {d.specialty}</option>)}
-            </select>
-          )}
-        </Field>
-        <Field id="ap-date" need="required" fil={fil} label={fil ? "Gustong petsa" : "Preferred date"} error={form.errors.preferredDate}>
-          {(a) => <input {...a} name="preferredDate" type="date" required min={minDate} className="field" />}
-        </Field>
-        <fieldset>
-          <legend className="label">
-            {fil ? "Gustong oras" : "Preferred time"} <NeedTag need="required" fil={fil} />
-          </legend>
-          <div className="grid grid-cols-2 gap-3">
-            {[["Morning", fil ? "Umaga" : "Morning"], ["Afternoon", fil ? "Hapon" : "Afternoon"]].map(([v, l], i) => (
-              <label key={v} className={optionTile}>
-                <input type="radio" name="preferredTime" value={v} defaultChecked={i === 0} className="sr-only" />
-                <Icon name="check" size={18} className="hidden shrink-0 group-has-[:checked]:block" />
-                {l}
-              </label>
-            ))}
+      <div className="mt-8">
+        <Group index="01" title={fil ? "Pasyente" : "Patient"}>
+          <div className="grid gap-5 md:grid-cols-2">
+            <FloatField id="ap-name" need="required" fil={fil} label={fil ? "Pangalan ng pasyente" : "Patient's name"} error={form.errors.name} valid={form.valid("name")}>
+              {(a) => <input {...a} name="name" required minLength={2} maxLength={80} autoComplete="name" />}
+            </FloatField>
+            <FloatField
+              id="ap-phone"
+              need="required"
+              fil={fil}
+              label={fil ? "Numero ng mobile" : "Mobile number"}
+              hint={fil ? "Halimbawa: 09XX XXX XXXX" : "Example: 09XX XXX XXXX"}
+              error={form.errors.phone}
+              valid={form.valid("phone")}
+              icon="phone"
+            >
+              {(a) => <input {...a} name="phone" type="tel" required maxLength={30} inputMode="tel" autoComplete="tel" />}
+            </FloatField>
           </div>
-        </fieldset>
+        </Group>
+
+        <Group index="02" title={fil ? "Pagbisita" : "Visit"}>
+          <div className="grid gap-5 md:grid-cols-2">
+            <Field id="ap-dep" need="required" fil={fil} label={fil ? "Departamento" : "Department"} error={form.errors.departmentId}>
+              {(a) => (
+                <select {...a} name="departmentId" required className="field" value={dep} onChange={(e) => setDep(e.target.value)}>
+                  <option value="" disabled>{fil ? "Pumili ng isa" : "Choose one"}</option>
+                  {departments.filter((d) => d.id !== "dep-er").map((d) => <option key={d.id} value={d.id}>{deptName(d.name, fil)}</option>)}
+                </select>
+              )}
+            </Field>
+            <Field id="ap-doc" need="optional" fil={fil} label={fil ? "Doktor" : "Doctor"}>
+              {(a) => (
+                <select key={dep} {...a} name="doctorId" className="field" defaultValue={pre?.id ?? ""}>
+                  <option value="">{fil ? "Walang partikular" : "No preference"}</option>
+                  {doctors.filter((d) => !dep || d.departmentId === dep).map((d) => <option key={d.id} value={d.id}>{d.name} · {specialtyName(d, fil)}</option>)}
+                </select>
+              )}
+            </Field>
+            <Field id="ap-date" need="required" fil={fil} label={fil ? "Gustong petsa" : "Preferred date"} error={form.errors.preferredDate}>
+              {(a) => <input {...a} name="preferredDate" type="date" required min={minDate} className="field" />}
+            </Field>
+            <fieldset className="min-w-0">
+              <legend className="label">
+                {fil ? "Gustong oras" : "Preferred time"} <NeedTag need="required" fil={fil} />
+              </legend>
+              <div className="segmented segmented--row w-full [grid-auto-columns:minmax(0,1fr)]">
+                {time.map(([v, l], i) => (
+                  <label key={v}>
+                    <input type="radio" name="preferredTime" value={v} defaultChecked={i === 0} />
+                    <Icon name="check" size={16} className="seg-check shrink-0" />
+                    {l}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        </Group>
+
+        <Group index="03" title={fil ? "Tala (opsyonal)" : "Notes (optional)"}>
+          <FloatField
+            id="ap-reason"
+            need="optional"
+            fil={fil}
+            textarea
+            label={fil ? "Dahilan ng pagbisita" : "Reason for the visit"}
+            hint={fil ? "Hal. follow-up check-up, bakuna, unang prenatal" : "For example a follow-up check-up, vaccination or first prenatal visit"}
+          >
+            {(a) => <textarea {...a} name="reason" rows={3} maxLength={400} />}
+          </FloatField>
+        </Group>
       </div>
-      <Field
-        id="ap-reason"
-        need="optional"
-        fil={fil}
-        label={fil ? "Dahilan ng pagbisita" : "Reason for the visit"}
-        hint={fil ? "Hal. follow-up check-up, bakuna, unang prenatal" : "For example a follow-up check-up, vaccination or first prenatal visit"}
-      >
-        {(a) => <textarea {...a} name="reason" rows={3} maxLength={400} className="field" />}
-      </Field>
-      <p className="flex gap-3 rounded-2xl border border-er-text/40 bg-er-soft p-4 text-[16px] text-ink">
-        <Icon name="alert" size={20} className="mt-0.5 shrink-0 text-er-text" />
-        <span>
-          <strong className="font-bold text-er-text">Emergency? </strong>
-          {fil ? "Huwag gamitin ang form. Tumawag o pumunta agad sa ER." : "Don't use this form. Call or come straight to the ER."}
-        </span>
-      </p>
-      <button type="submit" aria-disabled={sending || undefined} className="btn btn-primary w-full !px-8 sm:w-auto sm:justify-self-start">
-        {sending ? (fil ? "Ipinapadala…" : "Sending…") : fil ? "Ipadala ang request" : "Send request"}
-      </button>
+
+      <SubmitRow
+        sending={sending}
+        label={fil ? "Ipadala ang request" : "Send request"}
+        sendingLabel={fil ? "Ipinapadala…" : "Sending…"}
+        note={fil ? "Tatawagan namin kayo para kumpirmahin. Hindi pa ito kumpirmadong appointment." : "We call you to confirm. This is a request, not yet a confirmed appointment."}
+      />
     </form>
   );
 }
@@ -375,12 +510,15 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [rating, setRating] = useState(0);
   const summaryRef = useFocusWhen<HTMLDivElement>(status.state === "error");
-  const types = [
+  const types: [value: string, label: string, icon: string][] = [
     ["Compliment", fil ? "Papuri" : "Compliment", "heart"],
     ["Concern", fil ? "Reklamo" : "Concern", "alert"],
     ["Suggestion", fil ? "Mungkahi" : "Suggestion", "sparkle"],
     ["Question", fil ? "Tanong" : "Question", "info"],
   ];
+  const words = fil
+    ? ["Hindi maganda", "Katamtaman", "Maganda", "Napakaganda", "Napakahusay"]
+    : ["Poor", "Fair", "Good", "Very good", "Excellent"];
 
   const form = useFormCheck([["message", "fb-msg"]], (fd) => {
     const msg = str(fd, "message");
@@ -394,9 +532,12 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
       <Done
         fil={fil}
         title={fil ? "Salamat sa inyong mensahe" : "Thank you for telling us"}
-        next={<p>{fil ? "Binabasa ng aming Patient Relations ang bawat mensahe. Kung nag-iwan kayo ng contact, babalikan namin kayo." : "Our Patient Relations team reads every message. If you left your contact details, we will get back to you."}</p>}
+        steps={[
+          fil ? "Binabasa ng aming Patient Relations ang bawat mensahe." : "Our Patient Relations team reads every message.",
+          fil ? "Kung nag-iwan kayo ng contact, babalikan namin kayo." : "If you left your contact details, we will get back to you.",
+        ]}
       >
-        <Link href="/" className="btn btn-primary mt-2">{fil ? "Bumalik sa Home" : "Back to home"}</Link>
+        <Link href="/" className="btn btn-primary">{fil ? "Bumalik sa Home" : "Back to home"}</Link>
       </Done>
     );
   }
@@ -406,9 +547,11 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
 
   return (
     <form
+      // POST, never the default GET: a submit before hydration must not put names and numbers in the URL.
+      method="post"
       noValidate
       aria-labelledby="fb-title"
-      className="card relative grid gap-7 p-6 md:p-10"
+      className="form-card relative"
       onBlur={form.onBlur}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -425,85 +568,113 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
     >
       <Honeypot />
       <FormHeader icon="chat">
-        <h2 id="fb-title" className="text-2xl font-extrabold">{fil ? "Ang inyong mensahe" : "Your message"}</h2>
-        <p className="mt-1 text-[17px] text-muted">{fil ? "Ang mensahe lang ang kailangan. Opsyonal ang iba." : "Only the message is required. Everything else is optional."}</p>
+        <h2 id="fb-title" className="title-card text-ink">{fil ? "Magpadala ng mensahe" : "Send us a message"}</h2>
+        <p className="mt-1 text-base text-muted">{fil ? "Ang mensahe lang ang kailangan. Opsyonal ang iba." : "Only the message is required. Everything else is optional."}</p>
       </FormHeader>
 
       {(form.tried && form.summary.length) || serverError ? (
-        <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
+        <div className="mt-6">
+          <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
+        </div>
       ) : null}
 
-      <fieldset>
-        <legend className="label">{fil ? "Uri ng mensahe" : "What kind of message?"}</legend>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-          {types.map(([v, l, icon], i) => (
-            <label key={v} className={`${optionTile} flex-col !gap-1.5 rounded-2xl p-4`}>
-              <input type="radio" name="type" value={v} defaultChecked={i === 0} className="sr-only" />
-              <Icon name={icon} size={22} className="group-has-[:checked]:hidden" />
-              <Icon name="check" size={22} className="hidden group-has-[:checked]:block" />
-              {l}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="mt-8">
+        <Group index="01" title={fil ? "Tungkol saan" : "What it's about"}>
+          <fieldset className="min-w-0">
+            <legend className="label">{fil ? "Uri ng mensahe" : "What kind of message?"}</legend>
+            <div className="segmented w-full sm:[grid-auto-columns:minmax(0,1fr)]">
+              {types.map(([v, l, icon], i) => (
+                <label key={v} className="group">
+                  <input type="radio" name="type" value={v} defaultChecked={i === 0} />
+                  {/* Topic icon, swapped for a check when chosen (shape, not colour alone). */}
+                  <Icon name={icon} size={18} className="shrink-0 group-has-checked:hidden" />
+                  <Icon name="check" size={18} className="seg-check shrink-0" />
+                  {l}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      <fieldset>
-        <legend className="label">
-          {fil ? "Gaano kayo nasiyahan?" : "How was your experience?"} <NeedTag need="optional" fil={fil} />
-        </legend>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex gap-1">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <label
-                key={n}
-                className="grid h-12 w-12 cursor-pointer place-items-center rounded-xl transition hover:bg-mist has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
-              >
-                <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
-                <span className="sr-only">{fil ? `${n} sa 5` : `${n} of 5`}</span>
-                <Icon name="star" size={30} strokeWidth={1.6} className={n <= rating ? "fill-gold text-gold-deep" : "text-field"} />
-              </label>
-            ))}
-          </div>
-          <p className="text-[16px] font-semibold text-ink">
-            {rating ? (fil ? `Napili: ${rating} sa 5` : `Selected: ${rating} of 5`) : fil ? "Wala pang napili" : "No rating chosen"}
+          <fieldset className="min-w-0">
+            <legend className="label">
+              {fil ? "Gaano kayo nasiyahan?" : "How was your experience?"} <NeedTag need="optional" fil={fil} />
+            </legend>
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <label key={n} className="choice-tile !min-w-0 !px-1 sm:!px-2">
+                  <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} />
+                  <Icon name="star" size={24} strokeWidth={1.6} className={n <= rating ? "fill-gold text-gold-deep" : "text-subtle"} />
+                  <span className="tabular-nums leading-none">{n}</span>
+                  <span className="sr-only text-[0.8125rem] font-semibold leading-tight text-muted sm:not-sr-only">
+                    <span className="sr-only">{fil ? " sa 5, " : " of 5, "}</span>
+                    {words[n - 1]}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-3">
+              <p className="text-[0.9375rem] font-semibold text-ink" aria-live="polite">
+                {rating ? (fil ? `Napili: ${rating} sa 5 · ${words[rating - 1]}` : `Selected: ${rating} of 5 · ${words[rating - 1]}`) : fil ? "Wala pang napili" : "No rating chosen"}
+              </p>
+              {rating ? (
+                <button type="button" onClick={() => setRating(0)} className={`inline-flex min-h-11 items-center rounded-lg px-2 text-[0.9375rem] font-semibold text-blue ${LINK_HOVER}`}>
+                  {fil ? "Alisin ang rating" : "Clear rating"}
+                </button>
+              ) : null}
+            </div>
+          </fieldset>
+
+          <Field id="fb-dep" need="optional" fil={fil} label={fil ? "Departamento" : "Department"} className="md:max-w-sm">
+            {(a) => (
+              <select {...a} name="department" className="field" defaultValue="General">
+                <option value="General">{fil ? "Pangkalahatan" : "General"}</option>
+                {/* The stored value stays English (staff read it in the admin); the label follows the page language. */}
+                {departments.map((d) => (
+                  <option key={d} value={d}>
+                    {fil ? (FEEDBACK_TOPICS.find((x) => x.value === d)?.fil ?? deptName(d, true)) : d}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </Group>
+
+        <Group index="02" title={fil ? "Ang inyong mensahe" : "Your message"}>
+          <FloatField
+            id="fb-msg"
+            need="required"
+            fil={fil}
+            textarea
+            label={fil ? "Ang inyong mensahe" : "Your message"}
+            hint={fil ? "Huwag isama ang medical record o diagnosis. Para sa medikal na tanong, kausapin ang inyong doktor." : "Please don't include medical records or diagnoses. For medical questions, speak with your doctor."}
+            error={form.errors.message}
+            valid={form.valid("message")}
+          >
+            {(a) => <textarea {...a} name="message" required minLength={5} maxLength={2000} rows={5} />}
+          </FloatField>
+        </Group>
+
+        <Group index="03" title={fil ? "Kontak (opsyonal)" : "Contact (optional)"}>
+          <p className="-mt-1 text-[0.9375rem] leading-snug text-muted">
+            {fil ? "Mag-iwan ng contact kung gusto ninyong sagutin namin kayo." : "Leave your details if you would like a reply."}
           </p>
-          {rating ? (
-            <button type="button" onClick={() => setRating(0)} className="inline-flex min-h-11 items-center rounded-lg px-2 text-[16px] font-semibold text-blue underline underline-offset-4">
-              {fil ? "Alisin ang rating" : "Clear rating"}
-            </button>
-          ) : null}
-        </div>
-      </fieldset>
-
-      <div className="grid gap-5 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-        <Field id="fb-dep" need="optional" fil={fil} label={fil ? "Departamento" : "Department"}>
-          {(a) => (
-            <select {...a} name="department" className="field" defaultValue="General">
-              <option value="General">{fil ? "Pangkalahatan" : "General"}</option>
-              {departments.map((d) => <option key={d}>{d}</option>)}
-            </select>
-          )}
-        </Field>
-        <Field id="fb-name" need="optional" fil={fil} label={fil ? "Pangalan" : "Name"}>
-          {(a) => <input {...a} name="name" maxLength={80} autoComplete="name" className="field" />}
-        </Field>
-        <Field id="fb-contact" need="optional" fil={fil} label={fil ? "Mobile o email" : "Mobile or email"}>
-          {(a) => <input {...a} name="contact" maxLength={120} className="field" />}
-        </Field>
+          <div className="grid gap-5 md:grid-cols-2">
+            <FloatField id="fb-name" need="optional" fil={fil} label={fil ? "Pangalan" : "Name"}>
+              {(a) => <input {...a} name="name" maxLength={80} autoComplete="name" />}
+            </FloatField>
+            <FloatField id="fb-contact" need="optional" fil={fil} label={fil ? "Mobile o email" : "Mobile or email"}>
+              {(a) => <input {...a} name="contact" maxLength={120} />}
+            </FloatField>
+          </div>
+        </Group>
       </div>
-      <Field
-        id="fb-msg"
-        need="required"
-        fil={fil}
-        label={fil ? "Ang inyong mensahe" : "Your message"}
-        hint={fil ? "Huwag isama ang medical record o diagnosis. Para sa medikal na tanong, kausapin ang inyong doktor." : "Please don't include medical records or diagnoses. For medical questions, speak with your doctor."}
-        error={form.errors.message}
-      >
-        {(a) => <textarea {...a} name="message" required minLength={5} maxLength={2000} rows={5} className="field" />}
-      </Field>
-      <button type="submit" aria-disabled={sending || undefined} className="btn btn-primary w-full !px-8 sm:w-auto sm:justify-self-start">
-        {sending ? (fil ? "Ipinapadala…" : "Sending…") : fil ? "Ipadala" : "Send feedback"}
-      </button>
+
+      <SubmitRow
+        sending={sending}
+        label={fil ? "Ipadala" : "Send feedback"}
+        sendingLabel={fil ? "Ipinapadala…" : "Sending…"}
+        note={fil ? "Pribado ito at hindi ipo-post sa publiko." : "Private. Your message is never posted publicly."}
+      />
     </form>
   );
 }
@@ -513,109 +684,196 @@ export function FeedbackForm({ departments, fil }: { departments: string[]; fil:
 const CV_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
 const CV_MAX = 5 * 1024 * 1024;
 
-export function JobList({ jobs, fil }: { jobs: Job[]; fil: boolean }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [applyId, setApplyId] = useState<string | null>(null);
-  const job = jobs.find((j) => j.id === applyId);
+/** One opening as the careers list shows it. Built on the server, already in the visitor's language. */
+export type JobCardData = {
+  id: string;
+  slug: string;
+  title: string;
+  /** English title too, so search works in either language. */
+  titleAlt?: string;
+  department: string;
+  type: string;
+  typeLabel: string;
+  postedAt: string;
+  postedLabel: string;
+  summary: string;
+  sample: boolean;
+  sourceUrl?: string;
+  sourceName?: string;
+};
+
+/** Filter chip (button): pressed = filled action pill + check icon, so the state is never colour alone. */
+const filterChip =
+  "chip shadow-soft hover:border-blue hover:text-blue aria-pressed:!border-action aria-pressed:!bg-action aria-pressed:!text-white aria-pressed:hover:!text-white";
+
+/**
+ * Openings with search and department/type filters. Each row links to /careers/<slug>.
+ * Real postings (sample: false) come first with a link to their public source; sample
+ * postings sit in one group under a single note instead of a tag on every row.
+ */
+export function JobList({ jobs, fil }: { jobs: JobCardData[]; fil: boolean }) {
+  const [query, setQuery] = useState("");
+  const [dep, setDep] = useState("");
+  const [type, setType] = useState("");
+
+  const departments = [...new Set(jobs.map((j) => j.department))].sort((a, b) => a.localeCompare(b));
+  const types = [...new Map(jobs.map((j) => [j.type, j.typeLabel])).entries()];
+  const q = query.trim().toLowerCase();
+  const shown = jobs.filter(
+    (j) =>
+      (!dep || j.department === dep) &&
+      (!type || j.type === type) &&
+      (!q || [j.title, j.titleAlt ?? "", j.department, j.typeLabel, j.summary].join(" ").toLowerCase().includes(q)),
+  );
+  const real = shown.filter((j) => !j.sample);
+  const samples = shown.filter((j) => j.sample);
+  const filtered = Boolean(q || dep || type);
+  const reset = () => {
+    setQuery("");
+    setDep("");
+    setType("");
+  };
+
+  const chipGroup = (legend: string, all: string, options: [value: string, label: string][], value: string, set: (v: string) => void) =>
+    options.length > 1 ? (
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted">{legend}</legend>
+        <div className="flex flex-wrap gap-2">
+          {[["", all] as [string, string], ...options].map(([v, l]) => {
+            const on = value === v;
+            return (
+              <button key={v || "all"} type="button" aria-pressed={on} onClick={() => set(v)} className={filterChip}>
+                {on ? <Icon name="check" size={16} className="-ml-1" /> : null}
+                <span>{l}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+    ) : null;
 
   return (
-    <div className="grid gap-4">
-      {jobs.map((j) => {
-        const open = openId === j.id;
-        return (
-          <article key={j.id} className={`card overflow-hidden transition ${open ? "!border-field shadow-lift" : ""}`}>
-            <h3>
-              <button
-                type="button"
-                onClick={() => setOpenId(open ? null : j.id)}
-                aria-expanded={open}
-                aria-controls={`job-${j.id}`}
-                className="flex w-full flex-wrap items-center gap-4 p-5 text-left md:p-6"
-              >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mist text-blue"><Icon name="briefcase" size={22} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold leading-snug text-ink">{j.title}</span>
-                  <span className="mt-0.5 block text-sm font-normal text-subtle">{j.department} · {j.type}</span>
-                </span>
-                {j.sample ? <span className="sample-tag">Sample</span> : null}
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue">
-                  {open ? (fil ? "Isara" : "Hide details") : fil ? "Tingnan" : "View details"}
-                  <Icon name="down" size={20} className={`transition-transform ${open ? "rotate-180" : ""}`} />
-                </span>
-              </button>
-            </h3>
-            {open ? (
-              <div id={`job-${j.id}`} className="grid gap-6 border-t border-line p-5 md:p-6" style={{ animation: "fade 0.3s both" }}>
-                <p className="prose-width text-[17px] text-muted">{j.summary}</p>
-                <div>
-                  <h4 className="eyebrow">{fil ? "Kwalipikasyon" : "Requirements"}</h4>
-                  <ul className="mt-3 grid gap-2">
-                    {j.requirements.map((r) => (
-                      <li key={r} className="flex gap-2 text-[17px] text-ink">
-                        <Icon name="check" size={20} className="mt-1 shrink-0 text-ok" />
-                        {r}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <button type="button" onClick={() => setApplyId(j.id)} className="btn btn-primary w-full sm:w-auto sm:justify-self-start">
-                  {fil ? "Mag-apply" : "Apply now"} <Icon name="arrow" size={18} />
-                </button>
-              </div>
-            ) : null}
-          </article>
-        );
-      })}
+    <div className="grid gap-7">
+      <div role="search" aria-label={fil ? "Hanapin ang bakante" : "Search openings"} className="grid gap-5 rounded-panel border border-line bg-surface p-5 shadow-soft md:p-7">
+        <div className="min-w-0">
+          <div className="float-field" data-icon="">
+            <input
+              id="job-q"
+              type="search"
+              value={query}
+              placeholder=" "
+              onChange={(e) => setQuery(e.target.value)}
+              aria-describedby="job-q-hint"
+              autoComplete="off"
+              className="field"
+            />
+            <label htmlFor="job-q">{fil ? "Hanapin ang posisyon" : "Search openings"}</label>
+            <Icon name="search" size={20} className="float-icon" />
+          </div>
+          <p id="job-q-hint" className="mt-1.5 text-[0.9375rem] text-muted">{fil ? "Halimbawa: nurse, laboratory, pharmacist" : "For example nurse, laboratory or pharmacist"}</p>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          {chipGroup(fil ? "Departamento" : "Department", fil ? "Lahat" : "All", departments.map((d) => [d, d]), dep, setDep)}
+          {chipGroup(fil ? "Uri ng trabaho" : "Job type", fil ? "Lahat" : "All", types, type, setType)}
+        </div>
+      </div>
 
-      {job ? <ApplyDialog key={job.id} job={job} fil={fil} onClose={() => setApplyId(null)} /> : null}
+      <div className="flex flex-wrap items-center gap-x-2">
+        <p role="status" className="text-[1.0625rem] font-bold text-ink">
+          {fil
+            ? `${shown.length} sa ${jobs.length} bakante ang ipinapakita`
+            : `Showing ${shown.length} of ${jobs.length} ${jobs.length === 1 ? "opening" : "openings"}`}
+        </p>
+        {filtered ? (
+          <button type="button" onClick={reset} className={`inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-blue ${LINK_HOVER}`}>
+            {fil ? "Alisin ang filter" : "Clear filters"}
+          </button>
+        ) : null}
+      </div>
+
+      {shown.length === 0 ? (
+        <div className="glass mx-auto flex w-full max-w-2xl flex-col items-center rounded-panel px-6 py-10 text-center">
+          <IconTile name="search" size="xl" />
+          <p className="title-sm mt-5 text-ink">{fil ? "Walang tumugmang bakante" : "No openings match your search"}</p>
+          <p className="mt-2 max-w-[46ch] text-base text-muted">{fil ? "Subukan ang ibang salita o alisin ang filter. Maaari ring magpadala ng CV para sa mga susunod na bakante." : "Try another word or clear the filters. You can also send your CV for future openings."}</p>
+          <button type="button" onClick={reset} className="btn btn-ghost mt-6">{fil ? "Ipakita lahat" : "Show all openings"}</button>
+        </div>
+      ) : null}
+
+      {real.length ? (
+        <ul className="grid gap-3.5" aria-label={fil ? "Kasalukuyang bakante" : "Current openings"}>
+          {real.map((j) => <JobRow key={j.id} job={j} fil={fil} />)}
+        </ul>
+      ) : null}
+
+      {samples.length ? (
+        <div className="grid gap-4">
+          <p id="sample-jobs-note" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.9375rem] text-muted">
+            <span className="sample-tag">{fil ? "Halimbawa" : "Sample"}</span>
+            {fil
+              ? "Halimbawa lamang ang mga bakanteng ito para sa preview, papalitan ng aktuwal na bakante ng MMCC."
+              : "These openings are examples for this preview, to be replaced with MMCC's actual vacancies."}
+          </p>
+          <ul className="grid gap-3.5" aria-describedby="sample-jobs-note" aria-label={fil ? "Mga halimbawang bakante" : "Sample openings"}>
+            {samples.map((j) => <JobRow key={j.id} job={j} fil={fil} />)}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function ApplyDialog({ job, fil, onClose }: { job: Job; fil: boolean; onClose: () => void }) {
-  const [status, setStatus] = useState<Status>({ state: "idle" });
-  const panelRef = useRef<HTMLDivElement>(null);
-  const summaryRef = useFocusWhen<HTMLDivElement>(status.state === "error");
-  const doneRef = useFocusWhen<HTMLHeadingElement>(status.state === "done");
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    closeRef.current = onClose;
-  }, [onClose]);
+/** Opening row: the title link covers the row (stretched); the source link sits above it. */
+function JobRow({ job, fil }: { job: JobCardData; fil: boolean }) {
+  return (
+    <li>
+      <article className="ds-card lift group relative grid gap-4 rounded-feature border border-line bg-surface p-5 shadow-soft sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center md:p-6">
+        <IconTile name="briefcase" size="lg" className="max-sm:hidden" />
+        <div className="min-w-0">
+          <h3 className="text-[1.1875rem] font-extrabold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-blue">
+            <Link href={`/careers/${job.slug}`} className="stretched-link">
+              {job.title}
+            </Link>
+          </h3>
+          <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label={fil ? "Detalye" : "Details"}>
+            <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-bold text-blue ring-1 ring-inset ring-line">
+              <Icon name="users" size={15} /> {job.department}
+            </li>
+            <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-bold text-blue ring-1 ring-inset ring-line">
+              <Icon name="clock" size={15} /> {job.typeLabel}
+            </li>
+            <li className="inline-flex min-h-8 items-center gap-1.5 px-1 text-sm font-semibold text-muted">
+              <Icon name="calendar" size={15} className="text-blue" />
+              <span>{fil ? "Na-post" : "Posted"} <time dateTime={job.postedAt}>{job.postedLabel}</time></span>
+            </li>
+          </ul>
+          <p className="mt-2.5 line-clamp-2 text-base leading-relaxed text-muted">{job.summary}</p>
+          {job.sourceUrl ? (
+            <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" className={`relative z-[1] mt-1 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-blue ${LINK_HOVER}`}>
+              <Icon name="external" size={15} /> {fil ? "Pinagmulan" : "Source"}: {job.sourceName}
+              <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
+            </a>
+          ) : null}
+        </div>
+        <span aria-hidden="true" className="hidden h-12 w-12 shrink-0 place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-action group-hover:text-white sm:grid">
+          <Icon name="arrow" size={20} className="arrow-nudge" />
+        </span>
+        <span aria-hidden="true" className="inline-flex items-center gap-1.5 font-bold text-blue sm:hidden">
+          {fil ? "Tingnan at mag-apply" : "View and apply"} <Icon name="arrow" size={18} className="arrow-nudge" />
+        </span>
+      </article>
+    </li>
+  );
+}
 
-  // Modal behaviour: focus the first field, keep Tab inside, Escape closes,
-  // lock page scroll, and return focus to the button that opened it.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const panel = panelRef.current;
-    panel?.querySelector<HTMLElement>("#ja-name")?.focus();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeRef.current();
-        return;
-      }
-      if (e.key !== "Tab" || !panel) return;
-      const items = [...panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([type=hidden]):not([tabindex='-1']), select, textarea, [tabindex='0']")];
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-      opener?.focus();
-    };
-  }, []);
+/**
+ * Inline application form for one opening (posts multipart to /api/public/apply:
+ * jobId, name, email, phone, message, optional cv). Visible labels, inline errors,
+ * an error summary that takes focus, and a success panel whose heading takes focus.
+ */
+export function ApplyForm({ jobId, jobTitle, fil }: { jobId: string; jobTitle: string; fil: boolean }) {
+  const [status, setStatus] = useState<Status>({ state: "idle" });
+  const summaryRef = useFocusWhen<HTMLDivElement>(status.state === "error");
 
   const form = useFormCheck(
     [["name", "ja-name"], ["email", "ja-email"], ["cv", "ja-cv"]],
@@ -636,90 +894,112 @@ function ApplyDialog({ job, fil, onClose }: { job: Job; fil: boolean; onClose: (
     },
   );
 
+  if (status.state === "done") {
+    return (
+      <Done
+        fil={fil}
+        title={fil ? "Natanggap ang aplikasyon" : "Application received"}
+        steps={[
+          fil ? `Susuriin ng HR ang inyong aplikasyon para sa ${jobTitle}.` : `HR will review your application for ${jobTitle}.`,
+          fil ? "Tatawagan o ie-email kayo kung kayo ay napili para sa interview." : "If you are shortlisted, they will contact you by phone or email for an interview.",
+        ]}
+      >
+        <Link href="/careers" className="btn btn-primary">{fil ? "Iba pang bakante" : "See other openings"}</Link>
+      </Done>
+    );
+  }
+
   const sending = status.state === "sending";
   const serverError = errorText(status, fil);
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center md:items-center md:p-6" role="dialog" aria-modal="true" aria-labelledby="ja-title">
-      <div className="absolute inset-0 bg-navy/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div ref={panelRef} className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-lift md:rounded-3xl md:p-8" style={{ animation: "rise 0.4s var(--ease-out-soft) both" }}>
-        <button type="button" onClick={onClose} className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-mist" aria-label={fil ? "Isara" : "Close"}>
-          <Icon name="x" size={20} />
-        </button>
-        {status.state === "done" ? (
-          <div role="status" className="grid justify-items-center gap-3 py-8 text-center">
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-mint-soft text-ok"><Icon name="check" size={32} /></span>
-            <h2 id="ja-title" ref={doneRef} tabIndex={-1} className="text-2xl font-extrabold">{fil ? "Natanggap ang aplikasyon" : "Application received"}</h2>
-            <p className="text-sm font-bold uppercase tracking-[0.12em] text-blue">{fil ? "Ano ang susunod" : "What happens next"}</p>
-            <p className="max-w-[40ch] text-[17px] text-muted">{fil ? "Makikipag-ugnayan ang HR kung kayo ay napili para sa interview." : "HR will contact you if you are shortlisted for an interview."}</p>
-            <button type="button" onClick={onClose} className="btn btn-primary mt-3">{fil ? "Isara" : "Close"}</button>
+    <form
+      // POST, never the default GET: a submit before hydration must not put names and numbers in the URL.
+      method="post"
+      noValidate
+      aria-labelledby="ja-title"
+      className="form-card relative"
+      onBlur={form.onBlur}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (sending) return;
+        const el = e.currentTarget;
+        if (!form.submitCheck(el)) {
+          setStatus({ state: "idle" });
+          return;
+        }
+        setStatus({ state: "sending" });
+        try {
+          const res = await fetch("/api/public/apply", { method: "POST", body: new FormData(el) });
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          setStatus(res.ok ? { state: "done" } : { state: "error", message: body.error });
+        } catch {
+          setStatus({ state: "error" });
+        }
+      }}
+    >
+      <Honeypot />
+      <input type="hidden" name="jobId" value={jobId} />
+      <FormHeader icon="send">
+        <h2 id="ja-title" className="title-card text-ink">{fil ? "Mag-apply para sa posisyong ito" : "Apply for this position"}</h2>
+        <p className="mt-1 text-base text-muted">{fil ? "Pangalan at email lang ang kailangan. Opsyonal ang iba." : "Only your name and email are required. Everything else is optional."}</p>
+      </FormHeader>
+
+      {(form.tried && form.summary.length) || serverError ? (
+        <div className="mt-6">
+          <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
+        </div>
+      ) : null}
+
+      <div className="mt-8">
+        <Group index="01" title={fil ? "Tungkol sa inyo" : "About you"}>
+          <FloatField id="ja-name" need="required" fil={fil} label={fil ? "Buong pangalan" : "Full name"} error={form.errors.name} valid={form.valid("name")}>
+            {(a) => <input {...a} name="name" required maxLength={80} autoComplete="name" />}
+          </FloatField>
+          <div className="grid gap-5 md:grid-cols-2">
+            <FloatField id="ja-email" need="required" fil={fil} label="Email" error={form.errors.email} valid={form.valid("email")} icon="mail">
+              {(a) => <input {...a} name="email" type="email" required maxLength={120} autoComplete="email" />}
+            </FloatField>
+            <FloatField id="ja-phone" need="optional" fil={fil} label={fil ? "Numero ng mobile" : "Mobile number"} hint={fil ? "Halimbawa: 09XX XXX XXXX" : "Example: 09XX XXX XXXX"} icon="phone">
+              {(a) => <input {...a} name="phone" type="tel" maxLength={30} inputMode="tel" autoComplete="tel" />}
+            </FloatField>
           </div>
-        ) : (
-          <form
-            noValidate
-            className="relative grid gap-5"
-            onBlur={form.onBlur}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (sending) return;
-              const el = e.currentTarget;
-              if (!form.submitCheck(el)) {
-                setStatus({ state: "idle" });
-                return;
-              }
-              setStatus({ state: "sending" });
-              try {
-                const res = await fetch("/api/public/apply", { method: "POST", body: new FormData(el) });
-                const body = (await res.json().catch(() => ({}))) as { error?: string };
-                setStatus(res.ok ? { state: "done" } : { state: "error", message: body.error });
-              } catch {
-                setStatus({ state: "error" });
-              }
-            }}
+        </Group>
+        <Group index="02" title={fil ? "Aplikasyon" : "Application"}>
+          <FloatField
+            id="ja-msg"
+            need="optional"
+            fil={fil}
+            textarea
+            label={fil ? "Maikling pakilala" : "A short note about you"}
+            hint={fil ? "Hal. lisensya, certification at karanasan na may kinalaman sa posisyon" : "For example your licence, certifications and relevant experience"}
           >
-            <Honeypot />
-            <input type="hidden" name="jobId" value={job.id} />
-            <div className="pr-12">
-              <p className="eyebrow">{fil ? "Mag-apply" : "Apply"}</p>
-              <h2 id="ja-title" className="mt-1 text-2xl font-extrabold">{job.title}</h2>
-              <p className="mt-1 text-[16px] text-muted">{fil ? "Pangalan at email lang ang kailangan." : "Only your name and email are required."}</p>
-            </div>
-
-            {(form.tried && form.summary.length) || serverError ? (
-              <ErrorSummary items={form.summary} server={form.summary.length ? undefined : serverError} fil={fil} innerRef={summaryRef} />
-            ) : null}
-
-            <Field id="ja-name" need="required" fil={fil} label={fil ? "Buong pangalan" : "Full name"} error={form.errors.name}>
-              {(a) => <input {...a} name="name" required maxLength={80} autoComplete="name" className="field" />}
-            </Field>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field id="ja-email" need="required" fil={fil} label="Email" error={form.errors.email}>
-                {(a) => <input {...a} name="email" type="email" required maxLength={120} autoComplete="email" className="field" />}
-              </Field>
-              <Field id="ja-phone" need="optional" fil={fil} label="Mobile">
-                {(a) => <input {...a} name="phone" type="tel" maxLength={30} inputMode="tel" autoComplete="tel" className="field" />}
-              </Field>
-            </div>
-            <Field id="ja-msg" need="optional" fil={fil} label={fil ? "Maikling pakilala" : "A short note about you"}>
-              {(a) => <textarea {...a} name="message" rows={3} maxLength={1500} className="field" />}
-            </Field>
-            <Field id="ja-cv" need="optional" fil={fil} label="CV" hint={fil ? "PDF o Word (.pdf, .doc, .docx), hanggang 5 MB." : "PDF or Word (.pdf, .doc, .docx), up to 5 MB."} error={form.errors.cv}>
-              {(a) => (
-                <input
-                  {...a}
-                  name="cv"
-                  type="file"
-                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  className="field cursor-pointer file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-mist file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-ink"
-                />
-              )}
-            </Field>
-            <button type="submit" aria-disabled={sending || undefined} className="btn btn-primary w-full">
-              {sending ? (fil ? "Ipinapadala…" : "Sending…") : fil ? "Ipadala ang aplikasyon" : "Send application"}
-            </button>
-          </form>
-        )}
+            {(a) => <textarea {...a} name="message" rows={4} maxLength={1500} />}
+          </FloatField>
+          <Field id="ja-cv" need="optional" fil={fil} label="CV" hint={fil ? "PDF o Word (.pdf, .doc, .docx), hanggang 5 MB." : "PDF or Word (.pdf, .doc, .docx), up to 5 MB."} error={form.errors.cv}>
+            {(a) => (
+              <input
+                {...a}
+                name="cv"
+                type="file"
+                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="field cursor-pointer file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-mist file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-ink"
+              />
+            )}
+          </Field>
+        </Group>
       </div>
-    </div>
+
+      <SubmitRow
+        sending={sending}
+        label={fil ? "Ipadala ang aplikasyon" : "Send application"}
+        sendingLabel={fil ? "Ipinapadala…" : "Sending…"}
+        note={
+          fil
+            ? "Ang inyong aplikasyon at CV ay ipapadala sa hiring team ng ospital sa pamamagitan ng website na ito, para lang sa aplikasyong ito."
+            : "Your application and CV are sent to the hospital's hiring team through this website, for this application only."
+        }
+      />
+    </form>
   );
 }

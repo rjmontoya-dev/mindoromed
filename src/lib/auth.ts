@@ -11,7 +11,7 @@ const COOKIE = "mmcc_session";
 const SECRET = process.env.SESSION_SECRET || "mmcc-local-demo-secret-change-me";
 const MAX_AGE = 60 * 60 * 12;
 
-export type SessionUser = Pick<User, "id" | "name" | "email" | "role" | "title">;
+export type SessionUser = Pick<User, "id" | "name" | "email" | "role" | "title" | "doctorId">;
 
 function sign(value: string) {
   return createHmac("sha256", SECRET).update(value).digest("hex");
@@ -60,13 +60,19 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const userId = unpack((await cookies()).get(COOKIE)?.value);
   if (!userId) return null;
   const u = readDb().users.find((x) => x.id === userId);
-  return u ? { id: u.id, name: u.name, email: u.email, role: u.role, title: u.title } : null;
+  return u ? { id: u.id, name: u.name, email: u.email, role: u.role, title: u.title, doctorId: u.doctorId } : null;
 }
 
 /** What each role may open in the admin side. */
+// Areas: "ops" = the operations summary (room status, no patient data); "chart" = vital signs, notes and
+// medicines given; "orders" = doctor orders and discharge packets; "lab" = the laboratory queue;
+// "reports" = read-only management reports.
 export const ROLE_ACCESS: Record<Role, string[]> = {
-  admin: ["dashboard", "census", "patients", "er", "admissions", "rooms", "charges", "billing", "cashier", "content", "feedback", "appointments", "careers", "agents", "users", "log", "settings"],
-  nurse: ["dashboard", "census", "patients", "er", "admissions", "rooms", "charges", "appointments", "feedback", "agents"],
+  // Management view: no patient charts or bills, only totals, reports, people and the log.
+  admin: ["dashboard", "census", "ops", "reports", "feedback", "agents", "users", "log", "settings"],
+  nurse: ["dashboard", "census", "ops", "patients", "er", "admissions", "rooms", "charges", "chart", "appointments", "feedback", "agents"],
+  doctor: ["dashboard", "census", "patients", "er", "chart", "orders"],
+  medtech: ["dashboard", "lab"],
   admitting: ["dashboard", "census", "patients", "er", "admissions", "rooms", "appointments"],
   billing: ["dashboard", "census", "patients", "charges", "billing", "agents"],
   cashier: ["dashboard", "census", "patients", "cashier"],

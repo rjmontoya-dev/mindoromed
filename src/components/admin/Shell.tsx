@@ -9,7 +9,7 @@ import { Icon, type IconName } from "./icons";
 
 export type NavItem = { area: string; href: string; label: string; icon: IconName; badge?: number; group: "Overview" | "Patients" | "Billing" | "Hospital" | "Website" | "System" };
 
-const ROLE_LABEL: Record<string, string> = { admin: "Administrator", nurse: "Nurse station", admitting: "Admitting and ER desk", billing: "Billing and HMO", cashier: "Cashier", editor: "Editor" };
+const ROLE_LABEL: Record<string, string> = { admin: "Administrator", nurse: "Nurse station", admitting: "Admitting and ER desk", billing: "Billing and HMO", cashier: "Cashier", editor: "Editor", doctor: "Doctor", medtech: "Medical technologist" };
 
 export function Shell({ user, nav, children }: { user: { name: string; role: string; title: string }; nav: NavItem[]; children: ReactNode }) {
   const pathname = usePathname();

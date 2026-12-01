@@ -20,6 +20,9 @@ export async function PUT(request: Request, { params }: Ctx) {
     const list = db[schema.key] as unknown as Item[];
     const existing = list.find((x) => x.id === id);
     if (!existing) return null;
+    // The profile page prefers the long bio (not editable here); once staff rewrite the
+    // short profile, drop the old long one so the page shows what they wrote.
+    if (schema.key === "doctors" && "bioLong" in existing && existing.bio !== result.values.bio) delete existing.bioLong;
     Object.assign(existing, result.values);
     addLog(db, { actor: auth.user.name, actorType: "staff", action: `Edited ${schema.singular}`, target: String(existing[schema.titleKey] ?? id) });
     return existing;

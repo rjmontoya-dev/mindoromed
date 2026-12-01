@@ -27,8 +27,9 @@ export async function POST(request: Request) {
   const email = clean(form.get("email"), 120);
   const phone = clean(form.get("phone"), 30);
   const message = clean(form.get("message"), 1500);
-  const job = readDb().jobs.find((j) => j.id === jobId && j.open);
-  if (!job) return fail("This position is no longer open.");
+  // Sample postings are not real vacancies: never collect applicants' personal data for them.
+  const job = readDb().jobs.find((j) => j.id === jobId && j.open && !j.sample);
+  if (!job) return fail("This position is not taking applications.");
   if (name.length < 2) return fail("Please enter your name.");
   if (!/^\S+@\S+\.\S+$/.test(email)) return fail("Please enter a valid email.");
 

@@ -93,17 +93,79 @@ CREATE TABLE IF NOT EXISTS promissory_notes (
   due_date TEXT NOT NULL, guarantor_name TEXT NOT NULL, guarantor_phone TEXT NOT NULL DEFAULT '',
   guarantor_relation TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, created_by TEXT NOT NULL, status TEXT NOT NULL
 );
+
+-- Clinical chart: vital signs, notes, medicines given, doctor orders (lab, admit, discharge).
+CREATE TABLE IF NOT EXISTS vitals (
+  id TEXT PRIMARY KEY, encounter_id TEXT NOT NULL REFERENCES encounters(id), taken_at TEXT NOT NULL,
+  bp_sys INTEGER, bp_dia INTEGER, hr INTEGER, rr INTEGER, temp REAL, spo2 INTEGER, pain INTEGER,
+  note TEXT NOT NULL DEFAULT '', taken_by TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS vitals_encounter ON vitals (encounter_id);
+
+CREATE TABLE IF NOT EXISTS clinical_notes (
+  id TEXT PRIMARY KEY, encounter_id TEXT NOT NULL REFERENCES encounters(id), kind TEXT NOT NULL,
+  text TEXT NOT NULL, written_at TEXT NOT NULL, written_by TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS clinical_notes_encounter ON clinical_notes (encounter_id);
+
+CREATE TABLE IF NOT EXISTS med_given (
+  id TEXT PRIMARY KEY, encounter_id TEXT NOT NULL REFERENCES encounters(id), item_id TEXT NOT NULL,
+  drug TEXT NOT NULL, qty INTEGER NOT NULL, dose TEXT NOT NULL DEFAULT '', route TEXT NOT NULL DEFAULT '',
+  given_at TEXT NOT NULL, given_by TEXT NOT NULL, charge_id TEXT
+);
+CREATE INDEX IF NOT EXISTS med_given_encounter ON med_given (encounter_id);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY, order_no TEXT NOT NULL UNIQUE, encounter_id TEXT NOT NULL REFERENCES encounters(id),
+  kind TEXT NOT NULL, item_id TEXT, test_code TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL, priority TEXT NOT NULL DEFAULT 'routine', doctor_id TEXT NOT NULL DEFAULT '',
+  ordered_at TEXT NOT NULL, ordered_by TEXT NOT NULL,
+  received_at TEXT, received_by TEXT NOT NULL DEFAULT '', released_at TEXT, released_by TEXT NOT NULL DEFAULT '',
+  done_at TEXT, done_by TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '', remarks TEXT NOT NULL DEFAULT '',
+  charge_id TEXT, cancel_reason TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS orders_encounter ON orders (encounter_id);
+CREATE INDEX IF NOT EXISTS orders_status ON orders (kind, status);
+
+CREATE TABLE IF NOT EXISTS discharge_packets (
+  id TEXT PRIMARY KEY, encounter_id TEXT NOT NULL REFERENCES encounters(id), lang TEXT NOT NULL,
+  summary TEXT NOT NULL, home_meds TEXT NOT NULL DEFAULT '[]', instructions TEXT NOT NULL DEFAULT '[]',
+  warning_signs TEXT NOT NULL DEFAULT '[]', follow_up_date TEXT NOT NULL DEFAULT '', follow_up_with TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL, engine TEXT NOT NULL, drafted_at TEXT NOT NULL, drafted_by TEXT NOT NULL,
+  signed_at TEXT, signed_by TEXT NOT NULL DEFAULT '', run_id TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS discharge_packets_encounter ON discharge_packets (encounter_id);
+
+CREATE TABLE IF NOT EXISTS claim_drafts (
+  id TEXT PRIMARY KEY, encounter_id TEXT NOT NULL REFERENCES encounters(id), data TEXT NOT NULL,
+  engine TEXT NOT NULL, created_at TEXT NOT NULL, created_by TEXT NOT NULL, applied_at TEXT, applied_by TEXT NOT NULL DEFAULT '',
+  run_id TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS claim_drafts_encounter ON claim_drafts (encounter_id);
+
+CREATE TABLE IF NOT EXISTS shift_closes (
+  id TEXT PRIMARY KEY, cashier TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT NOT NULL,
+  data TEXT NOT NULL, difference INTEGER NOT NULL, engine TEXT NOT NULL, closed_at TEXT NOT NULL
+);
 `;
 
 // Next.js dev reloads modules on every edit; keep a single connection per server process.
-const g = globalThis as unknown as { __mmccSql?: DatabaseSync; __mmccTxDepth?: number };
+const g = globalThis as unknown as { __mmccSql?: DatabaseSync; __mmccTxDepth?: number; __mmccSchemaLen?: number };
 
 export function sql(): DatabaseSync {
-  if (g.__mmccSql) return g.__mmccSql;
+  if (g.__mmccSql) {
+    // A dev reload can bring a newer schema to a connection opened earlier: apply the new tables once.
+    if (g.__mmccSchemaLen !== SCHEMA.length) {
+      g.__mmccSql.exec(SCHEMA);
+      g.__mmccSchemaLen = SCHEMA.length;
+    }
+    return g.__mmccSql;
+  }
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const db = new DatabaseSync(FILE);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 4000;");
   db.exec(SCHEMA);
+  g.__mmccSchemaLen = SCHEMA.length;
   g.__mmccSql = db;
   return db;
 }

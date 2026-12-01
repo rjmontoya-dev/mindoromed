@@ -3,6 +3,8 @@
 
 import type { Day, Db, Doctor, Feedback, NewsCategory } from "../types";
 import { DAY_LONG, occupancy, scheduleLines, STATUS_META, todayKey } from "../format";
+import { doctorSlug } from "../doctors";
+import { localLandmark } from "../landmark";
 import type { ArticleDraft, ChatCard, ChatReply, Lang, OpsAnswer, OpsSummary, TriageResult } from "./types";
 
 const has = (text: string, words: string[]) => words.some((w) => text.includes(w));
@@ -82,7 +84,7 @@ const SPECIALTY_WORDS: { words: string[]; match: (d: Doctor) => boolean; label: 
 
 function doctorCard(d: Doctor): ChatCard {
   const line = scheduleLines(d.schedule).map((s) => `${s.days}, ${s.hours}`).join("; ");
-  return { type: "doctor", id: d.id, name: d.name, specialty: d.specialty, schedule: line, room: d.room };
+  return { type: "doctor", id: d.id, href: `/doctors/${doctorSlug(d)}`, name: d.name, specialty: d.specialty, schedule: line, room: d.room };
 }
 
 function onToday(d: Doctor) {
@@ -157,13 +159,18 @@ export function rulesChat(db: Db, userText: string, langIn: Lang): ChatReply {
   }
 
   // HMO
-  if (has(t, ["hmo", "pacific cross", "medocare", "insurance", "health card", "loa", "letter of authorization"])) {
-    const names = db.hmo.filter((h) => h.verified).map((h) => h.name).join(fil ? " at " : " and ");
+  if (has(t, ["hmo", "philhealth", "pacific cross", "medocare", "medicard", "intellicare", "icare", "insular", "cocolife", "avega", "wellcare", "allianz", "maxicare", "philcare", "insurance", "health card", "loa", "letter of authorization"])) {
+    const names = db.hmo.filter((h) => h.verified && !h.sample).map((h) => h.name).join(", ");
     return reply(
       fil
-        ? `May sarili kaming HMO department. Kabilang sa aming mga partner ang ${names}. Dalhin ang inyong HMO card at isang valid ID sa HMO desk sa main lobby. Para makasiguro sa inyong provider, tumawag sa ${main.display}.`
-        : `We have a dedicated HMO department. Our partners include ${names}. Bring your HMO card and one valid ID to the HMO desk in the main lobby. To check your own provider, call ${main.display}.`,
-      { cards: [{ type: "link", label: fil ? "Proseso ng HMO" : "How the HMO process works", href: "/patient-guide#hmo" }] },
+        ? `May sarili kaming HMO department. Nakalista ang MMCC sa mga provider na ito: ${names}. Dalhin ang inyong HMO card at isang valid ID. Para makasiguro sa inyong plan, tumawag sa ${main.display}.`
+        : `We have a dedicated HMO department. MMCC is listed by these providers: ${names}. Bring your HMO card and one valid ID. To check your own plan, call ${main.display}.`,
+      {
+        cards: [
+          { type: "link", label: fil ? "Mga tinatanggap na HMO" : "Accepted HMOs and PhilHealth", href: "/services#hmo-partners" },
+          { type: "link", label: fil ? "Proseso ng HMO" : "How the HMO process works", href: "/patient-guide#hmo" },
+        ],
+      },
     );
   }
 
@@ -178,7 +185,7 @@ export function rulesChat(db: Db, userText: string, langIn: Lang): ChatReply {
   // Location
   if (has(t, ["where", "saan", "address", "location", "direction", "paano pumunta", "map", "mapa", "landmark", "find you"])) {
     return reply(
-      fil ? `Nasa ${s.address} kami, katapat ng Mindoro State University (MinSU).` : `We are at ${s.address}. ${s.landmark}.`,
+      `${fil ? `Nasa ${s.address} kami.` : `We are at ${s.address}.`}${s.landmark ? ` ${localLandmark(s.landmark, fil).text.replace(/\.+$/, "")}.` : ""}`,
       { cards: [{ type: "link", label: fil ? "Buksan ang mapa" : "Open the map", href: "/contact" }] },
     );
   }

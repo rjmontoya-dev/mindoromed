@@ -8,11 +8,13 @@ import { Icon, type IconName } from "./icons";
 import { ErrorNote } from "./ui";
 
 const DEMO: { role: Role; label: string; hint: string; icon: IconName }[] = [
-  { role: "admin", label: "Enter as Administrator", hint: "Everything: patients, billing, website, agents, users", icon: "shield" },
+  { role: "admin", label: "Enter as Hospital administrator", hint: "Management: census, reports, ops summary, users", icon: "shield" },
   { role: "admitting", label: "Enter as Admitting and ER desk", hint: "Register patients, ER arrivals, admit and discharge", icon: "userPlus" },
-  { role: "nurse", label: "Enter as Nurse station", hint: "Bed board, ER, wards, charges", icon: "bed" },
-  { role: "billing", label: "Enter as Billing and HMO", hint: "Charges, discounts, HMO approvals, statements", icon: "receipt" },
-  { role: "cashier", label: "Enter as Cashier", hint: "Payments, receipts, daily cash report", icon: "wallet" },
+  { role: "nurse", label: "Enter as Nurse station", hint: "Vital signs, notes, medicines given, charges", icon: "bed" },
+  { role: "doctor", label: "Enter as Doctor", hint: "Assessment, lab orders, admit and discharge orders", icon: "stethoscope" },
+  { role: "medtech", label: "Enter as Medical technologist", hint: "Lab queue: receive, enter and release results", icon: "flask" },
+  { role: "billing", label: "Enter as Billing and HMO", hint: "Charge check, PhilHealth and HMO, final statement", icon: "receipt" },
+  { role: "cashier", label: "Enter as Cashier", hint: "Payments, receipts, shift close-out", icon: "wallet" },
   { role: "editor", label: "Enter as Editor", hint: "News, doctors, careers, feedback", icon: "pen" },
 ];
 

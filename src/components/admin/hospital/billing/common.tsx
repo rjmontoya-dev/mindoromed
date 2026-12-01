@@ -8,7 +8,7 @@ import type { PaymentMethod } from "@/lib/hospital/types";
 import { Icon, type IconName } from "../../icons";
 
 /** What the signed-in role may do on the billing screens. Built on the server with can(). */
-export type Perms = { charges: boolean; billing: boolean; cashier: boolean; admissions: boolean; er: boolean; patients: boolean };
+export type Perms = { charges: boolean; billing: boolean; cashier: boolean; admissions: boolean; er: boolean; patients: boolean; chart: boolean; orders: boolean };
 
 export function Section({ title, icon, actions, children, className = "" }: { title: string; icon?: IconName; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (

@@ -12,36 +12,61 @@ import { CloseOutPanel } from "./CloseOutPanel";
 import { HmoPanel } from "./HmoPanel";
 import { PaymentsPanel } from "./PaymentsPanel";
 import { StatementPanel } from "./StatementPanel";
+import { ChecksPanel } from "./ChecksPanel";
+import { ChartPanel, DischargePanel, OrdersPanel } from "../clinical/ChartPanels";
+import type { Chart } from "@/lib/hospital/clinical-types";
 import type { Perms } from "./common";
 
-type Tab = "charges" | "statement" | "hmo" | "payments" | "close" | "activity";
+type Tab = "chart" | "orders" | "discharge" | "checks" | "charges" | "statement" | "hmo" | "payments" | "close" | "activity";
 
 export function AccountHub({ encounterId, perms }: { encounterId: string; perms: Perms }) {
   const { data, error, loading, reload } = useData<{ account: Account }>(`/api/admin/hospital/encounters/${encounterId}`);
-  const [tab, setTab] = useState<Tab>(perms.cashier && !perms.charges ? "payments" : "charges");
+  const clinical = perms.chart || perms.orders;
+  // Billing, cashier and admitting work the money tabs; doctors see the chart and the close-out only.
+  const money = perms.charges || perms.billing || perms.cashier || perms.admissions;
+  const seesChart = clinical || perms.admissions || perms.billing;
+  const chartData = useData<{ chart: Chart }>(seesChart ? `/api/admin/hospital/clinical/${encounterId}` : "");
+  const [tab, setTab] = useState<Tab>(clinical ? "chart" : perms.cashier && !perms.charges ? "payments" : "charges");
+  const reloadAll = () => {
+    void reload();
+    if (seesChart) void chartData.reload();
+  };
 
   if (loading && !data) return <SkeletonRows rows={5} />;
   if (error && !data) return <ErrorNote message={error} />;
   if (!data) return null;
   const a = data.account;
   const e = a.encounter;
+  const chart = chartData.data?.chart ?? null;
+  const pendingLabs = chart?.orders.filter((o) => o.kind === "lab" && (o.status === "ordered" || o.status === "received")).length ?? 0;
+  const chartPerms = { chart: perms.chart, orders: perms.orders, meds: perms.chart && perms.charges };
 
   const tabs: { key: Tab; label: string; icon: IconName; badge?: string }[] = [
-    { key: "charges", label: "Charges", icon: "list", badge: String(a.charges.filter((c) => !c.voided).length) },
-    { key: "statement", label: "Statement", icon: "receipt" },
-    { key: "hmo", label: "HMO", icon: "shield", badge: a.loas.some((l) => l.status === "requested") ? "!" : undefined },
-    { key: "payments", label: "Payments", icon: "wallet" },
-    { key: "close", label: e.status === "admitted" ? "Discharge" : "Close out", icon: "door" },
+    ...(clinical ? [
+      { key: "chart" as Tab, label: "Chart", icon: "activity" as IconName },
+      { key: "orders" as Tab, label: "Orders and labs", icon: "flask" as IconName, badge: pendingLabs ? String(pendingLabs) : undefined },
+    ] : []),
+    ...(e.type === "INPATIENT" && seesChart ? [{ key: "discharge" as Tab, label: "Discharge packet", icon: "clipboard" as IconName, badge: chart?.packet?.status === "draft" ? "!" : undefined }] : []),
+    ...(perms.billing ? [{ key: "checks" as Tab, label: "Checks", icon: "sparkles" as IconName }] : []),
+    ...(money ? [
+      { key: "charges" as Tab, label: "Charges", icon: "list" as IconName, badge: String(a.charges.filter((c) => !c.voided).length) },
+      { key: "statement" as Tab, label: "Statement", icon: "receipt" as IconName },
+      { key: "hmo" as Tab, label: "HMO", icon: "shield" as IconName, badge: a.loas.some((l) => l.status === "requested") ? "!" : undefined },
+      { key: "payments" as Tab, label: "Payments", icon: "wallet" as IconName },
+    ] : []),
+    // Completing an inpatient discharge (bed release) is the desk's job; doctors write the order in the packet tab.
+    ...(money || e.type !== "INPATIENT" ? [{ key: "close" as Tab, label: e.status === "admitted" ? "Discharge clearance" : "Close out", icon: "door" as IconName }] : []),
     ...(e.type === "INPATIENT" ? [{ key: "activity" as Tab, label: "Stay", icon: "transfer" as IconName }] : []),
   ];
+  const back = perms.billing ? { href: "/admin/billing", label: "Billing" } : perms.orders ? { href: "/admin/worklist", label: "My patients" } : perms.admissions && e.type === "INPATIENT" ? { href: "/admin/admissions", label: "Admissions" } : perms.er ? { href: "/admin/er", label: "Emergency room" } : perms.cashier ? { href: "/admin/cashier", label: "Cashier" } : { href: `/admin/patients/${a.patient.id}`, label: "Patient" };
 
   return (
     <div className="space-y-5">
-      <Link href="/admin/billing" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-navy">
-        <Icon name="chevron" size={14} className="rotate-180" /> Back
+      <Link href={back.href} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-navy">
+        <Icon name="chevron" size={14} className="rotate-180" /> Back to {back.label}
       </Link>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
+      <div className={`grid gap-5 ${money ? "xl:grid-cols-[1fr_22rem]" : ""}`}>
         <header className="card p-5 md:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <PatientName p={a.patient} size="lg" />
@@ -67,7 +92,7 @@ export function AccountHub({ encounterId, perms }: { encounterId: string; perms:
           </dl>
         </header>
 
-        <BalanceCard account={a} />
+        {money && <BalanceCard account={a} />}
       </div>
 
       <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1" role="tablist" aria-label="Account sections">
@@ -90,6 +115,11 @@ export function AccountHub({ encounterId, perms }: { encounterId: string; perms:
       </nav>
 
       <div role="tabpanel">
+        {(tab === "chart" || tab === "orders" || tab === "discharge") && !chart && (chartData.error ? <ErrorNote message={chartData.error} /> : <SkeletonRows rows={3} />)}
+        {tab === "chart" && chart && <ChartPanel account={a} chart={chart} perms={chartPerms} onChanged={reloadAll} />}
+        {tab === "orders" && chart && <OrdersPanel account={a} chart={chart} perms={chartPerms} onChanged={reloadAll} />}
+        {tab === "discharge" && chart && <DischargePanel account={a} chart={chart} perms={chartPerms} onChanged={reloadAll} />}
+        {tab === "checks" && <ChecksPanel account={a} onChanged={reloadAll} />}
         {tab === "charges" && <ChargesPanel account={a} perms={perms} onChanged={reload} />}
         {tab === "statement" && <StatementPanel account={a} perms={perms} onChanged={reload} />}
         {tab === "hmo" && <HmoPanel account={a} perms={perms} onChanged={reload} />}
@@ -116,7 +146,7 @@ function BalanceCard({ account }: { account: Account }) {
     ["Total charges", s.gross],
     ...(s.discount ? [["Senior/PWD discount", -s.discount] as [string, number]] : []),
     ...(s.vatRemoved ? [["VAT removed", -s.vatRemoved] as [string, number]] : []),
-    ...(s.hmoCovered ? [["Covered by HMO", -s.hmoCovered] as [string, number]] : []),
+    ...(s.hmoCovered ? [["Covered by HMO / PhilHealth", -s.hmoCovered] as [string, number]] : []),
     ...(s.paid ? [["Paid", -s.paid] as [string, number]] : []),
   ];
   return (

@@ -1,9 +1,8 @@
 import { fail, json, rateLimit, readBody, clean } from "@/lib/api";
 import { DEMO_MODE, startSession, verifyLogin } from "@/lib/auth";
 import { addLog, mutate, readDb } from "@/lib/db";
-import type { Role } from "@/lib/types";
+import { isRole } from "@/lib/roles";
 
-const ROLES: Role[] = ["admin", "nurse", "editor", "admitting", "billing", "cashier"];
 
 export async function POST(request: Request) {
   if (!rateLimit(request, "admin-login", 20, 60_000)) return fail("Too many attempts. Please wait a minute.", 429);
@@ -15,7 +14,7 @@ export async function POST(request: Request) {
   if (body.demoRole) {
     // One-click demo entry: only while DEMO_MODE is on, and only for the seeded accounts.
     if (!DEMO_MODE) return fail("Demo sign-in is turned off.", 403);
-    if (!ROLES.includes(body.demoRole as Role)) return fail("Unknown demo role.");
+    if (!isRole(body.demoRole)) return fail("Unknown demo role.");
     user = readDb().users.find((u) => u.role === body.demoRole && u.sample) ?? null;
     if (!user) return fail("The demo account is missing. Reset the demo data.", 404);
   } else {

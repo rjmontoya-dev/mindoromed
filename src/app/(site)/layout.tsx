@@ -2,17 +2,21 @@ import Link from "next/link";
 import { ChatWidget, HideWhileChatOpen } from "@/components/site/ChatWidget";
 import { TourLauncher } from "@/components/site/Tour";
 import { Footer } from "@/components/site/Footer";
+import { GlobalSearch, SearchBarButton } from "@/components/site/GlobalSearch";
 import { Header } from "@/components/site/Header";
 import { Icon } from "@/components/site/Icon";
 import { RevealObserver } from "@/components/site/Motion";
+import { MotionSync } from "@/components/site/motion/MotionSync";
 import { readDb } from "@/lib/db";
 import { getDict } from "@/lib/lang";
+import { popularSearches } from "@/lib/searchIndex";
 
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const { lang, t } = await getDict();
-  const { settings, services } = readDb();
+  const db = readDb();
+  const { settings, services } = db;
   const er = settings.phones.find((p) => p.emergency) ?? settings.phones[0];
 
   return (
@@ -32,7 +36,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
 
       {/* Phone action bar: the three things a worried visitor needs first. */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 gap-1 border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(5_63_92/0.35)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 gap-1 border-t border-line bg-surface/[0.88] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(5_63_92/0.35)] backdrop-blur-[16px] backdrop-saturate-[1.35] supports-[not_(backdrop-filter:blur(1px))]:bg-surface sm:grid-cols-3 md:hidden"
         aria-label={t.ui.quickActions}
       >
         <a href={`tel:${er.tel}`} className="my-1.5 flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl bg-er px-1 text-center text-sm font-bold leading-tight text-white">
@@ -48,6 +52,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           <Icon name="stethoscope" size={20} className="text-blue" />
           <span>{t.nav.doctors}</span>
         </Link>
+        {/* From 640px the header has its own search button. */}
+        <SearchBarButton lang={lang} className="sm:hidden" />
       </nav>
 
       {/* Bottom-right stack: the round 3D tour button sits directly above the chat
@@ -57,11 +63,10 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <TourLauncher lang={lang} />
       </HideWhileChatOpen>
       <ChatWidget lang={lang} erTel={er.tel} erDisplay={er.display} />
+      {/* One search dialog for the whole site; the header buttons and Ctrl/⌘+K open it. */}
+      <GlobalSearch lang={lang} popular={popularSearches(lang, db)} er={{ tel: er.tel, display: er.display }} />
       <RevealObserver />
-
-      <div className="pointer-events-none fixed bottom-4 left-4 z-40 hidden rounded-full bg-navy px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-soft md:block">
-        Concept preview
-      </div>
+      <MotionSync />
     </div>
   );
 }

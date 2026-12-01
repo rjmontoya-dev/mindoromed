@@ -6,7 +6,7 @@ export type Lang = "en" | "fil";
 export type Engine = "claude" | "rules";
 
 export type ChatCard =
-  | { type: "doctor"; id: string; name: string; specialty: string; schedule: string; room: string }
+  | { type: "doctor"; id: string; /** Profile page, e.g. /doctors/<slug>. */ href?: string; name: string; specialty: string; schedule: string; room: string }
   | { type: "link"; label: string; href: string }
   | { type: "call"; label: string; display: string; tel: string; emergency?: boolean }
   | { type: "confirm"; title: string; lines: string[] };

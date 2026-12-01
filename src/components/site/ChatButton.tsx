@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { OPEN_CHAT_EVENT } from "./ChatWidget";
 
 /**
  * Opens the chat panel, optionally asking a question straight away.
@@ -14,7 +15,7 @@ export function ChatButton({ children, question, className = "btn btn-light" }: 
       className={className}
       aria-haspopup="dialog"
       aria-controls="mmcc-chat-panel"
-      onClick={() => window.dispatchEvent(new CustomEvent("mmcc:open-chat", { detail: question }))}
+      onClick={() => window.dispatchEvent(new CustomEvent(OPEN_CHAT_EVENT, { detail: question }))}
     >
       {children}
     </button>
