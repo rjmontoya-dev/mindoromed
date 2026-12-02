@@ -254,8 +254,6 @@ const ArticleSchema = z.object({
   category: z.enum(["Announcement", "Health tip", "Training", "Community"]),
   excerpt: z.string(),
   body: z.array(z.string()),
-  title_fil: z.string(),
-  body_fil: z.array(z.string()),
 });
 
 export async function claudeArticle(notes: string, category?: NewsCategory): Promise<ArticleDraft> {
@@ -265,10 +263,10 @@ export async function claudeArticle(notes: string, category?: NewsCategory): Pro
 
 Use only what the notes say. Dates, names, numbers and claims that are not in the notes must not appear, because a hospital cannot publish invented details; if something important is missing, leave it out rather than filling the gap. Drop hashtags, emoji and "see more" fragments.
 
-Write plainly and warmly for patients and families: a clear headline under 80 characters, a one or two sentence excerpt, and two to four short paragraphs in body (one string per paragraph). Then give the same headline and paragraphs in natural, everyday Filipino in title_fil and body_fil. Pick the category that fits best${category ? `; the editor suggested "${category}"` : ""}.`,
+Write plainly and warmly for patients and families: a clear headline under 80 characters, a one or two sentence excerpt, and two to four short paragraphs in body (one string per paragraph). Write in English only. Pick the category that fits best${category ? `; the editor suggested "${category}"` : ""}.`,
     `Notes:\n${notes}`,
   );
-  return { title: out.title, category: out.category, excerpt: out.excerpt, body: out.body, titleFil: out.title_fil, bodyFil: out.body_fil, engine: "claude" };
+  return { title: out.title, category: out.category, excerpt: out.excerpt, body: out.body, engine: "claude" };
 }
 
 function opsSnapshot(db: Db) {

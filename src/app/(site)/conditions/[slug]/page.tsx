@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { Breadcrumb, Callout, CtaSlab, DoctorPortrait, GuideCover, PageHero, Section, type JumpLink } from "@/components/site/Blocks";
-import { ChatButton } from "@/components/site/ChatButton";
+import { Breadcrumb, Callout, DoctorPortrait, GuideCover, PageHero, Section, type JumpLink } from "@/components/site/Blocks";
 import { NEW_TAB, LINK_HOVER } from "@/components/site/Links";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { ConditionCard } from "@/components/site/pages/conditions/ConditionCard";
-import { CATEGORY_ICON, toDept, type ConditionDept } from "@/components/site/pages/conditions/shared";
+import { CATEGORY_ICON, conditionIcon, toDept, type ConditionDept } from "@/components/site/pages/conditions/shared";
 import { CONDITION_CATEGORIES, conditions, getCondition } from "@/lib/conditions";
 import { readDb } from "@/lib/db";
 import { doctorSlug } from "@/lib/doctors";
@@ -125,7 +124,7 @@ export default async function ConditionPage({ params }: Props) {
         media={
           // Body-system cover, not a stock photo: a department photo (e.g. the ambulance for dengue)
           // would not fit most guides.
-          <GuideCover icon={CATEGORY_ICON[c.category]} title={catLabel} text={fil ? "Gabay sa simpleng salita" : "Plain-language guide"} className="intro-photo" />
+          <GuideCover icon={CATEGORY_ICON[c.category]} image={conditionIcon(c.slug)} title={catLabel} text={fil ? "Gabay sa simpleng salita" : "Plain-language guide"} className="intro-photo" />
         }
         facts={[
           { icon: primaryDept?.icon ?? "pin", label: fil ? "Saan pupunta" : "Where to go", value: depts.length
@@ -407,25 +406,6 @@ export default async function ConditionPage({ params }: Props) {
           </ul>
         </Section>
       ) : null}
-
-      <CtaSlab
-        id="condition-cta"
-        kicker={fil ? "Susunod na hakbang" : "Next step"}
-        title={fil ? "May tanong tungkol sa inyong kalusugan?" : "Questions about your health?"}
-        accent={2}
-        lead={fil ? "Magpadala ng request at tatawagan kayo ng aming staff para kumpirmahin ang oras." : "Send a request and our staff will call you to confirm a time."}
-        actions={
-          <>
-            <Link href="/appointment" className="btn btn-light group">
-              {fil ? "Magpa-appointment" : "Request an appointment"} <Icon name="arrow" size={18} className="arrow-nudge" />
-            </Link>
-            <ChatButton className="btn btn-glass">
-              <Icon name="chat" size={18} /> {fil ? "Magtanong sa MMCC" : "Ask MMCC"}
-            </ChatButton>
-          </>
-        }
-        watermark="MMCC"
-      />
     </>
   );
 }

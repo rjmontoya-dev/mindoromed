@@ -1,6 +1,7 @@
 import { fail, json, readBody, requireStaff } from "@/lib/api";
 import { addLog, mutate, newId, readDb } from "@/lib/db";
 import { getSchema, sanitize } from "@/lib/admin/schemas";
+import { resolveImages } from "@/lib/admin/resolveImages";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ col
   if (!body) return fail("Invalid request.");
   const result = sanitize(schema, body);
   if ("error" in result) return fail(result.error);
+  const imageError = resolveImages(schema, result.values, readDb());
+  if (imageError) return fail(imageError);
 
   const item = mutate((db) => {
     const created: Item = { ...schema.defaults, ...result.values, id: newId(schema.idPrefix) };

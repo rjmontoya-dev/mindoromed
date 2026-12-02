@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { parseHeadline } from "@/lib/pageText";
+import { getPageText } from "@/lib/pageTextServer";
 import { Accent, Breadcrumb, PageHero } from "@/components/site/Blocks";
 import { AppointmentForm } from "@/components/site/Forms";
 import { CallCard, ErNotice, SideSteps } from "@/components/site/pages/forms-search/FormSide";
@@ -18,6 +20,12 @@ export function generateMetadata(): Promise<Metadata> {
  */
 export default async function AppointmentPage(props: PageProps<"/appointment">) {
   const fil = (await getLang()) === "fil";
+  // Banner words: CMS edit (Website content > Page text) or the default.
+  const pt = getPageText("appointment", fil ? "fil" : "en");
+  const head = parseHeadline(pt.title);
+  const headWords = head.text.split(" ");
+  const headPlain = headWords.slice(0, headWords.length - head.accent).join(" ");
+  const headAccent = headWords.slice(headWords.length - head.accent).join(" ");
   const sp = await props.searchParams;
   const db = readDb();
   const clinic = clinicPhone(db.settings.phones);
@@ -30,23 +38,15 @@ export default async function AppointmentPage(props: PageProps<"/appointment">) 
     <PageHero
       variant="form"
       fil={fil}
-      kicker={fil ? "Appointment" : "Appointments"}
+      kicker={pt.kicker}
       // "appointment" is one long word in a 5/12 column, so the title runs a step smaller than
       // display-lg (it would otherwise break mid-word at 1024-1440px). Same weight, tracking and gradient.
       title={
         <span className="block text-[clamp(2.25rem,1.35rem_+_2.34vw,3.75rem)]">
-          {fil ? (
-            <>
-              Magpa-appointment <Accent>sa loob ng isang minuto</Accent>
-            </>
-          ) : (
-            <>
-              Request an appointment <Accent>in a minute</Accent>
-            </>
-          )}
+          {headPlain} {headAccent ? <Accent>{headAccent}</Accent> : null}
         </span>
       }
-      lead={fil ? "Sabihin kung sino at kailan. Tatawagan kayo ng aming staff para kumpirmahin." : "Tell us who and when. Our staff call you to confirm."}
+      lead={pt.lead}
       breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Magpa-appointment" : "Request an appointment" }]} />}
       watermark="MMCC"
       media={

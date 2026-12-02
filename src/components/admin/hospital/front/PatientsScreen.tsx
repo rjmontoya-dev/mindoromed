@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/admin/client";
 import type { Patient } from "@/lib/hospital/types";
 import { Icon } from "../../icons";
+import { TablePager, usePaged } from "../../Pagination";
 import { EmptyState, ErrorNote, PageHeader, Pill, SampleTag, SkeletonRows } from "../../ui";
 import { PatientName, when } from "../shared";
 import { Dialog, type SearchPatient } from "./common";
@@ -19,6 +20,7 @@ export function PatientsScreen({ canRegister }: { canRegister: boolean }) {
   const [error, setError] = useState("");
   const [registering, setRegistering] = useState(false);
   const [created, setCreated] = useState<Patient | null>(null);
+  const paged = usePaged(patients ?? [], 10, term);
 
   useEffect(() => {
     const t = window.setTimeout(() => setTerm(q.trim()), 250);
@@ -68,7 +70,7 @@ export function PatientsScreen({ canRegister }: { canRegister: boolean }) {
             {term ? `${patients.length} match${patients.length === 1 ? "" : "es"}` : "Recently registered"}
           </p>
           <ul className="divide-y divide-line">
-            {patients.map((p) => (
+            {paged.items.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3 transition hover:bg-cloud">
                 <div className="min-w-0 flex-1 basis-64"><PatientName p={p} /></div>
                 <div className="hidden w-40 text-xs text-muted md:block">
@@ -92,6 +94,7 @@ export function PatientsScreen({ canRegister }: { canRegister: boolean }) {
               </li>
             ))}
           </ul>
+          <TablePager paged={paged} label="Patient list pages" noun="patients" />
         </section>
       ) : null}
 

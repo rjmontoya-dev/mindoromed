@@ -7,8 +7,11 @@ import { Header } from "@/components/site/Header";
 import { Icon } from "@/components/site/Icon";
 import { RevealObserver } from "@/components/site/Motion";
 import { MotionSync } from "@/components/site/motion/MotionSync";
+import { PageViewTracker } from "@/components/site/PageViewTracker";
+import { SiteLoader } from "@/components/site/SiteLoader";
 import { readDb } from "@/lib/db";
 import { getDict } from "@/lib/lang";
+import { getPageText } from "@/lib/pageTextServer";
 import { popularSearches } from "@/lib/searchIndex";
 
 export const dynamic = "force-dynamic";
@@ -22,17 +25,19 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     // Bottom padding on phones keeps the last content clear of the quick-action bar.
     <div lang={lang === "fil" ? "fil" : "en"} className="site-root flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <SiteLoader />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:inline-flex focus:min-h-12 focus:items-center focus:rounded-full focus:bg-navy focus:px-5 focus:text-base focus:font-bold focus:text-white focus:shadow-lift"
       >
         {t.ui.skip}
       </a>
+      <PageViewTracker />
       <Header t={t} lang={lang} er={er} advisory={settings.advisory} />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <Footer t={t} lang={lang} settings={settings} services={services} />
+      <Footer t={t} lang={lang} settings={settings} services={services} text={getPageText("footer", lang)} />
 
       {/* Phone action bar: the three things a worried visitor needs first. */}
       <nav

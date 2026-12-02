@@ -6,6 +6,7 @@ import { formatDate, timeAgo } from "@/lib/format";
 import type { Appointment } from "@/lib/types";
 import { useData, useNow } from "./hooks";
 import { Icon } from "./icons";
+import { TablePager, usePaged } from "./Pagination";
 import { EmptyState, ErrorNote, PageHeader, Pill, SampleTag, SkeletonRows, type Tone } from "./ui";
 
 type Row = Appointment & { departmentName: string; doctorName: string };
@@ -22,6 +23,7 @@ export function AppointmentsList() {
   const now = useNow();
 
   const rows = useMemo(() => (data?.appointments ?? []).filter((a) => filter === "all" || a.status === filter), [data, filter]);
+  const paged = usePaged(rows, 8, filter);
   const count = (s: Status | "all") => (s === "all" ? (data?.appointments.length ?? 0) : (data?.appointments.filter((a) => a.status === s).length ?? 0));
 
   async function setStatus(id: string, status: Status) {
@@ -57,7 +59,7 @@ export function AppointmentsList() {
 
       {rows.length > 0 && (
         <ul className="grid gap-3 xl:grid-cols-2">
-          {rows.map((a) => (
+          {paged.items.map((a) => (
             <li key={a.id} className="card flex flex-col p-4 md:p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -91,6 +93,11 @@ export function AppointmentsList() {
             </li>
           ))}
         </ul>
+      )}
+      {rows.length > 0 && (
+        <div className="card mt-3 overflow-hidden [&>div]:border-t-0">
+          <TablePager paged={paged} label="Appointment request pages" noun="requests" />
+        </div>
       )}
     </>
   );

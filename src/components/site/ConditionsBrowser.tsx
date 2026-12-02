@@ -32,6 +32,7 @@ export function ConditionsBrowser({
   depts,
   departmentId,
   initialQuery = "",
+  initialCategory,
   deptNav,
   erStrip,
 }: {
@@ -41,6 +42,8 @@ export function ConditionsBrowser({
   depts: ConditionDept[];
   departmentId?: string;
   initialQuery?: string;
+  /** Category chip to start on (from ?category=, e.g. the banner tiles). */
+  initialCategory?: ConditionCategory;
   deptNav?: ReactNode;
   erStrip?: ReactNode;
 }) {
@@ -49,7 +52,7 @@ export function ConditionsBrowser({
   const navRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState(initialQuery);
-  const [cat, setCat] = useState<ConditionCategory | "all">("all");
+  const [cat, setCat] = useState<ConditionCategory | "all">(initialCategory ?? "all");
 
   const inDept = useMemo(() => (departmentId ? conditions.filter((c) => c.departmentIds.includes(departmentId)) : conditions), [conditions, departmentId]);
 

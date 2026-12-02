@@ -34,7 +34,7 @@ export function OrdersQueue({ onChanged }: { onChanged: () => void }) {
   return (
     <section className="mb-5 grid gap-4 xl:grid-cols-2" aria-label="Doctor orders for the admitting desk">
       {admit.length > 0 && (
-        <div className="card border-l-4 border-l-[#1a6fb5] p-4">
+        <div className="card p-4">
           <h2 className="mb-3 flex items-center gap-2 font-bold text-ink"><Icon name="door" size={18} className="text-blue" /> Admit orders waiting for a bed <Pill tone="blue">{admit.length}</Pill></h2>
           <ul className="space-y-3">
             {admit.map((o) => (
@@ -51,8 +51,8 @@ export function OrdersQueue({ onChanged }: { onChanged: () => void }) {
         </div>
       )}
       {discharge.length > 0 && (
-        <div className="card border-l-4 border-l-[#12916b] p-4">
-          <h2 className="mb-3 flex items-center gap-2 font-bold text-ink"><Icon name="check" size={18} className="text-ok" /> Discharge orders <Pill tone="green">{discharge.length}</Pill></h2>
+        <div className="card p-4">
+          <h2 className="mb-3 flex items-center gap-2 font-bold text-ink"><Icon name="check" size={18} className="text-blue" /> Discharge orders <Pill tone="green">{discharge.length}</Pill></h2>
           <ul className="space-y-3">
             {discharge.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-cloud p-3">

@@ -206,7 +206,7 @@ export function RoomBoard({ userName }: { userName: string }) {
           </section>
 
           {stats.staleCleaning.length > 0 && (
-            <p className="mb-4 flex items-start gap-2 rounded-xl border border-[#f0de8a] bg-[#fff7d1] px-4 py-2.5 text-sm text-[#7a5b00]">
+            <p className="mb-4 flex items-start gap-2 rounded-xl bg-[#fff7d1] px-4 py-2.5 text-sm text-[#7a5b00]">
               <Icon name="clock" size={16} className="mt-0.5 shrink-0" />
               <span>
                 {stats.staleCleaning.length === 1 ? "Bed" : "Beds"} <b>{stats.staleCleaning.map((r) => r.number).join(", ")}</b> {stats.staleCleaning.length === 1 ? "has" : "have"} been in cleaning for over {STALE_HOURS} hours.
@@ -281,9 +281,9 @@ export function RoomBoard({ userName }: { userName: string }) {
         <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch" role="dialog" aria-modal="true" aria-label={`Bed ${selected.number}`}>
           <button type="button" aria-label="Close" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={close} />
           <div className="animate-rise relative flex max-h-[90vh] w-full flex-col overflow-y-auto rounded-t-3xl bg-white shadow-lift sm:max-h-none sm:w-[26rem] sm:rounded-none sm:rounded-l-3xl">
-            <div className="flex items-start justify-between gap-3 border-b border-line p-5" style={{ background: STATUS_META[selected.status].soft }}>
+            <div className="flex items-start justify-between gap-3 border-b border-line p-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: STATUS_META[selected.status].text }}>{selected.ward}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">{selected.ward}</p>
                 <p className="mt-1 flex items-center gap-2 text-3xl font-bold tracking-tight text-ink">
                   Bed {selected.number} {selected.sample && <SampleTag />}
                 </p>
@@ -397,11 +397,9 @@ function RoomTile({ room, now, flashing, selected, onOpen }: { room: BoardRoom; 
       type="button"
       onClick={onOpen}
       aria-label={`Bed ${room.number}, ${room.type}, ${meta.label}${room.patient ? `, ${room.patient.name}` : ""}. Updated ${timeAgo(room.updatedAt, now)} by ${room.updatedBy}`}
-      className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-soft ${selected ? "ring-2 ring-navy ring-offset-2" : ""} ${flashing ? "scale-[1.04] shadow-lift ring-4 ring-gold" : ""}`}
-      style={{ background: meta.soft, borderColor: `${meta.color}33` }}
+      className={`group relative overflow-hidden rounded-2xl bg-cloud p-3 text-left transition duration-300 hover:bg-mist ${selected ? "ring-2 ring-navy ring-offset-2" : ""} ${flashing ? "scale-[1.04] bg-mist shadow-lift" : ""}`}
     >
-      <span className="absolute inset-y-0 left-0 w-1.5 transition-colors duration-500" style={{ background: meta.color }} />
-      <span className="flex items-start justify-between gap-1 pl-1.5">
+      <span className="flex items-start justify-between gap-1">
         <span className="text-lg font-bold leading-none tracking-tight text-ink">{room.number}</span>
         {stale ? (
           <span title="In cleaning for over 3 hours" className="text-[#b07a00]"><Icon name="clock" size={15} /></span>
@@ -409,19 +407,19 @@ function RoomTile({ room, now, flashing, selected, onOpen }: { room: BoardRoom; 
           <span className="rounded-full bg-gold px-1.5 text-[0.6rem] font-bold uppercase leading-4 text-ink">Updated</span>
         ) : null}
       </span>
-      <span className="mt-2 flex items-center gap-1.5 pl-1.5 text-xs font-bold" style={{ color: meta.text }}>
+      <span className="mt-2 flex items-center gap-1.5 text-xs font-bold text-ink">
         <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
         {meta.label}
       </span>
       {room.patient ? (
         <>
-          <span className="mt-1 block truncate pl-1.5 text-[0.75rem] font-semibold text-ink">{shortName(room.patient.name)}</span>
-          <span className="mt-0.5 block truncate pl-1.5 text-[0.68rem] text-muted">{room.type} · {since(room.patient.since, now)}</span>
+          <span className="mt-1 block truncate text-[0.75rem] font-semibold text-ink">{shortName(room.patient.name)}</span>
+          <span className="mt-0.5 block truncate text-[0.68rem] text-muted">{room.type} · {since(room.patient.since, now)}</span>
         </>
       ) : (
         <>
-          <span className="mt-1 block truncate pl-1.5 text-[0.7rem] text-muted">{room.type}</span>
-          <span className="mt-0.5 block truncate pl-1.5 text-[0.68rem] text-muted/80">
+          <span className="mt-1 block truncate text-[0.7rem] text-muted">{room.type}</span>
+          <span className="mt-0.5 block truncate text-[0.68rem] text-muted/80">
             {room.note ? room.note : `${timeAgo(room.updatedAt, now)} · ${room.updatedBy}`}
           </span>
         </>

@@ -4,8 +4,8 @@ import { useId, useMemo, useRef, useState } from "react";
 import { Callout, EmptyState, HeroPanel } from "./Blocks";
 import { Icon } from "./Icon";
 import { EyebrowNum } from "./motion/SectionTitle";
-import { DoctorCard } from "./pages/doctors/DoctorCard";
-import { isStockPortrait, nextClinic } from "./pages/doctors/schedule";
+import { DoctorCard, type HmoLogo } from "./pages/doctors/DoctorCard";
+import { isStockPortrait } from "./pages/doctors/schedule";
 import { deptName } from "@/lib/deptNames";
 import { DAY_LABELS } from "@/lib/doctors";
 import { DAY_ORDER } from "@/lib/format";
@@ -17,8 +17,8 @@ type Props = {
   doctors: Doctor[];
   departments: { id: string; name: string }[];
   lang: "en" | "fil";
-  /** Day of the week at the hospital, computed on the server for this request (Asia/Manila). */
-  today: Day;
+  /** Accepted payers' logos for the cards (verified payers only). */
+  hmoLogos?: HmoLogo[];
   /** Clinic appointments line (empty state "Call the clinic"). */
   clinic?: { tel: string; display: string };
   /** Extra search words per doctor id (condition names in EN and FIL), built on the server. */
@@ -40,7 +40,7 @@ export function DoctorDirectory({
   doctors,
   departments,
   lang,
-  today,
+  hmoLogos = [],
   clinic,
   searchExtra = {},
   initialQuery = "",
@@ -93,7 +93,6 @@ export function DoctorDirectory({
 
   const dayName = (d: Day) => (fil ? DAY_LABELS[d].fil : DAY_LABELS[d].en);
   const dayShort = (d: Day) => (fil ? DAY_LABELS[d].filShort : DAY_LABELS[d].enShort);
-  const todayWord = fil ? "ngayon" : "today";
   const showNote = doctors.some((d) => d.sample || isStockPortrait(d));
 
   /** Removing a filter chip unmounts it: keep keyboard focus on the results heading. */
@@ -103,7 +102,7 @@ export function DoctorDirectory({
   if (term) active.push({ key: "q", label: `“${q.trim()}”`, clear: () => setQ("") });
   if (dept !== "all") active.push({ key: "dept", label: deptNameOf(dept), clear: () => setDept("all") });
   if (activeSpecialty !== "all") active.push({ key: "spec", label: specLabel, clear: () => setSpecialty("all") });
-  if (day !== "all") active.push({ key: "day", label: `${dayName(day)}${day === today ? ` (${todayWord})` : ""}`, clear: () => setDay("all") });
+  if (day !== "all") active.push({ key: "day", label: dayName(day), clear: () => setDay("all") });
   if (hmoOnly) active.push({ key: "hmo", label: fil ? "Tumatanggap ng HMO" : "Accepts HMO", clear: () => setHmoOnly(false) });
   const filtered = active.length > 0;
 
@@ -178,7 +177,6 @@ export function DoctorDirectory({
                         <Icon name="check" size={16} className="seg-check" />
                         <span aria-hidden={d === "all" ? undefined : true}>{d === "all" ? (fil ? "Anumang araw" : "Any day") : dayShort(d)}</span>
                         {d !== "all" ? <span className="visually-hidden">{dayName(d)}</span> : null}
-                        {d === today ? <span className="text-[0.8125rem] font-bold text-blue">({todayWord})</span> : null}
                       </button>
                     );
                   })}
@@ -268,7 +266,7 @@ export function DoctorDirectory({
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
             {list.map((d, i) => (
               <li key={d.id} className="flex min-w-0">
-                <DoctorCard doctor={d} fil={fil} department={deptNameOf(d.departmentId)} next={nextClinic(d.schedule, today)} scheduleKnown revealIndex={i} />
+                <DoctorCard doctor={d} fil={fil} department={deptNameOf(d.departmentId)} hmoLogos={hmoLogos} revealIndex={i} />
               </li>
             ))}
           </ul>

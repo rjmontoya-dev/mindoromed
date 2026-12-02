@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BrandLogo } from "./BrandLogo";
 import { CubeIcon } from "./HeroBits";
 import { OPEN_TOUR_EVENT } from "./motion/gate";
 import { SEARCH_BEFORE_OPEN_EVENT, SearchButton, openSiteSearch } from "./GlobalSearch";
 import { Icon, IconTile } from "./Icon";
-import { ThemeToggle } from "./ThemeToggle";
-import { LANG_COOKIE, type Dict, type Lang } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n";
 import type { Phone } from "@/lib/types";
 
 type Props = { t: Dict; lang: Lang; er: Phone; advisory: { active: boolean; text: string; level: "info" | "urgent" } };
@@ -23,7 +22,6 @@ const getScrolledServer = () => false;
 
 export function Header({ t, lang, er, advisory }: Props) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [panelTop, setPanelTop] = useState(72);
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
@@ -31,21 +29,21 @@ export function Header({ t, lang, er, advisory }: Props) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Six items at most, in the desktop bar and the phone menu alike. The logo
-  // goes home, Departments sits under Services, and News, Appointment, Careers
-  // and Feedback are a smaller secondary group in the menu (and in the footer).
+  // Seven items, in the desktop bar and the phone menu alike. The logo goes
+  // home, Departments sits under Services, and News, Appointment and Feedback
+  // are a smaller secondary group in the menu (and in the footer).
   const links = [
     { href: "/about", label: t.nav.about },
     { href: "/services", label: t.nav.services, also: ["/departments"] },
     { href: "/doctors", label: t.nav.doctors },
     { href: "/conditions", label: t.nav.conditions },
     { href: "/patient-guide", label: t.nav.guide },
+    { href: "/careers", label: t.nav.careers },
     { href: "/contact", label: t.nav.contact },
   ];
   const moreLinks = [
     { href: "/news", label: t.nav.news },
     { href: "/appointment", label: t.requestAppointment },
-    { href: "/careers", label: t.nav.careers },
     { href: "/feedback", label: t.feedback },
   ];
 
@@ -123,13 +121,6 @@ export function Header({ t, lang, er, advisory }: Props) {
     if (returnFocus) menuButtonRef.current?.focus();
   }
 
-  function switchLang() {
-    const next = lang === "en" ? "fil" : "en";
-    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = next === "fil" ? "fil" : "en";
-    router.refresh();
-  }
-
   return (
     <>
       {advisory.active && advisory.text ? (
@@ -162,7 +153,7 @@ export function Header({ t, lang, er, advisory }: Props) {
         <div className="mx-auto flex h-[72px] w-full max-w-[78rem] items-center gap-2 px-4 sm:gap-3 sm:px-5 md:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-xl py-1 sm:gap-3 xl:shrink-0" aria-label="Mindoro Medical Center-Calapan, home">
             {/* The real MMCC emblem; the name beside it carries the meaning, so alt="". */}
-            <BrandLogo size={44} className="!h-10 !w-10 sm:!h-11 sm:!w-11" />
+            <BrandLogo size={44} className="!h-10 !w-10 sm:!h-11 sm:!w-11" loaderTarget />
             <span className="min-w-0 leading-tight">
               {/* From 1280px the name wraps to two lines so the six links, search and ER pill fit (also in Filipino). */}
               {/* Phones: never clamped, so the full name always shows (the ER pill shrinks to "ER" under 380px to make room). */}
@@ -178,19 +169,22 @@ export function Header({ t, lang, er, advisory }: Props) {
                 const current = inSection(l.href, l.also);
                 return (
                   <li key={l.href}>
-                    {/* Current section: a soft tinted pill with bold teal text (shape + weight, not colour
-                        alone, and never an underline); other links get the same pill on hover. */}
+                    {/* Current section: bold text with a yellow underline bar (shape + weight, not colour
+                        alone). Other links grow the same bar from the left on hover/focus. No background. */}
                     <Link
                       href={l.href}
                       aria-current={page ? "page" : current ? "true" : undefined}
-                      className={`relative flex min-h-11 items-center whitespace-nowrap rounded-full pr-2.5 text-[15px] transition-colors ${
-                        current ? "bg-mist pl-[1.125rem] font-bold text-blue" : "pl-2.5 font-semibold text-ink hover:bg-mist hover:text-blue"
+                      className={`nav-line group relative flex min-h-11 items-center whitespace-nowrap px-2.5 text-[15px] transition-colors ${
+                        current ? "font-bold text-blue" : "font-semibold text-ink hover:text-blue"
                       }`}
                     >
-                      {/* Current section: a small teal dot in the pill's wider left padding (shape cue, never
-                          an underline; the gaps between links stay the same). */}
-                      {current ? <span aria-hidden="true" className="absolute left-2 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-sky" /> : null}
                       {l.label}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-2.5 bottom-1.5 h-[3px] origin-left rounded-full bg-amber transition-transform duration-300 ${
+                          current ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                        }`}
+                      />
                     </Link>
                   </li>
                 );
@@ -198,27 +192,23 @@ export function Header({ t, lang, er, advisory }: Props) {
             </ul>
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2 xl:gap-1.5">
-            {/* Site search (Ctrl/⌘+K or "/"). The dialog is mounted once by the site layout. */}
-            {/* Phones under 640px use the quick-action bar and the menu instead, so the name is never cut. */}
-            <SearchButton lang={lang} onBeforeOpen={beforeSearch} className="hidden sm:grid" />
-            {/* The name stays in the page language; only the visible target-language word carries lang. */}
+          {/* Below 1280px this group fills the space after the logo, so the search bar stretches. */}
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:min-w-0 sm:flex-1 sm:justify-end xl:ml-3 xl:flex-none xl:gap-2">
+            {/* Site search (Ctrl/⌘+K or "/"): a wide bar with the word "Search". The dialog is mounted once by the site layout.
+                Phones under 640px use the quick-action bar and the menu instead, so the name is never cut. */}
+            <SearchButton lang={lang} wide onBeforeOpen={beforeSearch} className="hidden sm:flex sm:min-w-0 sm:max-w-sm sm:flex-1 xl:w-44 xl:flex-none" />
             <button
+              ref={menuButtonRef}
               type="button"
-              onClick={switchLang}
-              className="hidden h-11 items-center gap-1.5 rounded-full border-[1.5px] border-field bg-surface px-3.5 text-[15px] font-semibold text-ink transition hover:border-blue hover:bg-mist hover:text-blue md:inline-flex"
-              aria-label={`${t.langSwitchShort}: ${t.langSwitchLabel}`}
-              title={t.langSwitchLabel}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-field bg-surface text-ink transition hover:border-blue hover:bg-mist hover:text-blue xl:hidden"
+              onClick={toggleMenu}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? t.ui.closeMenu : t.ui.openMenu}
             >
-              {/* Wide bar: the short code alone, so the bar fits in Filipino too. */}
-              <Icon name="globe" size={18} className="xl:hidden" />
-              <span lang={lang === "en" ? "fil" : "en"} className="xl:hidden">{t.langSwitch}</span>
-              <span lang={lang === "en" ? "fil" : "en"} className="hidden xl:inline">{t.langSwitchShort}</span>
+              <Icon name={open ? "x" : "menu"} size={22} />
             </button>
-            <span className="hidden md:block">
-              <ThemeToggle lang={lang} />
-            </span>
-            {/* ER status in words plus the number, one tap from every page. */}
+            {/* ER status in words plus the number, one tap from every page. Always the last item, at the far right. */}
             <a href={`tel:${er.tel}`} className="btn btn-er !min-h-11 shrink-0 !gap-2 !px-3.5 !text-[15px] max-[379px]:!gap-1.5 max-[379px]:!px-3 sm:!px-4 xl:!py-1.5">
               <Icon name="phone" size={18} />
               <span className="sm:hidden">
@@ -241,17 +231,6 @@ export function Header({ t, lang, er, advisory }: Props) {
                 <span className="sr-only tabular-nums sm:not-sr-only">{er.display}</span>
               </span>
             </a>
-            <button
-              ref={menuButtonRef}
-              type="button"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-field bg-surface text-ink transition hover:border-blue hover:bg-mist hover:text-blue xl:hidden"
-              onClick={toggleMenu}
-              aria-expanded={open}
-              aria-controls="mobile-nav"
-              aria-label={open ? t.ui.closeMenu : t.ui.openMenu}
-            >
-              <Icon name={open ? "x" : "menu"} size={22} />
-            </button>
           </div>
         </div>
 
@@ -333,13 +312,6 @@ export function Header({ t, lang, er, advisory }: Props) {
                 </li>
               </ul>
             </div>
-
-            <div className="mt-5 flex items-center gap-3 border-t border-line pt-5">
-              <button type="button" onClick={switchLang} className="btn btn-ghost flex-1 !min-h-[52px]" aria-label={`${t.langSwitch}: ${t.langSwitchLabel}`}>
-                <Icon name="globe" size={18} /> <span lang={lang === "en" ? "fil" : "en"}>{t.langSwitch}</span>
-              </button>
-              <ThemeToggle lang={lang} className="!h-[52px] !w-[52px] shrink-0" />
-            </div>
           </nav>
         </div>
       </header>
@@ -390,15 +362,23 @@ function MenuLink({
       aria-current={page ? "page" : current ? "true" : undefined}
       className={`group relative flex items-center gap-3 rounded-2xl px-4 transition-colors ${
         secondary ? "min-h-12 py-2.5 text-base" : "min-h-14 py-3 text-lg"
-      } ${current ? "bg-mist font-bold text-blue" : `${secondary ? "font-medium" : "font-semibold"} text-ink hover:bg-mist hover:text-blue`}`}
+      } ${current ? "font-bold text-blue" : `${secondary ? "font-medium" : "font-semibold"} text-ink hover:text-blue`}`}
     >
-      {current ? <span aria-hidden="true" className="absolute inset-y-3 left-0 w-1 rounded-full bg-blue" /> : null}
       {index ? (
         <span aria-hidden="true" className="w-7 shrink-0 text-[0.8125rem] font-extrabold tabular-nums tracking-[0.1em] text-blue">
           {String(index).padStart(2, "0")}
         </span>
       ) : null}
-      <span className="min-w-0 flex-1">{label}</span>
+      <span className="min-w-0 flex-1">
+        {/* Yellow underline under the label: on for the current section, grows in on hover. */}
+        <span className="relative inline-block pb-1">
+          {label}
+          <span
+            aria-hidden="true"
+            className={`absolute inset-x-0 bottom-0 h-[3px] origin-left rounded-full bg-amber transition-transform duration-300 ${current ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
+          />
+        </span>
+      </span>
       <Icon name="chevron" size={20} className={`arrow-nudge ${current ? "text-blue" : "text-muted"}`} />
     </Link>
   );

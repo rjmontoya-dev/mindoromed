@@ -71,37 +71,41 @@ const fixed = [
   ["#FFFFFF", "#0A5577", 4.5, "White on navy gradient end"],
   ["#FFFFFF", "#1F7799", 4.5, "White on hero-bg worst case (teal radial over gradient end)"],
   ["#FFFFFF", "#176685", 4.5, "White on teal band end"],
-  ["#082F45", "#F7AD19", 4.5, "Navy label on amber button"],
+  ["#082F45", "#F6AD18", 4.5, "Navy label on amber button"],
   ["#082F45", "#9FE7F5", 7, "Navy text on palette aqua"],
   ["#053F5C", "#FFFFFF", 7, "Deep navy headings on white"],
   // Home redesign (motion kit and sections)
-  ["#F7AD19", "#053F5C", 4.5, "Amber eyebrow numbers on navy"],
-  ["#082F45", "#F7AD19", 3, "Ticker focus ring on amber"],
+  ["#F6AD18", "#053F5C", 4.5, "Amber eyebrow numbers on navy"],
+  ["#082F45", "#F6AD18", 3, "Ticker focus ring on amber"],
   ["#9FE7F5", "#053F5C", 4.5, "Aqua text on navy"],
   ["#9FE7F5", "#0A5577", 4.5, "Aqua text on navy-soft"],
   ["#FFFFFF", "#C42B34", 4.5, "White on ER button in navy bands"],
   ["#FFFFFF", "#C42B34", 3, "White ring around ER button (edge vs red)"],
   ["#FFFFFF", "#053F5C", 3, "White ring around ER button (edge vs navy)"],
   ["#7FD3EA", "#0B2534", 4.5, "Dark mode: aqua/blue text on surface (also in DARK blueText vs surface)"],
-  // Gradient accent words (.accent-grad / .accent-grad-words, --ag-a -> --ag-b). Headings only
-  // (smallest is 20px extrabold; >= 18.66px bold = large text, AA 3:1); the first stop also clears 4.5:1. Every stop on every background.
-  ["#176685", "#FFFFFF", 4.5, "Light accent gradient start on cards"],
-  ["#176685", "#F4FAFC", 4.5, "Light accent gradient start on page"],
-  ["#176685", "#E6F6FA", 4.5, "Light accent gradient start on mist (page-hero top)"],
-  ["#2A86A8", "#FFFFFF", 3, "Light accent gradient end on cards (large text)"],
-  ["#2A86A8", "#F4FAFC", 3, "Light accent gradient end on page (large text)"],
-  ["#2A86A8", "#E6F6FA", 3, "Light accent gradient end on mist (large text)"],
-  ["#2A86A8", "#C9F0F8", 3, "Light accent gradient end over hero glass circle (large text)"],
-  ["#7FD3EA", "#061A26", 4.5, "Dark accent gradient start on page"],
-  ["#7FD3EA", "#0F2F42", 4.5, "Dark accent gradient start on mist"],
-  ["#7FD3EA", "#154058", 4.5, "Dark accent gradient start over hero glass circle"],
-  ["#B6EEF9", "#061A26", 4.5, "Dark accent gradient end on page"],
-  ["#B6EEF9", "#0B2534", 4.5, "Dark accent gradient end on surface"],
-  ["#B6EEF9", "#154058", 4.5, "Dark accent gradient end over hero glass circle"],
-  ["#9FE7F5", "#04324A", 4.5, "Navy-band accent gradient start on surface-deep end"],
-  ["#D6F6FC", "#053F5C", 4.5, "Navy-band accent gradient end on navy"],
-  ["#D6F6FC", "#04324A", 4.5, "Navy-band accent gradient end on surface-deep end"],
-  ["#D6F6FC", "#0A5577", 4.5, "Navy-band accent gradient end on navy-soft"],
+  // Gradient accent words (.accent-grad / .accent-grad-words, --ag-a -> --ag-b): the logo yellow.
+  // Headings only (smallest is 20px extrabold; >= 18.66px bold = large text, AA 3:1). On light
+  // backgrounds the yellow is deepened to gold so every stop clears 3:1; on navy and dark mode it
+  // is the bright logo yellow. Every stop on every background.
+  ["#F6AD18", "#FFFFFF", 3, "Light accent yellow start on cards (large text)"],
+  ["#F6AD18", "#F4FAFC", 3, "Light accent yellow start on page (large text)"],
+  ["#F6AD18", "#E6F6FA", 3, "Light accent yellow start on mist (large text)"],
+  ["#F6AD18", "#FFFFFF", 3, "Light accent yellow end on cards (large text)"],
+  ["#F6AD18", "#F4FAFC", 3, "Light accent yellow end on page (large text)"],
+  ["#F6AD18", "#E6F6FA", 3, "Light accent yellow end on mist (large text)"],
+  ["#F6AD18", "#C9F0F8", 3, "Light accent yellow end over hero glass circle (large text)"],
+  ["#F6AD18", "#061A26", 4.5, "Dark accent yellow start on page"],
+  ["#F6AD18", "#0F2F42", 4.5, "Dark accent yellow start on mist"],
+  ["#F6AD18", "#154058", 3, "Dark accent yellow start over hero glass circle (large text)"],
+  ["#F6AD18", "#061A26", 4.5, "Dark accent yellow end on page"],
+  ["#F6AD18", "#0B2534", 4.5, "Dark accent yellow end on surface"],
+  ["#F6AD18", "#154058", 4.5, "Dark accent yellow end over hero glass circle"],
+  ["#F6AD18", "#04324A", 4.5, "Navy-band accent yellow start on surface-deep end"],
+  ["#F6AD18", "#053F5C", 4.5, "Navy-band accent yellow start on navy"],
+  ["#F6AD18", "#0A5577", 3, "Navy-band accent yellow start on navy-soft (large text)"],
+  ["#F6AD18", "#053F5C", 4.5, "Navy-band accent yellow end on navy"],
+  ["#F6AD18", "#04324A", 4.5, "Navy-band accent yellow end on surface-deep end"],
+  ["#F6AD18", "#0A5577", 3, "Navy-band accent yellow end on navy-soft (large text)"],
   // Story chapter dock: current chapter = navy on an aqua pill.
   ["#053F5C", "#9FE7F5", 7, "Current chapter (dock) navy text on aqua pill"],
   // Header ER pill (from 1280px): "ER 24/7" in 12px extrabold above the number, white on ER red.
@@ -112,7 +116,7 @@ const fixed = [
   ["#082F45", "#CBF0F8", 7, "Mesh: ink on light worst case"],
   ["#35566A", "#CBF0F8", 4.5, "Mesh: muted (lead, sample note) on light worst case"],
   ["#176685", "#CBF0F8", 4.5, "Mesh: blue eyebrow/links on light worst case"],
-  ["#2A86A8", "#CBF0F8", 3, "Mesh: accent gradient end on light worst case (large text)"],
+  ["#F6AD18", "#CBF0F8", 3, "Mesh: accent yellow on light worst case (large text)"],
   ["#EAF6FA", "#1C4052", 7, "Mesh: dark ink on dark worst case"],
   ["#BCD3DD", "#1C4052", 4.5, "Mesh: dark muted on dark worst case"],
   ["#7FD3EA", "#1C4052", 4.5, "Mesh: dark blue / accent start on dark worst case"],
@@ -133,8 +137,8 @@ const fixed = [
   ["#D9E2E7", "#053F5C", 7, "Navy band: white/85 (composite) body on navy"],
   ["#D9E2E7", "#1B5771", 4.5, "Navy band: white/85 (composite) body on the glow"],
   ["#9FE7F5", "#1B5771", 4.5, "Navy band: aqua eyebrow/links on the glow"],
-  ["#F7AD19", "#1B5771", 3, "Navy band: amber eyebrow numbers / step numbers on the glow (bold, large or non-text)"],
-  ["#F7AD19", "#04324A", 4.5, "Navy band: amber numbers on gradient end"],
+  ["#F6AD18", "#1B5771", 3, "Navy band: amber eyebrow numbers / step numbers on the glow (bold, large or non-text)"],
+  ["#F6AD18", "#04324A", 4.5, "Navy band: amber numbers on gradient end"],
   ["#D6F6FC", "#1B5771", 4.5, "Navy band: accent gradient end on the glow"],
   // glass-dark rows (white 8% over navy = #194E69; over the glow #2D647C; hover white 15% = #2A5C74).
   ["#FFFFFF", "#194E69", 7, "Glass-dark: white on navy"],
@@ -192,7 +196,7 @@ const fixed = [
   ["#BFE3EE", "#1E526C", 4.5, "Guide cover: 'Plain-language guide' on white/10 pill over navy"],
   ["#9FE7F5", "#2A5F78", 3, "Guide cover: aqua body-system icon on white/10 over the navy glow (non-text)"],
   // Department mosaic tiles (hero): amber tile label, glass tile label.
-  ["#082F45", "#F7AD19", 4.5, "Department mosaic: navy label on amber tile"],
+  ["#082F45", "#F6AD18", 4.5, "Department mosaic: navy label on amber tile"],
   ["#FFFFFF", "#C42B34", 4.5, "Department mosaic: white label on ER tile"],
   // Conditions A–Z letter tiles: count (muted) on mist; letter = accent gradient (large) on mist.
   ["#35566A", "#E6F6FA", 4.5, "Letter tile: count on mist"],
@@ -207,7 +211,7 @@ const fixed = [
 const banned = [
   ["#52707F", "#CBF0F8", 4.5, "text-subtle on bg-mesh (use text-muted there)"],
 ];
-// "Navy ticker text on amber" (#082F45 on #F7AD19, min 4.5) is the amber button pair above.
+// "Navy ticker text on amber" (#082F45 on #F6AD18, min 4.5) is the amber button pair above.
 
 let failed = 0;
 const row = (mode, what, fg, bg, r, min) => {

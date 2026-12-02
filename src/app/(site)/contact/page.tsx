@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { parseHeadline, sectionText } from "@/lib/pageText";
+import { getPageImages, getPageText } from "@/lib/pageTextServer";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Breadcrumb, Callout, CtaSlab, ListRow, MediaFrame, NEW_TAB, PageHero, Section, StatTile, Steps, type JumpLink } from "@/components/site/Blocks";
-import { ChatButton } from "@/components/site/ChatButton";
+import { Breadcrumb, Callout, ListRow, MediaFrame, PageHero, Section, StatTile, Steps, type JumpLink } from "@/components/site/Blocks";
 import { HmoPartners } from "@/components/site/HmoPartners";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { CopyNumber } from "@/components/site/motion/CopyNumber";
@@ -12,7 +13,6 @@ import { langOf, tr } from "@/components/site/pages/guide-contact/guideFil";
 import { readDb } from "@/lib/db";
 import { localLandmark } from "@/lib/landmark";
 import { getLang } from "@/lib/lang";
-import { BUILDING } from "@/lib/media";
 import { clinicPhone, mainPhone } from "@/lib/phones";
 import { LINK_HOVER } from "@/components/site/Links";
 
@@ -23,6 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage() {
   const fil = (await getLang()) === "fil";
+  // Banner words: CMS edit (Website content > Page text) or the default.
+  const pt = getPageText("contact", fil ? "fil" : "en");
+  const img = getPageImages("contact", fil ? "fil" : "en");
+  const head = parseHeadline(pt.title);
   const { settings: s, hmo } = readDb();
   const lm = localLandmark(s.landmark, fil);
   const er = mainPhone(s.phones);
@@ -30,7 +34,6 @@ export default async function ContactPage() {
   const clinic = clinicLine.tel !== er.tel ? clinicLine : null;
   const others = s.phones.filter((p) => p.tel !== er.tel && p.tel !== clinic?.tel);
   const visiting = tr(s.visitingHours, fil);
-  const newTab = fil ? NEW_TAB.fil : NEW_TAB.en;
 
   const jump: JumpLink[] = [
     { href: "#contact-ways", label: fil ? "Tumawag" : "Call", icon: "phone" },
@@ -45,14 +48,14 @@ export default async function ContactPage() {
         variant="slab"
         fil={fil}
         breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Lokasyon at contact" : "Find us" }]} />}
-        kicker={fil ? "Lokasyon at contact" : "Find us and contact"}
-        titleText={fil ? "Sa Nautical Highway, bukas 24 oras" : "On the Nautical Highway, open 24 hours"}
-        accent={3}
-        lead={s.address}
+        kicker={pt.kicker}
+        titleText={head.text}
+        accent={head.accent}
+        lead={pt.lead || s.address}
         jump={jump}
         media={
           <MediaFrame
-            photo={BUILDING.frontRamp}
+            photo={img.hero}
             shape="notch"
             aspect="aspect-[4/5]"
             sizes="(min-width: 1248px) 28rem, 38vw"
@@ -88,12 +91,9 @@ export default async function ContactPage() {
 
       <Section
         id="contact-ways"
+        {...sectionText(pt, "contact-ways")}
         tone="surface"
         index="01"
-        kicker={fil ? "Makipag-ugnayan" : "Get in touch"}
-        title={fil ? "Tumawag o mag-message" : "Call or message us"}
-        accent={fil ? 1 : 2}
-        lead={fil ? "Pindutin ang numero para tumawag. Para sa emergency, gamitin ang linya ng ER: bukas ito nang 24 oras." : "Tap a number to call. For emergencies, use the ER line: it is open 24 hours."}
         headLayout="split"
       >
         <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
@@ -158,11 +158,9 @@ export default async function ContactPage() {
 
       <Section
         id="directions"
+        {...sectionText(pt, "directions")}
         tone="cloud"
         index="02"
-        kicker={fil ? "Paano kami puntahan" : "Find us"}
-        title={fil ? "Paano pumunta rito" : "How to get here"}
-        accent={1}
         className="border-t border-line"
       >
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -179,18 +177,16 @@ export default async function ContactPage() {
             </div>
           </div>
           <div className="grid min-w-0 content-start gap-6 lg:col-span-7">
-            <MapCard query={s.mapQuery} address={s.address} fil={fil} photo={BUILDING.aerialFront} sizes="(min-width: 1248px) 42rem, (min-width: 1024px) 55vw, 100vw" className="lg:min-h-[30rem]" />
+            <MapCard query={s.mapQuery} address={s.address} fil={fil} photo={img.map} sizes="(min-width: 1248px) 42rem, (min-width: 1024px) 55vw, 100vw" className="lg:min-h-[30rem]" />
           </div>
         </div>
       </Section>
 
       <Section
         id="hours"
+        {...sectionText(pt, "hours")}
         tone="surface"
         index="03"
-        kicker={fil ? "Oras" : "Hours"}
-        title={fil ? "Kailan kami bukas" : "When we are open"}
-        accent={fil ? 1 : 2}
         className="border-t border-line"
       >
         <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
@@ -225,39 +221,13 @@ export default async function ContactPage() {
 
       <Section
         id="hmo-partners"
+        {...sectionText(pt, "hmo-partners")}
         tone="soft"
         index="04"
-        kicker="HMO · PhilHealth"
-        title={fil ? "Mga tinatanggap na HMO at PhilHealth" : "Accepted HMOs and PhilHealth"}
-        accent={1}
         className="border-t border-line"
       >
         <HmoPartners hmo={hmo} fil={fil} phone={er} />
       </Section>
-
-      <CtaSlab
-        id="contact-cta"
-        kicker={fil ? "Mga tanong" : "Questions"}
-        title={fil ? "May tanong o puna?" : "Have a question or feedback?"}
-        accent={1}
-        lead={fil ? "Magtanong sa aming assistant, o sabihin sa amin ang inyong karanasan." : "Ask our assistant for quick answers, or tell us how we did."}
-        watermark="MMCC"
-        actions={
-          <>
-            <ChatButton className="btn btn-light">
-              <Icon name="chat" size={18} /> {fil ? "Magtanong sa MMCC" : "Ask MMCC"}
-            </ChatButton>
-            <Link href="/feedback" className="btn btn-glass group">
-              {fil ? "Magpadala ng feedback" : "Send feedback"}
-              <Icon name="arrow" size={18} className="arrow-nudge" />
-            </Link>
-            <a href={s.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-glass">
-              <Icon name="facebook" size={18} /> Facebook
-              <span className="sr-only"> {newTab}</span>
-            </a>
-          </>
-        }
-      />
     </>
   );
 }

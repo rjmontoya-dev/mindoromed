@@ -31,6 +31,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     { area: "feedback", href: "/admin/feedback", label: "Feedback inbox", icon: "message", group: "Hospital", badge: db.feedback.filter((f) => f.status === "new").length },
     { area: "content", href: "/admin/content", label: "Website content", icon: "file", group: "Website" },
     { area: "careers", href: "/admin/careers", label: "Careers", icon: "briefcase", group: "Website", badge: db.applications.filter((a) => a.status === "new").length },
+    { area: "analytics", href: "/admin/analytics", label: "Analytics", icon: "chart", group: "Website" },
     { area: "agents", href: "/admin/agents", label: "Agents", icon: "sparkles", group: "System" },
     { area: "users", href: "/admin/users", label: "Users and roles", icon: "users", group: "System" },
     { area: "log", href: "/admin/log", label: "Activity log", icon: "list", group: "System" },

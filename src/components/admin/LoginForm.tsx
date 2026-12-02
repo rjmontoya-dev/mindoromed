@@ -7,15 +7,9 @@ import type { Role } from "@/lib/types";
 import { Icon, type IconName } from "./icons";
 import { ErrorNote } from "./ui";
 
+// Only the administrator account for now; other staff accounts can be added in Users and roles.
 const DEMO: { role: Role; label: string; hint: string; icon: IconName }[] = [
-  { role: "admin", label: "Enter as Hospital administrator", hint: "Management: census, reports, ops summary, users", icon: "shield" },
-  { role: "admitting", label: "Enter as Admitting and ER desk", hint: "Register patients, ER arrivals, admit and discharge", icon: "userPlus" },
-  { role: "nurse", label: "Enter as Nurse station", hint: "Vital signs, notes, medicines given, charges", icon: "bed" },
-  { role: "doctor", label: "Enter as Doctor", hint: "Assessment, lab orders, admit and discharge orders", icon: "stethoscope" },
-  { role: "medtech", label: "Enter as Medical technologist", hint: "Lab queue: receive, enter and release results", icon: "flask" },
-  { role: "billing", label: "Enter as Billing and HMO", hint: "Charge check, PhilHealth and HMO, final statement", icon: "receipt" },
-  { role: "cashier", label: "Enter as Cashier", hint: "Payments, receipts, shift close-out", icon: "wallet" },
-  { role: "editor", label: "Enter as Editor", hint: "News, doctors, careers, feedback", icon: "pen" },
+  { role: "admin", label: "Enter as Hospital administrator", hint: "Every menu: appointments, patients, billing, website, users", icon: "shield" },
 ];
 
 export function LoginForm({ demoMode }: { demoMode: boolean }) {
@@ -74,7 +68,7 @@ export function LoginForm({ demoMode }: { demoMode: boolean }) {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void signIn(d.role, { demoRole: d.role })}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-left transition hover:border-sky hover:bg-mist disabled:opacity-60"
+                className="group flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-left transition hover:bg-mist disabled:opacity-60"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-blue transition group-hover:bg-white">
                   <Icon name={d.icon} size={19} />
@@ -88,7 +82,7 @@ export function LoginForm({ demoMode }: { demoMode: boolean }) {
             ))}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted">
-            These open seeded demo accounts so you can show each role. Turn them off with <code className="rounded bg-mist px-1">DEMO_MODE=false</code> before going live.
+            This opens the seeded administrator account. Turn them off with <code className="rounded bg-mist px-1">DEMO_MODE=false</code> before going live.
           </p>
         </div>
       )}

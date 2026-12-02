@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Breadcrumb, Callout, CtaSlab, InfoRow, ListRow, PageHero, Section, Steps, type HeroFact, type StepItem } from "@/components/site/Blocks";
+import { Breadcrumb, Callout, InfoRow, ListRow, PageHero, Section, Steps, type HeroFact, type StepItem } from "@/components/site/Blocks";
 import { ApplyForm } from "@/components/site/Forms";
 import { Icon } from "@/components/site/Icon";
 import { SectionTitle } from "@/components/site/motion/SectionTitle";
@@ -312,30 +312,6 @@ export default async function JobPage(props: PageProps<"/careers/[slug]">) {
           </ul>
         </Section>
       ) : null}
-
-      <CtaSlab
-        id="job-questions"
-        kicker={fil ? "May tanong?" : "Questions?"}
-        title={fil ? "May tanong tungkol sa trabaho sa MMCC?" : "Questions about working at MMCC?"}
-        accent={2}
-        lead={
-          fil
-            ? `Mag-email sa ${settings.email}, o makipag-ugnayan sa ospital.`
-            : `Email ${settings.email}, or get in touch with the hospital.`
-        }
-        watermark="MMCC"
-        actions={
-          <>
-            <a href={mailto} className="btn btn-light group">
-              <Icon name="mail" size={18} /> {fil ? "Mag-email sa amin" : "Email us"}
-              <Icon name="arrow" size={18} className="arrow-nudge" />
-            </a>
-            <Link href="/contact" className="btn btn-glass">
-              {fil ? "Makipag-ugnayan" : "Contact us"}
-            </Link>
-          </>
-        }
-      />
     </>
   );
 }

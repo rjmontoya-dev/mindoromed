@@ -52,6 +52,9 @@ export type Settings = {
   facts?: VerifiedFact[];
 };
 
+/** A picture staff chose in the CMS (a site photo or an upload); its size comes from the library. */
+export type ChosenImage = { src: string; width: number; height: number; alt: string; altFil?: string };
+
 export type Department = {
   id: string;
   slug: string;
@@ -61,6 +64,8 @@ export type Department = {
   hours: string;
   location: string;
   icon: string;
+  /** CMS photo; without one the page uses the stock photo for the slug (src/lib/media.ts). */
+  photo?: ChosenImage;
   sample?: boolean;
 };
 
@@ -72,6 +77,8 @@ export type Service = {
   details: string[];
   hours: string;
   icon: string;
+  /** CMS photo; without one the page uses the stock photo for the slug (src/lib/media.ts). */
+  photo?: ChosenImage;
   sample?: boolean;
 };
 
@@ -293,6 +300,9 @@ export type User = {
   doctorId?: string;
 };
 
+/** An image uploaded in the CMS. */
+export type MediaItem = { id: string; file: string; src: string; width: number; height: number; alt: string; name: string; bytes: number; uploadedAt: string; uploadedBy: string };
+
 export type LogEntry = {
   id: string;
   at: string;
@@ -321,6 +331,12 @@ export type Db = {
   /** Named data migrations already applied to this document (see src/lib/db.ts). */
   meta?: { migrations: string[] };
   settings: Settings;
+  /** CMS edits to page banner text, "<page>.<field>" -> { en, fil } (see src/lib/pageText.ts). */
+  pageText?: Record<string, { en?: string; fil?: string }>;
+  /** CMS image choices, "<page>.<slot>" -> image (see src/lib/pageImages.ts). */
+  pageImages?: Record<string, ChosenImage>;
+  /** Images staff uploaded in the CMS (files in data/uploads/media, served at /media/<file>). */
+  media?: MediaItem[];
   departments: Department[];
   services: Service[];
   doctors: Doctor[];

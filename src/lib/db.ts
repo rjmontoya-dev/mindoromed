@@ -17,7 +17,6 @@ import {
   REAL_TAGLINE,
   REAL_TAGLINE_SOURCE,
   seedAccreditations,
-  seedClinicalStaff,
   seedDoctors,
   seedFacts,
   seedHmo,
@@ -251,13 +250,17 @@ const MIGRATIONS: Migration[] = [
     },
   },
   {
-    // Demo accounts for the doctor and medical technologist roles (sample, shared demo password).
-    // Added only when neither the id nor the email is taken, so an admin's own account is never replaced.
+    // Used to add doctor and medical technologist demo accounts. Retired: the admin side runs with
+    // the administrator account only for now (see the next migration).
     name: "2026-12-demo-clinical-accounts",
+    run() {},
+  },
+  {
+    // Administrator only, for now: remove every other sign-in account. Roles stay, so staff
+    // accounts can be added again in Users and roles.
+    name: "2026-12-admin-only-accounts",
     run(db) {
-      for (const u of seedClinicalStaff()) {
-        if (!db.users.some((x) => x.id === u.id || x.email.toLowerCase() === u.email)) db.users.push(u);
-      }
+      db.users = db.users.filter((u) => u.role === "admin");
     },
   },
 ];

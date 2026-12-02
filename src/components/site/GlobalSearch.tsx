@@ -70,8 +70,32 @@ export function openSiteSearch() {
  * Round 44px magnifier button for the header. `onBeforeOpen` lets the header close its
  * phone menu first. The dialog itself is mounted once by the site layout (<GlobalSearch />).
  */
-export function SearchButton({ lang, className = "", onBeforeOpen }: { lang: Lang; className?: string; onBeforeOpen?: () => void }) {
+export function SearchButton({ lang, className = "", wide = false, onBeforeOpen }: { lang: Lang; className?: string; wide?: boolean; onBeforeOpen?: () => void }) {
   const c = COPY[lang];
+  if (wide) {
+    // Stretched search bar: magnifier + the word "Search" + the shortcut hint. The accessible
+    // name ("Search the site") starts with the visible word, so voice control finds it.
+    return (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={c.open}
+        title={`${c.open} (Ctrl+K)`}
+        aria-keyshortcuts="Control+K Meta+K"
+        onClick={() => {
+          onBeforeOpen?.();
+          openSiteSearch();
+        }}
+        className={`group h-11 items-center gap-2.5 rounded-full border-[1.5px] border-field bg-surface pl-4 pr-2 text-left text-[15px] font-semibold text-ink transition hover:border-blue hover:bg-mist hover:text-blue ${className}`}
+      >
+        <Icon name="search" size={18} className="shrink-0 text-blue" />
+        <span className="min-w-0 flex-1 truncate">{lang === "fil" ? "Maghanap" : "Search"}</span>
+        <kbd aria-hidden="true" className="hidden shrink-0 rounded-full border border-line bg-mist px-2 py-0.5 font-sans text-xs font-bold text-muted lg:inline">
+          Ctrl K
+        </kbd>
+      </button>
+    );
+  }
   return (
     <button
       type="button"

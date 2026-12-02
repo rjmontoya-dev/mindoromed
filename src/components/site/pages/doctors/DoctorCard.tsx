@@ -1,25 +1,30 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Badge, DoctorPortrait } from "@/components/site/Blocks";
+import { DoctorPortrait } from "@/components/site/Blocks";
 import { Icon } from "@/components/site/Icon";
 import { DAY_LABELS, doctorSlug } from "@/lib/doctors";
-import { time12 } from "@/lib/format";
 import type { Doctor } from "@/lib/types";
-import type { NextClinic } from "./schedule";
+import { HmoLogoRow, type HmoLogo } from "./HmoLogoRow";
+
+export type { HmoLogo };
+
+/** How many logos fit the card strip before "+N". */
+const MAX_LOGOS = 4;
 
 /**
  * Portrait card for one doctor (directory grid and "other doctors" rows). No hooks, so it renders
  * in server pages and inside the client directory alike.
- * - layout "auto": compact row on phones (96px arch thumbnail beside the text), portrait card from 640px.
+ * - layout "auto": compact row on phones (96px thumbnail beside the text), portrait card from 640px.
  * - layout "stack": always a portrait card (horizontal scroll rows).
  * The name is the card's one link (stretched over the card); the portrait is decorative (alt="").
+ * Clinic days only (no "today" and no room: both change too often to keep current). Doctors who
+ * accept HMO show the accepted payers' logos instead of a text badge.
  */
 export function DoctorCard({
   doctor: d,
   fil,
   department,
-  next,
-  scheduleKnown,
+  hmoLogos = [],
   headingLevel = 3,
   layout = "auto",
   revealIndex,
@@ -28,10 +33,8 @@ export function DoctorCard({
   doctor: Doctor;
   fil: boolean;
   department?: string;
-  /** Today's slot or the next clinic day (from nextClinic()). */
-  next: NextClinic | null;
-  /** False while "today" is unknown: the card then lists the clinic days instead of the next slot. */
-  scheduleKnown: boolean;
+  /** Accepted payers' logos, shown when the doctor accepts HMO. */
+  hmoLogos?: HmoLogo[];
   headingLevel?: 2 | 3 | 4;
   layout?: "auto" | "stack";
   revealIndex?: number;
@@ -40,9 +43,8 @@ export function DoctorCard({
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   const stack = layout === "stack";
   const specialty = fil && d.specialtyFil ? d.specialtyFil : d.specialty;
-  const dayName = (day: Doctor["schedule"][number]["day"]) => (fil ? DAY_LABELS[day].fil : DAY_LABELS[day].en);
   const dayShort = (day: Doctor["schedule"][number]["day"]) => (fil ? DAY_LABELS[day].filShort : DAY_LABELS[day].enShort);
-  const callForSchedule = fil ? "Tumawag para sa iskedyul" : "Call for the schedule";
+  const days = d.schedule.map((s) => dayShort(s.day)).join(", ");
   const style = revealIndex === undefined ? undefined : ({ "--reveal-delay": `${Math.min(revealIndex * 60, 300)}ms` } as CSSProperties);
 
   return (
@@ -70,45 +72,26 @@ export function DoctorCard({
         </H>
         {department ? <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{department}</p> : null}
 
-        <ul className="mt-3 grid gap-1.5 text-[0.9375rem] leading-snug text-muted">
-          <li className="flex items-start gap-2">
-            <Icon name="clock" size={16} className="mt-0.5 shrink-0 text-blue" />
-            {scheduleKnown ? (
-              next ? (
-                <span>
-                  <b className="font-bold text-ink">{next.isToday ? (fil ? "Ngayon" : "Today") : dayName(next.day)}</b> · {time12(next.start)} – {time12(next.end)}
-                </span>
-              ) : (
-                <span>{callForSchedule}</span>
-              )
-            ) : (
-              <span>{d.schedule.map((s) => dayShort(s.day)).join(", ") || callForSchedule}</span>
-            )}
-          </li>
-          <li className="flex items-start gap-2">
-            <Icon name="pin" size={16} className="mt-0.5 shrink-0 text-blue" />
-            <span>{d.room}</span>
-          </li>
-        </ul>
+        <p className="mt-3 flex items-start gap-2 text-[0.9375rem] leading-snug text-muted">
+          <Icon name="calendar" size={16} className="mt-0.5 shrink-0 text-gold-deep" />
+          <span>
+            <span className="visually-hidden">{fil ? "Araw ng clinic: " : "Clinic days: "}</span>
+            {days || (fil ? "Tumawag para sa iskedyul" : "Call for the schedule")}
+          </span>
+        </p>
 
-        {next?.isToday || d.acceptsHmo ? (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {next?.isToday ? (
-              <Badge tone="ok" icon="check">
-                {fil ? "May clinic ngayon" : "In clinic today"}
-              </Badge>
-            ) : null}
-            {d.acceptsHmo ? (
-              <Badge tone="teal" icon="card">
-                {fil ? "Tumatanggap ng HMO" : "Accepts HMO"}
-              </Badge>
-            ) : null}
-          </div>
+        {d.acceptsHmo && hmoLogos.length ? (
+          <HmoLogoRow logos={hmoLogos} fil={fil} max={MAX_LOGOS} className="mt-3" />
+        ) : d.acceptsHmo ? (
+          <p className="mt-3 flex items-center gap-2 text-[0.9375rem] font-semibold text-ink">
+            <Icon name="card" size={16} className="shrink-0 text-gold-deep" />
+            {fil ? "Tumatanggap ng HMO" : "Accepts HMO"}
+          </p>
         ) : null}
 
         <span aria-hidden="true" className={`mt-auto items-center justify-between gap-3 pt-5 font-bold text-blue ${stack ? "flex" : "hidden sm:flex"}`}>
           {fil ? "Tingnan ang profile" : "View profile"}
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-action group-hover:text-white">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber text-navy transition-colors group-hover:bg-navy group-hover:text-white">
             <Icon name="arrow" size={18} className="arrow-nudge" />
           </span>
         </span>

@@ -2,7 +2,7 @@
 
 import type { CollectionKey, Day } from "@/lib/types";
 
-export type FieldType = "text" | "textarea" | "list" | "select" | "boolean" | "date" | "number" | "schedule" | "steps";
+export type FieldType = "text" | "textarea" | "list" | "select" | "boolean" | "date" | "number" | "schedule" | "steps" | "image";
 
 export type Field = {
   key: string;
@@ -14,7 +14,18 @@ export type Field = {
   required?: boolean;
   help?: string;
   wide?: boolean;
+  /** Editor tab the field shows in (default "Basics"). A record with one tab shows no tabs. */
+  tab?: string;
+  /**
+   * The stored Filipino copy of this English field (from the seed data or the content agent). The
+   * CMS edits English only, so when staff change this field the Filipino copy is dropped and the
+   * Filipino site shows the new English.
+   */
+  fil?: string;
 };
+
+/** What the editor sends for an "image" field; the API checks the picture and adds its size. */
+export type ImageValue = { src: string; alt: string };
 
 export type CollectionSchema = {
   key: CollectionKey;
@@ -36,7 +47,7 @@ export const SCHEMAS: CollectionSchema[] = [
     key: "news", label: "News and advisories", singular: "post", idPrefix: "news", titleKey: "title", subtitleKey: "category",
     description: "Announcements, health tips, training and community updates.",
     fields: [
-      { key: "title", label: "Title", type: "text", required: true, wide: true },
+      { key: "title", label: "Title", type: "text", required: true, wide: true, fil: "titleFil" },
       { key: "status", label: "Status", type: "select", options: ["published", "draft"] },
       { key: "category", label: "Category", type: "select", options: ["Announcement", "Health tip", "Training", "Community"] },
       { key: "date", label: "Date", type: "date" },
@@ -44,30 +55,26 @@ export const SCHEMAS: CollectionSchema[] = [
       { key: "source", label: "Source", type: "select", options: ["cms", "facebook", "agent"] },
       { key: "slug", label: "Web address (slug)", type: "text", help: "Leave empty to build it from the title." },
       { key: "excerpt", label: "Short summary", type: "textarea", wide: true },
-      { key: "body", label: "Article (one paragraph per line)", type: "list", wide: true },
-      { key: "titleFil", label: "Title in Filipino", type: "text", wide: true },
-      { key: "bodyFil", label: "Article in Filipino (one paragraph per line)", type: "list", wide: true },
+      { key: "body", label: "Article (one paragraph per line)", type: "list", wide: true, tab: "Article", fil: "bodyFil" },
     ],
-    defaults: { title: "", status: "draft", category: "Announcement", date: new Date().toISOString(), author: "MMCC Communications", source: "cms", slug: "", excerpt: "", body: [], titleFil: "", bodyFil: [] },
+    defaults: { title: "", status: "draft", category: "Announcement", date: new Date().toISOString(), author: "MMCC Communications", source: "cms", slug: "", excerpt: "", body: [] },
   },
   {
     key: "doctors", label: "Doctors", singular: "doctor", idPrefix: "doc", titleKey: "name", subtitleKey: "specialty",
     description: "Directory with specialty, clinic days and hours.",
     fields: [
       { key: "name", label: "Full name", type: "text", required: true },
-      { key: "specialty", label: "Specialty", type: "text", required: true },
+      { key: "specialty", label: "Specialty", type: "text", required: true, fil: "specialtyFil" },
       { key: "departmentId", label: "Department", type: "select", optionsFrom: "departments" },
       { key: "credentials", label: "Credentials", type: "text" },
       { key: "room", label: "Clinic room", type: "text" },
       { key: "acceptsHmo", label: "Accepts HMO", type: "boolean" },
       { key: "sample", label: "Sample profile (placeholder, not a real MMCC doctor)", type: "boolean", help: "Untick once this is a real doctor on MMCC's roster." },
-      { key: "specialtyFil", label: "Specialty in Filipino", type: "text" },
-      { key: "photo", label: "Photo path", type: "text", help: "A real photo of this doctor, e.g. /images/doctors/dr-name.webp. Leave empty to show initials." },
-      { key: "bio", label: "Short profile", type: "textarea", wide: true },
-      { key: "bioFil", label: "Short profile in Filipino", type: "textarea", wide: true },
-      { key: "schedule", label: "Clinic schedule", type: "schedule", wide: true },
+      { key: "photo", label: "Photo path", type: "text", help: "A real photo of this doctor, e.g. /images/doctors/dr-name.webp. Leave empty to show initials.", tab: "Photo and profile" },
+      { key: "bio", label: "Short profile", type: "textarea", wide: true, tab: "Photo and profile", fil: "bioFil" },
+      { key: "schedule", label: "Clinic schedule", type: "schedule", wide: true, tab: "Clinic schedule" },
     ],
-    defaults: { name: "", specialty: "", departmentId: "", credentials: "MD", room: "", acceptsHmo: true, sample: false, specialtyFil: "", photo: "", bio: "", bioFil: "", schedule: [], avatar: { skin: "#e0ac83", hair: "#1f1a17", hairStyle: "short", coat: "#e8f1fb" } },
+    defaults: { name: "", specialty: "", departmentId: "", credentials: "MD", room: "", acceptsHmo: true, sample: false, photo: "", bio: "", schedule: [], avatar: { skin: "#e0ac83", hair: "#1f1a17", hairStyle: "short", coat: "#e8f1fb" } },
   },
   {
     key: "departments", label: "Departments", singular: "department", idPrefix: "dep", titleKey: "name", subtitleKey: "hours",
@@ -78,8 +85,9 @@ export const SCHEMAS: CollectionSchema[] = [
       { key: "hours", label: "Hours", type: "text" },
       { key: "location", label: "Location", type: "text" },
       iconField,
+      { key: "photo", label: "Photo", type: "image", wide: true, help: "Shown beside this department on the Departments page. Without one, the page uses a stock photo.", tab: "Photo" },
       { key: "summary", label: "Summary", type: "textarea", wide: true },
-      { key: "covers", label: "What it covers (one per line)", type: "list", wide: true },
+      { key: "covers", label: "What it covers (one per line)", type: "list", wide: true, tab: "What it covers" },
     ],
     defaults: { name: "", slug: "", hours: "", location: "", icon: "stethoscope", summary: "", covers: [] },
   },
@@ -91,8 +99,9 @@ export const SCHEMAS: CollectionSchema[] = [
       { key: "slug", label: "Web address (slug)", type: "text", help: "Leave empty to build it from the name." },
       { key: "hours", label: "Hours", type: "text" },
       iconField,
+      { key: "photo", label: "Photo", type: "image", wide: true, help: "Shown on this service's card on the Services page. Without one, the page uses a stock photo.", tab: "Photo" },
       { key: "summary", label: "Summary", type: "textarea", wide: true },
-      { key: "details", label: "Details (one per line)", type: "list", wide: true },
+      { key: "details", label: "Details (one per line)", type: "list", wide: true, tab: "What's included" },
     ],
     defaults: { name: "", slug: "", hours: "", icon: "stethoscope", summary: "", details: [] },
   },
@@ -104,7 +113,7 @@ export const SCHEMAS: CollectionSchema[] = [
       { key: "slug", label: "Web address (slug)", type: "text", help: "Leave empty to build it from the title." },
       iconField,
       { key: "intro", label: "Introduction", type: "textarea", wide: true },
-      { key: "steps", label: "Steps", type: "steps", wide: true },
+      { key: "steps", label: "Steps", type: "steps", wide: true, tab: "Steps" },
     ],
     defaults: { title: "", slug: "", icon: "clipboard", intro: "", steps: [] },
   },
@@ -112,22 +121,18 @@ export const SCHEMAS: CollectionSchema[] = [
     key: "jobs", label: "Careers", singular: "job opening", idPrefix: "job", titleKey: "title", subtitleKey: "department",
     description: "Open positions shown on the careers page.",
     fields: [
-      { key: "title", label: "Job title", type: "text", required: true },
+      { key: "title", label: "Job title", type: "text", required: true, fil: "titleFil" },
       { key: "department", label: "Department", type: "text" },
       { key: "type", label: "Type", type: "select", options: ["Full-time", "Part-time", "Reliever"] },
       { key: "open", label: "Accepting applications", type: "boolean" },
       { key: "postedAt", label: "Posted on", type: "date" },
       { key: "location", label: "Location", type: "text", help: "Leave empty for Calapan City, Oriental Mindoro." },
       { key: "sourceUrl", label: "Public posting link", type: "text", help: "Link to the real posting (Facebook, JobStreet...), if any." },
-      { key: "summary", label: "Summary", type: "textarea", wide: true },
-      { key: "responsibilities", label: "What you'll do (one per line)", type: "list", wide: true },
-      { key: "requirements", label: "Requirements (one per line)", type: "list", wide: true },
-      { key: "titleFil", label: "Job title in Filipino", type: "text", wide: true },
-      { key: "summaryFil", label: "Summary in Filipino", type: "textarea", wide: true },
-      { key: "responsibilitiesFil", label: "What you'll do, in Filipino (one per line)", type: "list", wide: true },
-      { key: "requirementsFil", label: "Requirements in Filipino (one per line)", type: "list", wide: true },
+      { key: "summary", label: "Summary", type: "textarea", wide: true, fil: "summaryFil" },
+      { key: "responsibilities", label: "What you'll do (one per line)", type: "list", wide: true, tab: "Duties and requirements", fil: "responsibilitiesFil" },
+      { key: "requirements", label: "Requirements (one per line)", type: "list", wide: true, tab: "Duties and requirements", fil: "requirementsFil" },
     ],
-    defaults: { title: "", department: "", type: "Full-time", open: true, postedAt: new Date().toISOString(), location: "", sourceUrl: "", summary: "", responsibilities: [], requirements: [], titleFil: "", summaryFil: "", responsibilitiesFil: [], requirementsFil: [] },
+    defaults: { title: "", department: "", type: "Full-time", open: true, postedAt: new Date().toISOString(), location: "", sourceUrl: "", summary: "", responsibilities: [], requirements: [] },
   },
   {
     key: "hmo", label: "HMO partners", singular: "HMO partner", idPrefix: "hmo", titleKey: "name", subtitleKey: "note",
@@ -135,13 +140,12 @@ export const SCHEMAS: CollectionSchema[] = [
     fields: [
       { key: "name", label: "Name", type: "text", required: true },
       { key: "kind", label: "Kind", type: "select", options: ["hmo", "government", "insurer"] },
-      { key: "note", label: "Note", type: "text" },
-      { key: "noteFil", label: "Note in Filipino", type: "text" },
+      { key: "note", label: "Note", type: "text", fil: "noteFil" },
       { key: "logo", label: "Logo path", type: "text", help: "e.g. /images/hmo/name.png. Leave empty to show the name only." },
       { key: "evidenceUrl", label: "Public source link", type: "text", help: "The provider's published list of accredited hospitals that names MMCC." },
       { key: "verified", label: "Confirmed partner", type: "boolean" },
     ],
-    defaults: { name: "", kind: "hmo", note: "", noteFil: "", logo: "", evidenceUrl: "", verified: false },
+    defaults: { name: "", kind: "hmo", note: "", logo: "", evidenceUrl: "", verified: false },
   },
   {
     key: "packages", label: "Check-up packages", singular: "package", idPrefix: "pkg", titleKey: "name", subtitleKey: "forWho",
@@ -226,6 +230,13 @@ export function sanitize(schema: CollectionSchema, body: Record<string, unknown>
               .slice(0, 14)
           : [];
         break;
+      case "image": {
+        // Empty means "use the default photo". The API route checks the picture (resolveImages).
+        const r = (raw ?? {}) as Record<string, unknown>;
+        const src = str(r.src, 300);
+        values[f.key] = src ? ({ src, alt: str(r.alt, 300) } satisfies ImageValue) : null;
+        break;
+      }
     }
     if (f.required && !values[f.key]) return { error: `${f.label} is required.` };
   }

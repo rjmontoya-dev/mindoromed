@@ -6,6 +6,7 @@ import { fullName } from "@/lib/hospital/billing";
 import type { BedView, EncounterSummary } from "@/lib/hospital/types";
 import { useData, useNow } from "../../hooks";
 import { Icon } from "../../icons";
+import { TablePager, usePaged } from "../../Pagination";
 import { EmptyState, ErrorNote, PageHeader, Pill, SkeletonRows } from "../../ui";
 import { Money, PatientName, since, when } from "../shared";
 import { Dialog, PatientSearch, manilaDay, type SearchPatient } from "./common";
@@ -49,6 +50,7 @@ export function AdmissionsBoard() {
       })
       .sort((a, b) => (a.bedCode ?? "").localeCompare(b.bedCode ?? "", undefined, { numeric: true }));
   }, [admitted.data, bedOf, q, ward, type]);
+  const paged = usePaged(rows, 10, `${q}|${ward}|${type}`);
 
   const today = manilaDay();
   const dischargedToday = (discharged.data?.encounters ?? []).filter((e) => e.endedAt && manilaDay(e.endedAt) === today);
@@ -93,7 +95,8 @@ export function AdmissionsBoard() {
       {admitted.data && rows.length === 0 ? <EmptyState icon="bed" title={admitted.data.encounters.length ? "No admitted patient matches" : "No patients admitted"} /> : null}
 
       {rows.length > 0 ? (
-        <section className="card overflow-x-auto" aria-label="Admitted patients">
+        <section className="card overflow-hidden" aria-label="Admitted patients">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[60rem] text-left text-sm">
             <thead className="border-b border-line bg-cloud text-xs uppercase tracking-wider text-muted">
               <tr>
@@ -106,7 +109,7 @@ export function AdmissionsBoard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {rows.map((e) => {
+              {paged.items.map((e) => {
                 const bed = e.bedId ? bedOf.get(e.bedId) : undefined;
                 return (
                   <tr key={e.id} className="align-top transition hover:bg-cloud">
@@ -141,12 +144,14 @@ export function AdmissionsBoard() {
             </tbody>
             <tfoot className="border-t border-line bg-cloud text-xs text-muted">
               <tr>
-                <td className="px-4 py-2.5" colSpan={4}>{rows.length} patient{rows.length === 1 ? "" : "s"} shown</td>
+                <td className="px-4 py-2.5" colSpan={4} />
                 <td className="px-4 py-2.5 text-right">Total <span className="font-bold text-ink"><Money value={totalBill} /></span></td>
                 <td />
               </tr>
             </tfoot>
           </table>
+          </div>
+          <TablePager paged={paged} label="Admitted patient pages" noun="patients" />
         </section>
       ) : null}
 

@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
-import { Badge, Breadcrumb, Callout, ChipLink, CtaSlab, DoctorPortrait, InfoRow, PageHero, type HeroFact } from "@/components/site/Blocks";
-import { ChatButton } from "@/components/site/ChatButton";
+import { Badge, Breadcrumb, Callout, ChipLink, DoctorPortrait, InfoRow, PageHero, type HeroFact } from "@/components/site/Blocks";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { CopyNumber } from "@/components/site/motion/CopyNumber";
 import { Magnetic } from "@/components/site/motion/Magnetic";
 import { EyebrowNum, SectionTitle } from "@/components/site/motion/SectionTitle";
 import { DoctorCard } from "@/components/site/pages/doctors/DoctorCard";
-import { isStockPortrait, manilaToday, nextClinic } from "@/components/site/pages/doctors/schedule";
+import { isStockPortrait } from "@/components/site/pages/doctors/schedule";
+import { acceptedPayers } from "@/components/site/HmoPartners";
+import { HmoLogoRow } from "@/components/site/pages/doctors/HmoLogoRow";
 import { WeekStrip } from "@/components/site/pages/doctors/WeekStrip";
 import { getCondition } from "@/lib/conditions";
 import { readDb } from "@/lib/db";
@@ -82,9 +83,9 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
 
   const s = db.settings;
   const dept = db.departments.find((x) => x.id === d.departmentId);
-  const today = manilaToday();
-  const next = nextClinic(d.schedule, today);
-  const todaySlot = next?.isToday ? next : null;
+  // Accepted payers' logos (verified only, PhilHealth first), shown when the doctor accepts HMO.
+  const accepted = acceptedPayers(db.hmo).filter((h) => h.logo);
+  const hmoLogos = [...accepted.filter((h) => h.kind === "government"), ...accepted.filter((h) => h.kind !== "government")].map((h) => ({ id: h.id, name: h.name, logo: h.logo as string }));
 
   // Phone lines by number (verified in seed.ts): the clinic appointments line for schedule questions,
   // the emergency line for the ER. Nothing here books a visit.
@@ -120,16 +121,15 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
   const others = db.doctors.filter((x) => x.departmentId === d.departmentId && x.id !== d.id).slice(0, 4);
   const appointmentHref = `/appointment?doctor=${encodeURIComponent(d.id)}`;
   const dayName = (day: Day) => (fil ? DAY_LABELS[day].fil : DAY_LABELS[day].en);
-  const todayWord = fil ? "Ngayon" : "Today";
   const hmoText = d.acceptsHmo ? (fil ? "Tumatanggap ng HMO" : "Accepts HMO") : fil ? "Hindi tumatanggap ng HMO" : "HMO not accepted";
 
   const facts: HeroFact[] = [
-    { icon: "stethoscope", label: fil ? "Espesyalidad" : "Specialty", value: specialty },
+    { icon: "stethoscope", tone: "gold", label: fil ? "Espesyalidad" : "Specialty", value: specialty },
     dept
-      ? { icon: dept.icon || "heart-pulse", label: fil ? "Departamento" : "Department", value: deptName(dept.name, fil), href: `/departments#${dept.slug}` }
-      : { icon: "heart-pulse", label: fil ? "Departamento" : "Department", value: "—" },
-    { icon: "globe", label: fil ? "Wika sa konsulta" : "Languages", value: languages.length ? languages.join(", ") : "—" },
-    { icon: "pin", label: fil ? "Klinika" : "Clinic", value: d.room },
+      ? { icon: dept.icon || "heart-pulse", tone: "gold", label: fil ? "Departamento" : "Department", value: deptName(dept.name, fil), href: `/departments#${dept.slug}` }
+      : { icon: "heart-pulse", tone: "gold", label: fil ? "Departamento" : "Department", value: "—" },
+    { icon: "globe", tone: "gold", label: fil ? "Wika sa konsulta" : "Languages", value: languages.length ? languages.join(", ") : "—" },
+    { icon: "card", tone: "gold", label: "HMO", value: hmoText },
   ];
 
   // Chapter numbers follow the chapters that this record actually has.
@@ -152,10 +152,7 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
           </>
         }
         media={
-          <div className="relative mx-auto w-full max-w-[25rem]">
-            <span aria-hidden="true" className="dot-grid absolute -right-10 -top-10 -z-10 h-56 w-56" />
-            <span aria-hidden="true" className="absolute -bottom-6 -left-6 -z-10 aspect-square w-[45%] rounded-full border-2 border-aqua/60" />
-            <span aria-hidden="true" className="absolute -left-2 top-16 z-10 h-5 w-5 rounded-full bg-amber shadow-soft" />
+          <div className="relative mx-auto w-full max-w-[25rem] rounded-[24px] bg-surface p-2 shadow-lift ring-1 ring-line">
             <DoctorPortrait
               doctor={d}
               shape="arch"
@@ -186,26 +183,13 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
         }
         fil={fil}
       >
-        <ul className="flex flex-wrap gap-2" aria-label={fil ? "Katayuan" : "Status"}>
-          {todaySlot ? (
-            <li>
-              <Badge tone="ok" icon="check">
-                {fil ? "May clinic ngayon" : "In clinic today"}, {time12(todaySlot.start)} – {time12(todaySlot.end)}
-              </Badge>
-            </li>
-          ) : next ? (
-            <li>
-              <Badge tone="neutral" icon="calendar">
-                {fil ? "Susunod na clinic" : "Next clinic"}: {dayName(next.day)}, {time12(next.start)}
-              </Badge>
-            </li>
-          ) : null}
-          <li>
-            <Badge tone={d.acceptsHmo ? "teal" : "neutral"} icon={d.acceptsHmo ? "card" : "info"}>
-              {hmoText}
-            </Badge>
-          </li>
-        </ul>
+        {d.acceptsHmo ? (
+          <HmoLogoRow logos={hmoLogos} fil={fil} />
+        ) : (
+          <Badge tone="neutral" icon="info">
+            {hmoText}
+          </Badge>
+        )}
       </PageHero>
 
       {/* ---------------- Body: chapters + consult card ---------------- */}
@@ -285,7 +269,7 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
             ) : null}
 
             <Chapter id="doc-schedule" index={idx()} kicker={fil ? "Oras ng clinic" : "Clinic hours"} title={fil ? "Iskedyul ng clinic" : "Clinic schedule"}>
-              <WeekStrip schedule={d.schedule} today={today} fil={fil} />
+              <WeekStrip schedule={d.schedule} fil={fil} />
               <div className="mt-6 overflow-x-auto rounded-2xl border border-line">
                 <table className="w-full border-collapse text-left text-base">
                   <caption className="visually-hidden">{fil ? `Lingguhang iskedyul ng clinic ni ${d.name}` : `Weekly clinic schedule for ${d.name}`}</caption>
@@ -293,25 +277,19 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
                     <tr>
                       <th scope="col" className="px-4 py-3 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-blue">{fil ? "Araw" : "Day"}</th>
                       <th scope="col" className="px-4 py-3 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-blue">{fil ? "Oras" : "Hours"}</th>
-                      <th scope="col" className="px-4 py-3 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-blue">{fil ? "Kuwarto" : "Room"}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {DAY_ORDER.map((day) => {
                       const slot = d.schedule.find((x) => x.day === day);
-                      const isToday = day === today;
                       return (
-                        <tr key={day} aria-current={isToday ? "date" : undefined} className={`border-t border-line ${isToday ? "bg-mist/70" : ""}`}>
+                        <tr key={day} className="border-t border-line">
                           <th scope="row" className="px-4 py-3 align-top font-semibold text-ink">
-                            <span className={isToday ? "font-extrabold" : ""}>{dayName(day)}</span>
-                            {isToday ? (
-                              <span className="ml-2 inline-flex items-center rounded-full border border-blue px-2 py-0.5 text-[0.8125rem] font-bold text-blue">{todayWord}</span>
-                            ) : null}
+                            {dayName(day)}
                           </th>
                           <td className={`px-4 py-3 align-top tabular-nums ${slot ? "font-semibold text-ink" : "text-muted"}`}>
                             {slot ? `${time12(slot.start)} – ${time12(slot.end)}` : fil ? "Walang clinic" : "No clinic"}
                           </td>
-                          <td className="px-4 py-3 align-top text-muted">{slot ? d.room : "—"}</td>
                         </tr>
                       );
                     })}
@@ -377,6 +355,7 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
                 ) : null}
                 <InfoRow icon={d.acceptsHmo ? "card" : "info"} label="HMO">
                   {d.acceptsHmo ? (fil ? "Tumatanggap ng HMO" : "Accepts HMO") : fil ? "Hindi tumatanggap ng HMO sa clinic" : "HMO not accepted at this clinic"}
+                  {d.acceptsHmo ? <HmoLogoRow logos={hmoLogos} fil={fil} compact className="mt-2" /> : null}
                   <span className="mt-0.5 block text-[0.9375rem] font-normal text-muted">
                     {d.acceptsHmo
                       ? fil
@@ -392,19 +371,6 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
                   >
                     {fil ? "Mga HMO partner" : "HMO partners"} <Icon name="arrow" size={14} className="arrow-nudge" />
                   </Link>
-                </InfoRow>
-                <InfoRow icon="pin" label={fil ? "Lokasyon" : "Location"}>
-                  {d.room}
-                  <span className="mt-0.5 block text-[0.9375rem] font-normal text-muted">{s.name}</span>
-                </InfoRow>
-                <InfoRow icon="clock" label={todayWord}>
-                  {todaySlot
-                    ? `${time12(todaySlot.start)} – ${time12(todaySlot.end)}`
-                    : next
-                      ? `${fil ? "Walang clinic. Susunod" : "No clinic. Next"}: ${dayName(next.day)}, ${time12(next.start)}`
-                      : fil
-                        ? "Tumawag para sa iskedyul"
-                        : "Call for the schedule"}
                 </InfoRow>
               </div>
 
@@ -450,8 +416,7 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
                     doctor={o}
                     fil={fil}
                     department={deptName(dept.name, fil)}
-                    next={nextClinic(o.schedule, today)}
-                    scheduleKnown
+                    hmoLogos={hmoLogos}
                     layout="stack"
                     revealIndex={i}
                     sizes="(min-width: 1024px) 17rem, 16rem"
@@ -486,29 +451,6 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
           </div>
         </section>
       ) : null}
-
-      <CtaSlab
-        id="doctor-cta"
-        kicker={fil ? "Kailangan ng tulong?" : "Need help choosing?"}
-        title={fil ? "Hindi sigurado kung sino ang lalapitan?" : "Not sure who to see?"}
-        accent={1}
-        lead={
-          fil
-            ? "Itanong sa aming assistant ang inyong alalahanin, o tingnan ang lahat ng doktor ayon sa espesyalidad at araw ng clinic."
-            : "Ask our assistant about your concern, or browse every doctor by specialty and clinic day."
-        }
-        actions={
-          <>
-            <ChatButton className="btn btn-light">
-              <Icon name="chat" size={18} /> {fil ? "Magtanong sa assistant" : "Ask our assistant"}
-            </ChatButton>
-            <Link href="/doctors" className="btn btn-glass group">
-              {fil ? "Lahat ng doktor" : "All doctors"} <Icon name="arrow" size={18} className="arrow-nudge" />
-            </Link>
-          </>
-        }
-        watermark="MMCC"
-      />
     </article>
   );
 }

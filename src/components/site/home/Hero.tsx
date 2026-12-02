@@ -3,13 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/site/Icon";
 import { HeroInfoCard } from "@/components/site/HeroBits";
-import { HeroGreeting } from "@/components/site/HeroGreeting";
 import { HeroRotator } from "@/components/site/motion/HeroRotator";
 import { Magnetic } from "@/components/site/motion/Magnetic";
 import { PointerTilt } from "@/components/site/motion/PointerTilt";
 import { tightPunct } from "@/components/site/motion/punct";
 import type { Dict, Lang } from "@/lib/i18n";
-import { BUILDING } from "@/lib/media";
+import { type Photo } from "@/lib/media";
 import { ArrowLink } from "@/components/site/Links";
 import type { Phone } from "@/lib/types";
 
@@ -28,16 +27,9 @@ const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` }) as CSSProperties;
  * rise only). Text never sits on the photo: the info cards are solid and, on phones and
  * tablets, sit below the photo instead of over it.
  */
-export function Hero({ lang, t, er, beds, payers, level2 }: { lang: Lang; t: Dict; er: Phone; beds?: number; payers: number; level2: boolean }) {
+export function Hero({ lang, t, text, photo, er }: { lang: Lang; t: Dict; text: Record<string, string>; photo: Photo; er: Phone }) {
   const fil = lang === "fil";
-  const photo = BUILDING.aerialFront;
 
-  // "PhilHealth Level 2" only while that accreditation is inside its printed validity (page.tsx).
-  const meta = [
-    level2 ? { icon: "shield", text: fil ? "Level 2 ng PhilHealth" : "PhilHealth Level 2" } : null,
-    beds !== undefined ? { icon: "bed", text: fil ? `${beds} kama` : `${beds} beds` } : null,
-    { icon: "card", text: fil ? `${payers} HMO at insurer + PhilHealth` : `${payers} HMOs & insurers + PhilHealth` },
-  ];
 
   return (
     <section aria-labelledby="home-hero-title" className="bg-mesh grain relative isolate overflow-hidden">
@@ -48,36 +40,34 @@ export function Hero({ lang, t, er, beds, payers, level2 }: { lang: Lang; t: Dic
         <span className="dot-grid absolute -left-28 top-16 hidden h-96 w-96 lg:block" />
       </div>
 
-      <div className="container-page grid items-center gap-[clamp(32px,5vw,72px)] pb-28 pt-10 md:pt-14 lg:min-h-[min(calc(100dvh-72px),860px)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pb-40 lg:pt-12">
+      <div className="container-page grid items-center gap-[clamp(32px,4vw,56px)] pb-28 pt-10 md:pt-14 lg:min-h-[min(calc(100dvh-72px),860px)] lg:grid-cols-[minmax(0,10fr)_minmax(0,11fr)] lg:pb-40 lg:pt-12">
         {/* ---------- Welcome ---------- */}
         <div className="min-w-0">
-          <p className="intro-fade inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold text-ink shadow-soft" style={d(0)}>
-            <span aria-hidden="true" className="pulse-dot" />
-            <HeroGreeting lang={lang} />
-          </p>
-
-          {/* flex-wrap so the long FIL line wraps at 360px instead of overflowing */}
-          <p className="eyebrow-num intro-type mt-6 flex w-fit flex-wrap gap-x-2 gap-y-0.5" style={d(0)}>
+          {/* flex-wrap so the long FIL line wraps at 360px instead of overflowing. Logo amber bar +
+              gold-deep tagline (5.9:1 light, #f7c25a dark) is the hero's touch of the logo's yellow. */}
+          <p className="eyebrow-num intro-type flex w-fit flex-wrap items-center gap-x-2 gap-y-0.5" style={d(0)}>
+            <span aria-hidden="true" className="h-1 w-8 rounded-full bg-amber" />
             <span>
-              <span lang="en">Delivering Valued Care</span>
+              <span lang="en" className="text-gold-deep">Delivering Valued Care</span>
               <span aria-hidden="true"> ·</span>
             </span>
-            <span>{fil ? "Lungsod ng Calapan" : "Calapan City"}</span>
+            <span>{text.place}</span>
           </p>
 
           {/* H1 copy is new (built only from verified facts) and is pending client sign-off.
               It replaces the old tagline lines t.hero.title1–3, which stay unused in i18n. */}
-          <h1 id="home-hero-title" className="mt-4 text-balance text-[clamp(2.25rem,1.4rem_+_4vw,5.25rem)] font-extrabold leading-[.98] tracking-[-0.04em] text-ink">
+          <h1 id="home-hero-title" className="mt-4 text-balance text-[clamp(2.25rem,1.4rem_+_4vw,5.25rem)] font-extrabold lg:text-[clamp(2.75rem,1rem_+_3.6vw,4.5rem)] leading-[.98] tracking-[-0.04em] text-ink">
             <span className="intro-rise block" style={d(60)}>
-              {tightPunct(fil ? "Alagang ospital," : "Hospital care,")}
+              {tightPunct(text.line1)}
             </span>{" "}
             <span className="intro-rise block" style={d(150)}>
-              {tightPunct(fil ? "malapit sa tahanan," : "close to home,")}
+              {tightPunct(text.line2)}
             </span>{" "}
-            <span className="intro-rise block text-blue" style={d(240)}>
+            <span className="intro-rise accent-grad block" style={d(240)}>
               {/* Each "via" phrase is no wider than its line at any width (max 5.25rem type), so the
                   sizers never reserve an empty second line under the heading. */}
-              {fil ? <HeroRotator rest="bukas 24 oras." via={["sa Masipit."]} /> : <HeroRotator rest="open 24 hours." via={["in Masipit."]} />}
+              {/* Words from Website content > Page text > Home (an empty alternate turns the typing off). */}
+              <HeroRotator key={`${text.line3}|${text.line3alt}`} rest={text.line3} via={text.line3alt ? [text.line3alt] : []} />
             </span>
           </h1>
 
@@ -108,40 +98,23 @@ export function Hero({ lang, t, er, beds, payers, level2 }: { lang: Lang; t: Dic
               </ArrowLink>
             </span>
           </div>
-
-          <p className="intro-fade mt-6 max-w-[56ch] text-base leading-relaxed text-muted sm:text-lg" style={d(300)}>
-            {t.hero.lead}
-          </p>
-
-          {/* Verified quick facts as glass chips (icon + words). */}
-          <ul className="intro-fade mt-6 flex flex-wrap gap-2" style={d(480)} aria-label={fil ? "Sa isang tingin" : "At a glance"}>
-            {meta.map((m) =>
-              m ? (
-                <li key={m.text} className="glass inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 py-1.5 text-[0.9375rem] font-semibold tabular-nums text-ink">
-                  <Icon name={m.icon} size={16} className="shrink-0 text-blue" />
-                  {m.text}
-                </li>
-              ) : null,
-            )}
-          </ul>
         </div>
 
         {/* ---------- Photo stage with floating info cards ---------- */}
-        <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
-          {/* Soft aqua circle behind the frame: decorative, static */}
-          <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-10 aspect-square w-[72%] rounded-full bg-glass md:-right-12 md:-top-14" />
-
+        <div className="relative mx-auto w-full max-w-3xl lg:max-w-none">
           <PointerTilt className="relative">
             <div className="intro-stage relative [transform-style:preserve-3d]">
-              <div className="sheen relative rounded-[28px] border border-line bg-surface p-2 shadow-lift">
-                {/* 16:10 at every width: close to the 1.82:1 source, so the cover crop stays small and sharp. */}
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[22px]">
+              {/* Logo-amber frame edge: decorative only (non-text, so no contrast rule applies). */}
+              <div className="sheen relative rounded-[28px] border-2 border-amber bg-surface p-2 shadow-lift">
+                {/* 16:10 on phones/tablets, 4:3 beside the copy on desktop. object-cover keeps any
+                    replacement photo (landscape or near-square) filling the frame. */}
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] lg:aspect-[4/3]">
                   <Image
                     src={photo.src}
                     alt={photo.alt}
                     fill
                     preload
-                    sizes="(min-width: 1248px) 34rem, (min-width: 1024px) 40vw, (min-width: 736px) 42rem, 100vw"
+                    sizes="(min-width: 1248px) 44rem, (min-width: 1024px) 52vw, (min-width: 832px) 48rem, 100vw"
                     className="intro-photo object-cover"
                   />
                 </div>

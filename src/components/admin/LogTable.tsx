@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { formatDateTime } from "@/lib/format";
 import type { LogEntry } from "@/lib/types";
 import { Icon, type IconName } from "./icons";
+import { TablePager, usePaged } from "./Pagination";
 import { EmptyState, Pill, type Tone } from "./ui";
 
 type ActorType = LogEntry["actorType"];
@@ -19,6 +20,7 @@ export function LogTable({ entries }: { entries: LogEntry[] }) {
     const q = query.trim().toLowerCase();
     return entries.filter((l) => (type === "all" || l.actorType === type) && (!q || `${l.actor} ${l.action} ${l.target}`.toLowerCase().includes(q)));
   }, [entries, type, query]);
+  const paged = usePaged(rows, 15, `${type}|${query}`);
 
   return (
     <>
@@ -40,7 +42,8 @@ export function LogTable({ entries }: { entries: LogEntry[] }) {
       {rows.length === 0 ? (
         <EmptyState icon="list" title="No matching entries" text="Try another filter or search word." />
       ) : (
-        <div className="card overflow-x-auto">
+        <div className="card overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[42rem] text-left text-sm">
             <thead className="border-b border-line bg-cloud text-xs uppercase tracking-wider text-muted">
               <tr>
@@ -52,7 +55,7 @@ export function LogTable({ entries }: { entries: LogEntry[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {rows.map((l) => (
+              {paged.items.map((l) => (
                 <tr key={l.id} className="align-top">
                   <td className="whitespace-nowrap px-5 py-3 text-xs text-muted">{formatDateTime(l.at)}</td>
                   <td className="whitespace-nowrap px-5 py-3">
@@ -67,6 +70,8 @@ export function LogTable({ entries }: { entries: LogEntry[] }) {
               ))}
             </tbody>
           </table>
+          </div>
+          <TablePager paged={paged} label="Activity log pages" noun="entries" />
         </div>
       )}
     </>

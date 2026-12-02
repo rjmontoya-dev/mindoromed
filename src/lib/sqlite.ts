@@ -143,6 +143,13 @@ CREATE TABLE IF NOT EXISTS claim_drafts (
 );
 CREATE INDEX IF NOT EXISTS claim_drafts_encounter ON claim_drafts (encounter_id);
 
+-- Website visits (Website > Analytics). visitor is an anonymous code that changes daily; no IP is kept.
+CREATE TABLE IF NOT EXISTS page_views (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, day TEXT NOT NULL, path TEXT NOT NULL,
+  visitor TEXT NOT NULL, device TEXT NOT NULL, sample INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS page_views_day ON page_views (day);
+
 CREATE TABLE IF NOT EXISTS shift_closes (
   id TEXT PRIMARY KEY, cashier TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT NOT NULL,
   data TEXT NOT NULL, difference INTEGER NOT NULL, engine TEXT NOT NULL, closed_at TEXT NOT NULL

@@ -2,38 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "./BrandLogo";
 import { Icon, type IconName } from "./Icon";
-import { MotionToggle } from "./motion/MotionToggle";
 import type { Dict, Lang } from "@/lib/i18n";
 import { localLandmark } from "@/lib/landmark";
-import { PHOTO_NOTE } from "@/lib/media";
 import type { Service, Settings } from "@/lib/types";
 
-const COPY = {
-  en: {
-    quick: "Quick links",
-    services: "Our services",
-    allServices: "All services",
-    patients: "For patients",
-    contact: "Contact us",
-    newTab: "(opens in a new tab)",
-    conditions: "Conditions and treatments",
-    search: "Search the site",
-    directions: "Get directions",
-    backToTop: "Back to top",
-  },
-  fil: {
-    quick: "Mabilisang link",
-    services: "Aming mga serbisyo",
-    allServices: "Lahat ng serbisyo",
-    patients: "Para sa pasyente",
-    contact: "Makipag-ugnayan",
-    newTab: "(magbubukas sa bagong tab)",
-    conditions: "Mga sakit at gamutan",
-    search: "Maghanap sa site",
-    directions: "Kumuha ng direksyon",
-    backToTop: "Bumalik sa itaas",
-  },
-};
+const NEW_TAB = { en: "(opens in a new tab)", fil: "(magbubukas sa bagong tab)" };
 
 // Text on the navy band: white for names and links, SOFT for secondary lines.
 // Both stay at 7:1 or better on #053F5C and pass AA on the aqua glow (#1b5771); see scripts/contrast.mjs.
@@ -51,13 +24,15 @@ function Tagline({ text }: { text: string }) {
 }
 
 /**
- * Deep navy footer in both themes: a closing brand band (tagline, Call ER, directions), four link
- * columns with the full contact list, then the concept and photo notes, Reduce motion and Back to top.
+ * Deep navy footer in both themes: a closing brand band (tagline, Call ER, directions), then four
+ * link columns with the full contact list. `text` is the footer's CMS text (Website content >
+ * Shared content > Footer; defaults in src/lib/pageText.ts).
  */
-export function Footer({ t, lang, settings, services }: { t: Dict; lang: Lang; settings: Settings; services: Service[] }) {
-  const c = COPY[lang];
+export function Footer({ t, lang, settings, services, text }: { t: Dict; lang: Lang; settings: Settings; services: Service[]; text: Record<string, string> }) {
+  const c: Record<string, string> = { ...text, newTab: NEW_TAB[lang] };
+  // The motto is English in both languages; mark it so only while it still is.
+  const taglineLang = lang === "en" || c.tagline === "Delivering Valued Care" ? "en" : undefined;
   const landmark = localLandmark(settings.landmark, lang === "fil");
-  const year = new Date().getFullYear();
   const er = settings.phones.find((p) => p.emergency) ?? settings.phones[0];
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(settings.mapQuery)}`;
 
@@ -84,10 +59,6 @@ export function Footer({ t, lang, settings, services }: { t: Dict; lang: Lang; s
   return (
     <footer className={`navy-band on-dark relative overflow-hidden pb-10 md:pb-12 ${SOFT}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-aqua/50 to-transparent" />
-      {/* Giant outlined "MMCC" along the bottom edge (decorative). */}
-      <span aria-hidden="true" className="outline-word absolute -bottom-[0.18em] left-1/2 -z-[1] -translate-x-1/2 !text-[clamp(7rem,24vw,22rem)] opacity-70">
-        MMCC
-      </span>
 
       {/* Closing band: tagline + the two things a visitor most often needs. */}
       <div className="container-page relative pt-14 md:pt-20">
@@ -101,8 +72,8 @@ export function Footer({ t, lang, settings, services }: { t: Dict; lang: Lang; s
               </p>
             </div>
             {/* MMCC's own tagline, in English in both languages. */}
-            <p lang="en" className="display-lg mt-6 max-w-[14ch] text-white">
-              <Tagline text={t.footer.tagline} />
+            <p lang={taglineLang} className="display-lg mt-6 max-w-[14ch] text-white">
+              <Tagline text={c.tagline} />
             </p>
           </div>
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-5 lg:justify-end">
@@ -177,26 +148,6 @@ export function Footer({ t, lang, settings, services }: { t: Dict; lang: Lang; s
             </ContactRow>
           </ul>
         </section>
-      </div>
-
-      {/* Bottom bar. The right padding keeps the text clear of the floating tour and chat buttons. */}
-      <div className="container-page relative mt-14">
-        <div className={`flex flex-col gap-4 border-t border-white/15 pr-[4.5rem] pt-6 text-base leading-relaxed md:flex-row md:items-start md:justify-between md:gap-8 2xl:pr-0 ${SOFT}`}>
-          <div className="flex shrink-0 flex-col items-start gap-3">
-            <p>© {year} Mindoro Medical Center-Calapan</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <MotionToggle fil={lang === "fil"} />
-              <a href="#main" className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-white/10">
-                <Icon name="arrow-up" size={16} />
-                {c.backToTop}
-              </a>
-            </div>
-          </div>
-          <div className="grid max-w-[68ch] gap-2 md:text-right">
-            <p>{t.footer.concept}</p>
-            <p>{PHOTO_NOTE[lang]}</p>
-          </div>
-        </div>
       </div>
     </footer>
   );

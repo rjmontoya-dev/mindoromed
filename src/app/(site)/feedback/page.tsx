@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { parseHeadline } from "@/lib/pageText";
+import { getPageText } from "@/lib/pageTextServer";
 import { Breadcrumb, PageHero } from "@/components/site/Blocks";
 import { FeedbackForm } from "@/components/site/Forms";
 import { CallCard, ErNotice, SideSteps } from "@/components/site/pages/forms-search/FormSide";
@@ -17,6 +19,9 @@ export function generateMetadata(): Promise<Metadata> {
  */
 export default async function FeedbackPage() {
   const fil = (await getLang()) === "fil";
+  // Banner words: CMS edit (Website content > Page text) or the default.
+  const pt = getPageText("feedback", fil ? "fil" : "en");
+  const head = parseHeadline(pt.title);
   const db = readDb();
   const departments = [...db.departments.map((d) => d.name), ...FEEDBACK_TOPICS.map((x) => x.value)];
   const info = mainPhone(db.settings.phones);
@@ -26,15 +31,11 @@ export default async function FeedbackPage() {
     <PageHero
       variant="form"
       fil={fil}
-      kicker="Feedback"
-      titleText={fil ? "Gusto naming marinig kayo" : "We want to hear from you"}
-      accent={1}
+      kicker={pt.kicker}
+      titleText={head.text}
+      accent={head.accent}
       accentStyle="serif-mark"
-      lead={
-        fil
-          ? "Papuri, reklamo o mungkahi, diretso sa aming pamunuan. Pribado ito at hindi ipo-post."
-          : "Compliments, concerns or ideas go straight to hospital management. Your message is private and never posted publicly."
-      }
+      lead={pt.lead}
       breadcrumb={<Breadcrumb fil={fil} items={[{ label: "Feedback" }]} />}
       watermark="MMCC"
       media={

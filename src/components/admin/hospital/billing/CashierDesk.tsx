@@ -8,6 +8,7 @@ import type { CashRow } from "@/lib/hospital/queries";
 import type { EncounterSummary, Payment, PaymentMethod } from "@/lib/hospital/types";
 import { useData } from "../../hooks";
 import { Icon } from "../../icons";
+import { TablePager, usePaged } from "../../Pagination";
 import { EmptyState, ErrorNote, Pill, SkeletonRows } from "../../ui";
 import { Money, PatientName, StatusPill, TypePill } from "../shared";
 import { ConfirmWithReason, Field, MethodSelect, PesoInput, SuccessNote, pesoInput } from "./common";
@@ -135,6 +136,7 @@ function QuickPay({ account, onPaid }: { account: EncounterSummary; onPaid: () =
 
 function DailyReport({ date, today, setDate, data, loading, error, onChanged }: { date: string; today: string; setDate: (d: string) => void; data: Report | null; loading: boolean; error: string; onChanged: () => void }) {
   const methods = Object.keys(METHOD_LABEL) as PaymentMethod[];
+  const paged = usePaged(data?.payments ?? [], 10, date);
   return (
     <section className="card p-5 md:p-6" aria-label="Daily cash report">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -191,9 +193,12 @@ function DailyReport({ date, today, setDate, data, loading, error, onChanged }: 
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {data.payments.map((p) => <CashLine key={p.id} p={p} onChanged={onChanged} />)}
+                  {paged.items.map((p) => <CashLine key={p.id} p={p} onChanged={onChanged} />)}
                 </tbody>
               </table>
+              <div className="-mx-4">
+                <TablePager paged={paged} label="Receipt pages" noun="receipts" />
+              </div>
             </div>
           )}
         </>

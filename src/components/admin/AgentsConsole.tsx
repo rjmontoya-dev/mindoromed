@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import type { AgentName, AgentRun, NewsCategory } from "@/lib/types";
 import { useData } from "./hooks";
 import { Icon, type IconName } from "./icons";
+import { TablePager, usePaged } from "./Pagination";
 import { EmptyState, EngineTag, ErrorNote, PageHeader, Pill, type Tone } from "./ui";
 
 const AGENTS: { key: AgentName; name: string; icon: IconName; where: string; does: string; guard: string }[] = [
@@ -18,7 +19,7 @@ const AGENTS: { key: AgentName; name: string; icon: IconName; where: string; doe
     does: "Sorts each new message by topic and urgency and writes a first draft of the reply.",
     guard: "A staff member edits and approves every reply. Nothing is sent by the agent." },
   { key: "content", name: "Content", icon: "pen", where: "This page, then News",
-    does: "Turns a pasted Facebook post or rough notes into a news article, with a Filipino version.",
+    does: "Turns a pasted Facebook post or rough notes into a news article in English.",
     guard: "Saved as an unpublished draft. An editor publishes it from the CMS." },
   { key: "operations", name: "Operations", icon: "activity", where: "Dashboard and this page",
     does: "Summarises rooms and queues, flags rooms stuck in cleaning, and answers questions like \"how many private rooms are free?\"",
@@ -51,6 +52,7 @@ const ASK_IDEAS = ["How many private rooms are free?", "Which rooms are in clean
 
 export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; canContent: boolean; canRooms: boolean }) {
   const runs = useData<{ runs: AgentRun[] }>("/api/admin/agents/runs", 20_000);
+  const runsPaged = usePaged(runs.data?.runs ?? []);
 
   return (
     <>
@@ -78,7 +80,7 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
         {AGENTS.map((a) => (
           <article key={a.key} className="card flex flex-col p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#efe8fb] text-[#5a34a8]"><Icon name={a.icon} size={20} /></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-mist text-blue"><Icon name={a.icon} size={20} /></span>
               <Pill tone="green" dot>Active</Pill>
             </div>
             <h2 className="text-base font-bold text-ink">{a.name} agent</h2>
@@ -94,13 +96,13 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
       <div className="mt-6 grid gap-5 xl:grid-cols-2">
         {canContent ? <ContentAgent onChange={runs.reload} /> : (
           <section className="card p-5 md:p-6">
-            <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-ink"><Icon name="pen" size={18} className="text-[#7a4fd0]" /> Content agent</h2>
+            <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-ink"><Icon name="pen" size={18} className="text-blue" /> Content agent</h2>
             <p className="text-sm text-muted">Your role does not edit website content, so this tool is available to editors.</p>
           </section>
         )}
         {canRooms ? <OperationsAgent onChange={runs.reload} /> : (
           <section className="card p-5 md:p-6">
-            <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-ink"><Icon name="activity" size={18} className="text-[#7a4fd0]" /> Operations agent</h2>
+            <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-ink"><Icon name="activity" size={18} className="text-blue" /> Operations agent</h2>
             <p className="text-sm text-muted">Your role does not open the room board, so this tool is available to nurse stations and administrators.</p>
           </section>
         )}
@@ -115,7 +117,8 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
         {runs.loading && <div className="skeleton h-32 rounded-2xl" />}
         {runs.data && runs.data.runs.length === 0 && <EmptyState icon="sparkles" title="No runs yet" text="Try the Content or Operations agent above, or sort a message in the feedback inbox." />}
         {runs.data && runs.data.runs.length > 0 && (
-          <div className="card overflow-x-auto">
+          <div className="card overflow-hidden">
+            <div className="overflow-x-auto">
             <table className="w-full min-w-[44rem] text-left text-sm">
               <thead className="border-b border-line bg-cloud text-xs uppercase tracking-wider text-muted">
                 <tr>
@@ -127,7 +130,7 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {runs.data.runs.map((r) => (
+                {runsPaged.items.map((r) => (
                   <tr key={r.id} className="align-top">
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{formatDateTime(r.at)}</td>
                     <td className="whitespace-nowrap px-4 py-3 font-semibold text-navy">{AGENT_LABEL[r.agent]}</td>
@@ -141,6 +144,8 @@ export function AgentsConsole({ live, canContent, canRooms }: { live: boolean; c
                 ))}
               </tbody>
             </table>
+            </div>
+            <TablePager paged={runsPaged} label="Run history pages" noun="runs" />
           </div>
         )}
       </section>
@@ -153,7 +158,6 @@ function ContentAgent({ onChange }: { onChange: () => Promise<void> }) {
   const [category, setCategory] = useState("auto");
   const [draft, setDraft] = useState<ArticleDraft | null>(null);
   const [runId, setRunId] = useState("");
-  const [lang, setLang] = useState<"en" | "fil">("en");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [savedTitle, setSavedTitle] = useState("");
@@ -167,7 +171,6 @@ function ContentAgent({ onChange }: { onChange: () => Promise<void> }) {
       const result = await api<{ draft: ArticleDraft; runId: string }>("/api/admin/agents/content", { method: "POST", body: { notes, category: category === "auto" ? undefined : category } });
       setDraft(result.draft);
       setRunId(result.runId);
-      setLang("en");
       await onChange();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not draft the article.");
@@ -199,8 +202,8 @@ function ContentAgent({ onChange }: { onChange: () => Promise<void> }) {
 
   return (
     <section className="card p-5 md:p-6" aria-labelledby="content-agent">
-      <h2 id="content-agent" className="mb-1 flex items-center gap-2 text-base font-bold text-ink"><Icon name="pen" size={18} className="text-[#7a4fd0]" /> Content agent</h2>
-      <p className="mb-4 text-sm text-muted">Paste a Facebook post or rough notes. You get an article draft in English and Filipino to review.</p>
+      <h2 id="content-agent" className="mb-1 flex items-center gap-2 text-base font-bold text-ink"><Icon name="pen" size={18} className="text-blue" /> Content agent</h2>
+      <p className="mb-4 text-sm text-muted">Paste a Facebook post or rough notes. You get an article draft to review.</p>
 
       {savedTitle && (
         <p className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#bfe6d6] bg-[#e3f6ef] px-4 py-2.5 text-sm text-[#0b6b4e]">
@@ -232,55 +235,31 @@ function ContentAgent({ onChange }: { onChange: () => Promise<void> }) {
 
       {draft && (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Pill tone="amber" dot>Draft for review</Pill>
-              <EngineTag engine={draft.engine} />
-            </div>
-            <div className="inline-flex rounded-full border border-line bg-cloud p-0.5 text-xs font-semibold" role="group" aria-label="Language">
-              {(["en", "fil"] as const).map((l) => (
-                <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1.5 transition ${lang === l ? "bg-navy text-white" : "text-navy"}`}>
-                  {l === "en" ? "English" : "Filipino"}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Pill tone="amber" dot>Draft for review</Pill>
+            <EngineTag engine={draft.engine} />
           </div>
 
-          {lang === "en" ? (
-            <>
-              <div>
-                <label className="label" htmlFor="cd-title">Title</label>
-                <input id="cd-title" className="field font-semibold" value={draft.title} onChange={(e) => edit({ title: e.target.value })} />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
-                <div>
-                  <label className="label" htmlFor="cd-cat">Category</label>
-                  <select id="cd-cat" className="field" value={draft.category} onChange={(e) => edit({ category: e.target.value as NewsCategory })}>
-                    {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="label" htmlFor="cd-excerpt">Short summary</label>
-                  <input id="cd-excerpt" className="field" value={draft.excerpt} onChange={(e) => edit({ excerpt: e.target.value })} />
-                </div>
-              </div>
-              <div>
-                <label className="label" htmlFor="cd-body">Article (one paragraph per line)</label>
-                <textarea id="cd-body" className="field min-h-44 leading-relaxed" rows={8} value={draft.body.join("\n")} onChange={(e) => edit({ body: e.target.value.split("\n") })} />
-              </div>
-            </>
-          ) : (
-            <>
-              <div>
-                <label className="label" htmlFor="cd-title-fil">Pamagat (Filipino)</label>
-                <input id="cd-title-fil" className="field font-semibold" value={draft.titleFil} onChange={(e) => edit({ titleFil: e.target.value })} />
-              </div>
-              <div>
-                <label className="label" htmlFor="cd-body-fil">Artikulo (isang talata bawat linya)</label>
-                <textarea id="cd-body-fil" className="field min-h-44 leading-relaxed" rows={8} value={draft.bodyFil.join("\n")} onChange={(e) => edit({ bodyFil: e.target.value.split("\n") })} />
-              </div>
-            </>
-          )}
+          <div>
+            <label className="label" htmlFor="cd-title">Title</label>
+            <input id="cd-title" className="field font-semibold" value={draft.title} onChange={(e) => edit({ title: e.target.value })} />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+            <div>
+              <label className="label" htmlFor="cd-cat">Category</label>
+              <select id="cd-cat" className="field" value={draft.category} onChange={(e) => edit({ category: e.target.value as NewsCategory })}>
+                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="label" htmlFor="cd-excerpt">Short summary</label>
+              <input id="cd-excerpt" className="field" value={draft.excerpt} onChange={(e) => edit({ excerpt: e.target.value })} />
+            </div>
+          </div>
+          <div>
+            <label className="label" htmlFor="cd-body">Article (one paragraph per line)</label>
+            <textarea id="cd-body" className="field min-h-44 leading-relaxed" rows={8} value={draft.body.join("\n")} onChange={(e) => edit({ body: e.target.value.split("\n") })} />
+          </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
             <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => void decide(false)}>
@@ -338,7 +317,7 @@ function OperationsAgent({ onChange }: { onChange: () => Promise<void> }) {
   return (
     <section className="card p-5 md:p-6" aria-labelledby="ops-agent">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="ops-agent" className="flex items-center gap-2 text-base font-bold text-ink"><Icon name="activity" size={18} className="text-[#7a4fd0]" /> Operations agent</h2>
+        <h2 id="ops-agent" className="flex items-center gap-2 text-base font-bold text-ink"><Icon name="activity" size={18} className="text-blue" /> Operations agent</h2>
         <button type="button" className="btn btn-ghost min-h-9! py-1.5! text-sm" disabled={busy !== null} onClick={() => void loadSummary()}>
           <Icon name="refresh" size={14} /> {busy === "summary" ? "Working…" : summary ? "Refresh summary" : "Get today's summary"}
         </button>

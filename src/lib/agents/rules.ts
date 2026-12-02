@@ -345,6 +345,7 @@ export function rulesTriage(fb: Feedback): TriageResult {
 /* Content agent                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Article draft without an API key, in English only (the CMS edits English only). */
 export function rulesArticle(notes: string, categoryHint?: NewsCategory): ArticleDraft {
   const clean = notes
     .replace(/#[\p{L}\d_]+/gu, "")
@@ -377,8 +378,6 @@ export function rulesArticle(notes: string, categoryHint?: NewsCategory): Articl
     category,
     excerpt,
     body,
-    titleFil: `${title} (isasalin)`,
-    bodyFil: ["Wala pang salin sa Filipino. Magdagdag ng API key para awtomatikong maisalin, o isulat dito ang salin bago i-publish."],
     engine: "rules",
   };
 }

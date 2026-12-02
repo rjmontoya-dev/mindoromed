@@ -6,6 +6,7 @@ import { formatDateTime, timeAgo } from "@/lib/format";
 import type { Feedback, FeedbackStatus } from "@/lib/types";
 import { useData, useNow } from "./hooks";
 import { Icon } from "./icons";
+import { TablePager, usePaged } from "./Pagination";
 import { EmptyState, ErrorNote, PageHeader, Pill, SampleTag, SkeletonRows, URGENCY_TONE, type Tone } from "./ui";
 
 type Payload = { feedback: Feedback[]; departments: string[] };
@@ -27,6 +28,7 @@ export function FeedbackInbox({ engineLabel }: { engineLabel: string }) {
 
   const list = useMemo(() => (data?.feedback ?? []).filter((f) => filter === "all" || f.status === filter), [data, filter]);
   const selected = data?.feedback.find((f) => f.id === selectedId) ?? null;
+  const paged = usePaged(list, 8, filter);
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: data?.feedback.length ?? 0, new: 0, in_review: 0, resolved: 0 };
     for (const f of data?.feedback ?? []) c[f.status]++;
@@ -120,8 +122,9 @@ export function FeedbackInbox({ engineLabel }: { engineLabel: string }) {
             {list.length === 0 ? (
               <EmptyState icon="message" title="Nothing here" text="No feedback with this status right now." />
             ) : (
-              <ul className="card divide-y divide-line overflow-hidden">
-                {list.map((f) => (
+              <div className="card overflow-hidden">
+              <ul className="divide-y divide-line">
+                {paged.items.map((f) => (
                   <li key={f.id}>
                     <button
                       type="button"
@@ -144,6 +147,8 @@ export function FeedbackInbox({ engineLabel }: { engineLabel: string }) {
                   </li>
                 ))}
               </ul>
+              <TablePager paged={paged} label="Inbox pages" noun="messages" />
+              </div>
             )}
           </div>
 

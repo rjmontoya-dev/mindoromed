@@ -1,5 +1,5 @@
 // Server-safe hero bits (no "use client"): CubeIcon and HeroInfoCard are plain markup.
-// HeroGreeting (needs the client clock) lives in HeroGreeting.tsx; OPEN_TOUR_EVENT in motion/gate.ts.
+// OPEN_TOUR_EVENT lives in motion/gate.ts.
 import type { ReactNode } from "react";
 import { Icon, IconTile } from "./Icon";
 

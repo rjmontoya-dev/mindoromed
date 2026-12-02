@@ -6,6 +6,7 @@ import { ROLE_LABEL, ROLES } from "@/lib/roles";
 import type { Role } from "@/lib/types";
 import { useData } from "./hooks";
 import { Icon } from "./icons";
+import { TablePager, usePaged } from "./Pagination";
 import { ErrorNote, Pill, ROLE_TONE, SampleTag, SkeletonRows } from "./ui";
 
 type U = { id: string; name: string; email: string; role: Role; title: string; sample: boolean; doctorId: string };
@@ -32,9 +33,11 @@ export function UsersManager({ meId, lastSeen }: { meId: string; lastSeen: Recor
     }
   }
 
+  const users = data?.users ?? [];
+  const paged = usePaged(users);
+
   if (loading && !data) return <SkeletonRows rows={4} />;
   if (error && !data) return <ErrorNote message={error} />;
-  const users = data?.users ?? [];
 
   return (
     <div className="mb-6 space-y-3">
@@ -65,7 +68,8 @@ export function UsersManager({ meId, lastSeen }: { meId: string; lastSeen: Recor
         </div>
       )}
       {err && <ErrorNote message={err} />}
-      <section className="card relative overflow-x-auto" aria-label="Staff accounts">
+      <section className="card relative overflow-hidden" aria-label="Staff accounts">
+        <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <thead className="border-b border-line bg-cloud text-xs uppercase tracking-wider text-muted">
             <tr>
@@ -77,7 +81,7 @@ export function UsersManager({ meId, lastSeen }: { meId: string; lastSeen: Recor
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {users.map((u) => {
+            {paged.items.map((u) => {
               const seen = lastSeen[u.name];
               return (
                 <tr key={u.id}>
@@ -113,6 +117,8 @@ export function UsersManager({ meId, lastSeen }: { meId: string; lastSeen: Recor
             })}
           </tbody>
         </table>
+        </div>
+        <TablePager paged={paged} label="Staff account pages" noun="accounts" />
       </section>
     </div>
   );

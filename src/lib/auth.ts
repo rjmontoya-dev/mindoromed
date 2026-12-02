@@ -63,13 +63,23 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return u ? { id: u.id, name: u.name, email: u.email, role: u.role, title: u.title, doctorId: u.doctorId } : null;
 }
 
+/** Every area of the admin side. */
+export const ALL_AREAS = [
+  "dashboard", "census", "ops", "reports",
+  "patients", "er", "admissions", "rooms", "charges", "chart", "orders", "lab",
+  "billing", "cashier",
+  "appointments", "feedback",
+  "content", "careers", "analytics",
+  "agents", "users", "log", "settings",
+];
+
 /** What each role may open in the admin side. */
 // Areas: "ops" = the operations summary (room status, no patient data); "chart" = vital signs, notes and
 // medicines given; "orders" = doctor orders and discharge packets; "lab" = the laboratory queue;
 // "reports" = read-only management reports.
 export const ROLE_ACCESS: Record<Role, string[]> = {
-  // Management view: no patient charts or bills, only totals, reports, people and the log.
-  admin: ["dashboard", "census", "ops", "reports", "feedback", "agents", "users", "log", "settings"],
+  // The administrator sees every menu, including appointments, patients and billing.
+  admin: ALL_AREAS,
   nurse: ["dashboard", "census", "ops", "patients", "er", "admissions", "rooms", "charges", "chart", "appointments", "feedback", "agents"],
   doctor: ["dashboard", "census", "patients", "er", "chart", "orders"],
   medtech: ["dashboard", "lab"],

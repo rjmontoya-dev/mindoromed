@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { parseHeadline } from "@/lib/pageText";
+import { getPageText } from "@/lib/pageTextServer";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumb, Callout, ChipLink, EmptyState, HeroPanel, ListRow, PageHero } from "@/components/site/Blocks";
@@ -61,6 +63,9 @@ function ResultRow({ r, q }: { r: SearchResult; q: string }) {
 export default async function SearchPage({ searchParams }: Props) {
   const lang = await getLang();
   const fil = lang === "fil";
+  // Banner words: CMS edit (Website content > Page text) or the default.
+  const pt = getPageText("search", fil ? "fil" : "en");
+  const head = parseHeadline(pt.title);
   const sp = await searchParams;
   const q = readParam(sp.q);
   const db = readDb();
@@ -89,10 +94,10 @@ export default async function SearchPage({ searchParams }: Props) {
       <PageHero
         variant="directory"
         fil={fil}
-        kicker={fil ? "Paghahanap" : "Search"}
-        titleText={fil ? "Hanapin sa MMCC" : "Search MMCC"}
-        accent={1}
-        lead={fil ? "Maghanap ng doktor, sakit, serbisyo, departamento, balita o trabaho." : "Find a doctor, a condition, a service, a department, news or a job opening."}
+        kicker={pt.kicker}
+        titleText={head.text}
+        accent={head.accent}
+        lead={pt.lead}
         breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Paghahanap" : "Search" }]} />}
         watermark="MMCC"
       />

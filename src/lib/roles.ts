@@ -16,7 +16,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 };
 
 export const ROLE_NOTE: Record<Role, string> = {
-  admin: "Management view: census, reports, operations summary, feedback triage, users, activity log and demo tools. No patient charts or bills.",
+  admin: "Everything: every menu in the admin, including appointments, patients, billing, the website, users and the activity log.",
   admitting: "Registers patients, logs ER arrivals, assigns beds on the doctor's admit order, transfers and completes discharges.",
   nurse: "Bed board, ER and wards: vital signs, nursing notes, medicines given and charges from the price list.",
   doctor: "Assessments, lab orders, admit and discharge orders, and signs the discharge packet.",

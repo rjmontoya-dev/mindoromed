@@ -34,10 +34,10 @@ function Ring({ rate }: { rate: number }) {
   );
 }
 
-function QueueCard({ href, icon, label, count, hint, tone }: { href: string; icon: IconName; label: string; count: number; hint: string; tone: string }) {
+function QueueCard({ href, icon, label, count, hint }: { href: string; icon: IconName; label: string; count: number; hint: string }) {
   return (
-    <Link href={href} className="card group flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-lift">
-      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${tone}`}>
+    <Link href={href} className="card group flex items-center gap-3 p-4 transition hover:shadow-lift">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-blue">
         <Icon name={icon} size={22} />
       </span>
       <span className="min-w-0 flex-1">
@@ -121,7 +121,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </>
             );
             return can(user, t.area) ? (
-              <Link key={t.label} href={t.href} className="card flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-lift">{inner}</Link>
+              <Link key={t.label} href={t.href} className="card flex items-center gap-3 p-4 transition hover:shadow-lift">{inner}</Link>
             ) : (
               <div key={t.label} className="card flex items-center gap-3 p-4">{inner}</div>
             );
@@ -140,9 +140,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <Ring rate={o.rate} />
               <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {ROOM_STATUSES.map((s) => (
-                  <div key={s} className="rounded-xl px-3 py-2.5" style={{ background: STATUS_META[s].soft }}>
-                    <p className="text-2xl font-bold leading-none" style={{ color: STATUS_META[s].text }}>{o.byStatus[s]}</p>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold" style={{ color: STATUS_META[s].text }}>
+                  <div key={s} className="rounded-xl border border-line px-3 py-2.5">
+                    <p className="text-2xl font-bold leading-none text-ink">{o.byStatus[s]}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-muted">
                       <span className="h-2 w-2 rounded-full" style={{ background: STATUS_META[s].color }} />
                       {STATUS_META[s].label}
                     </p>
@@ -205,14 +205,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {can(user, "lab") && <QueueCard href="/admin/lab" icon="flask" label="Lab tests waiting" count={labWaiting} hint={labStat ? `${labStat} marked STAT` : "Specimens to take and results to release"} tone="bg-[#efe8fb] text-[#5a34a8]" />}
-        {can(user, "orders") && <QueueCard href="/admin/worklist" icon="stethoscope" label="Patients in the ER" count={erWaiting} hint="To assess and order for" tone="bg-er-soft text-er" />}
-        {can(user, "orders") && <QueueCard href="/admin/worklist" icon="flask" label="Lab results released" count={resultsReady} hint="On patients still in the hospital" tone="bg-mist text-blue" />}
-        {can(user, "admissions") && <QueueCard href="/admin/admissions" icon="door" label="Admit and discharge orders" count={bedOrders} hint="Waiting for the admitting desk" tone="bg-[#fff5d6] text-[#7a5600]" />}
-        {can(user, "feedback") && <QueueCard href="/admin/feedback" icon="message" label="New feedback" count={newFeedback} hint="Waiting for a first look" tone="bg-er-soft text-er" />}
-        {can(user, "appointments") && <QueueCard href="/admin/appointments" icon="calendar" label="Appointment requests" count={newApts} hint="To call back and confirm" tone="bg-mist text-blue" />}
-        {can(user, "careers") && <QueueCard href="/admin/careers" icon="briefcase" label="New job applications" count={newApps} hint={`${db.jobs.filter((j) => j.open).length} open positions`} tone="bg-[#efe8fb] text-[#5a34a8]" />}
-        {can(user, "content") && <QueueCard href="/admin/content/news" icon="file" label="Draft posts" count={drafts} hint={`${db.news.length - drafts} published`} tone="bg-[#fff5d6] text-[#7a5600]" />}
+        {can(user, "lab") && <QueueCard href="/admin/lab" icon="flask" label="Lab tests waiting" count={labWaiting} hint={labStat ? `${labStat} marked STAT` : "Specimens to take and results to release"} />}
+        {can(user, "orders") && <QueueCard href="/admin/worklist" icon="stethoscope" label="Patients in the ER" count={erWaiting} hint="To assess and order for" />}
+        {can(user, "orders") && <QueueCard href="/admin/worklist" icon="flask" label="Lab results released" count={resultsReady} hint="On patients still in the hospital" />}
+        {can(user, "admissions") && <QueueCard href="/admin/admissions" icon="door" label="Admit and discharge orders" count={bedOrders} hint="Waiting for the admitting desk" />}
+        {can(user, "feedback") && <QueueCard href="/admin/feedback" icon="message" label="New feedback" count={newFeedback} hint="Waiting for a first look" />}
+        {can(user, "appointments") && <QueueCard href="/admin/appointments" icon="calendar" label="Appointment requests" count={newApts} hint="To call back and confirm" />}
+        {can(user, "careers") && <QueueCard href="/admin/careers" icon="briefcase" label="New job applications" count={newApps} hint={`${db.jobs.filter((j) => j.open).length} open positions`} />}
+        {can(user, "content") && <QueueCard href="/admin/content/news" icon="file" label="Draft posts" count={drafts} hint={`${db.news.length - drafts} published`} />}
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
@@ -246,7 +246,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <ul className="space-y-3">
             {db.log.slice(0, 7).map((l) => (
               <li key={l.id} className="flex items-start gap-3">
-                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${l.actorType === "agent" ? "bg-[#efe8fb] text-[#5a34a8]" : "bg-mist text-blue"}`}>
+                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mist text-blue`}>
                   <Icon name={ACTOR_ICON[l.actorType] ?? "info"} size={14} />
                 </span>
                 <div className="min-w-0 flex-1 text-sm">

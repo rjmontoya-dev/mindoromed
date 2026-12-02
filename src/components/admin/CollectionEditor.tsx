@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { api } from "@/lib/admin/client";
-import { getSchema, type CollectionSchema, type Field } from "@/lib/admin/schemas";
+import { getSchema, slugify, type CollectionSchema, type Field } from "@/lib/admin/schemas";
+import { photoFor, type Photo } from "@/lib/media";
 import { DAYS, type Day } from "@/lib/types";
 import { useData, useEscape } from "./hooks";
+import { ImageField } from "./ImageField";
+import { SectionTabs } from "./SectionTabs";
 import { Icon } from "./icons";
+import { TablePager, usePaged } from "./Pagination";
 import { EmptyState, ErrorNote, PageHeader, Pill, SampleTag, SkeletonRows } from "./ui";
 
 type Item = { id: string; sample?: boolean } & Record<string, unknown>;
@@ -16,6 +20,7 @@ type ScheduleRow = { day: Day; start: string; end: string };
 type StepRow = { title: string; text: string };
 
 const text = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
+const tabOf = (f: Field) => f.tab ?? "Basics";
 
 export function CollectionEditor({ collection }: { collection: string }) {
   const schema = getSchema(collection) as CollectionSchema;
@@ -31,6 +36,7 @@ export function CollectionEditor({ collection }: { collection: string }) {
     const list = data?.items ?? [];
     return q ? list.filter((i) => `${text(i[schema.titleKey])} ${schema.subtitleKey ? text(i[schema.subtitleKey]) : ""}`.toLowerCase().includes(q)) : list;
   }, [data, query, schema]);
+  const paged = usePaged(items, 10, `${schema.key}|${query}`);
 
   async function remove(id: string) {
     setActionError("");
@@ -75,8 +81,9 @@ export function CollectionEditor({ collection }: { collection: string }) {
       )}
 
       {!loading && items.length > 0 && (
-        <ul className="card divide-y divide-line overflow-hidden">
-          {items.map((item) => (
+        <div className="card overflow-hidden">
+        <ul className="divide-y divide-line">
+          {paged.items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3 transition hover:bg-cloud md:px-5">
               <button type="button" onClick={() => setEditing(item)} className="min-w-0 flex-1 text-left">
                 <span className="flex flex-wrap items-center gap-2">
@@ -104,6 +111,8 @@ export function CollectionEditor({ collection }: { collection: string }) {
             </li>
           ))}
         </ul>
+        <TablePager paged={paged} label={`${schema.label} pages`} noun={schema.label.toLowerCase()} one={schema.singular} />
+        </div>
       )}
 
       {editing && (
@@ -124,13 +133,24 @@ function EditorPanel({ schema, item, departments, onClose, onSaved }: { schema: 
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...schema.defaults, ...(item ?? {}) }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const tabs = [...new Set(schema.fields.map(tabOf))];
+  const [tab, setTab] = useState(tabs[0]);
   const close = useCallback(() => onClose(), [onClose]);
   useEscape(close);
 
   const set = (key: string, value: unknown) => setValues((v) => ({ ...v, [key]: value }));
+  // The stock photo a department or service shows when no photo is chosen.
+  const fallback = photoFor(text(values.slug) || slugify(text(values[schema.titleKey])));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    // Fields on other tabs are not on screen, so check required ones here and open their tab.
+    const missing = schema.fields.find((f) => f.required && !text(values[f.key]).trim());
+    if (missing) {
+      setTab(tabOf(missing));
+      setError(`${missing.label} is required.`);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -155,10 +175,20 @@ function EditorPanel({ schema, item, departments, onClose, onSaved }: { schema: 
           </div>
           <button type="button" onClick={close} aria-label="Close" className="rounded-lg p-2 text-muted hover:bg-mist hover:text-ink"><Icon name="close" size={20} /></button>
         </div>
-        <div className="grid flex-1 content-start gap-4 overflow-y-auto p-5 sm:grid-cols-2">
-          {schema.fields.map((f) => (
+        {tabs.length > 1 && (
+          <div className="border-b border-line px-5 py-3">
+            <SectionTabs id={`ed-${schema.key}`} label={`Parts of this ${schema.singular}`} tabs={tabs.map((t) => ({ key: t, label: t }))} active={tab} onChange={setTab} />
+          </div>
+        )}
+        <div
+          id={`ed-${schema.key}-panel-${tab}`}
+          role={tabs.length > 1 ? "tabpanel" : undefined}
+          aria-labelledby={tabs.length > 1 ? `ed-${schema.key}-tab-${tab}` : undefined}
+          className="grid flex-1 content-start gap-4 overflow-y-auto p-5 sm:grid-cols-2"
+        >
+          {schema.fields.filter((f) => tabOf(f) === tab).map((f) => (
             <div key={f.key} className={f.wide ? "sm:col-span-2" : ""}>
-              <FieldInput field={f} value={values[f.key]} onChange={(v) => set(f.key, v)} departments={departments} />
+              <FieldInput field={f} value={values[f.key]} onChange={(v) => set(f.key, v)} departments={departments} fallback={fallback} />
               {f.help && <p className="mt-1 text-xs text-muted">{f.help}</p>}
             </div>
           ))}
@@ -175,7 +205,7 @@ function EditorPanel({ schema, item, departments, onClose, onSaved }: { schema: 
   );
 }
 
-function FieldInput({ field, value, onChange, departments }: { field: Field; value: unknown; onChange: (v: unknown) => void; departments: Option[] }) {
+function FieldInput({ field, value, onChange, departments, fallback }: { field: Field; value: unknown; onChange: (v: unknown) => void; departments: Option[]; fallback: Photo }) {
   const id = `f-${field.key}`;
   const label = (
     <label className="label" htmlFor={id}>
@@ -184,6 +214,8 @@ function FieldInput({ field, value, onChange, departments }: { field: Field; val
   );
 
   switch (field.type) {
+    case "image":
+      return <ImageField id={id} label={field.label} value={value} fallback={fallback} onChange={onChange} />;
     case "text":
       return <>{label}<input id={id} className="field" value={text(value)} required={field.required} onChange={(e) => onChange(e.target.value)} /></>;
     case "textarea":

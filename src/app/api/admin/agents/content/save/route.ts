@@ -6,9 +6,9 @@ import type { NewsCategory, NewsPost } from "@/lib/types";
 const CATEGORIES: NewsCategory[] = ["Announcement", "Health tip", "Training", "Community"];
 const lines = (v: unknown) => (Array.isArray(v) ? v.map((x) => clean(x, 2000)).filter(Boolean).slice(0, 40) : []);
 
-type Body = { runId?: string; dismiss?: boolean; title?: string; category?: string; excerpt?: string; body?: unknown; titleFil?: string; bodyFil?: unknown };
+type Body = { runId?: string; dismiss?: boolean; title?: string; category?: string; excerpt?: string; body?: unknown };
 
-/** A staff member accepts (or dismisses) the Content agent's draft. Accepted drafts are saved as unpublished news. */
+/** A staff member accepts (or dismisses) the Content agent's draft. Accepted drafts are saved as unpublished news, English only. */
 export async function POST(request: Request) {
   const auth = await requireStaff("content");
   if ("response" in auth) return auth.response;
@@ -37,8 +37,6 @@ export async function POST(request: Request) {
       category: CATEGORIES.includes(body.category as NewsCategory) ? (body.category as NewsCategory) : "Announcement",
       excerpt: clean(body.excerpt, 400),
       body: paragraphs,
-      titleFil: clean(body.titleFil, 200) || undefined,
-      bodyFil: lines(body.bodyFil),
       date: new Date().toISOString(),
       author: "MMCC Communications",
       status: "draft",

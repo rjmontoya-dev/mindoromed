@@ -104,7 +104,7 @@ export function Icon({ name, size = 20, className, strokeWidth = 1.8 }: { name: 
   );
 }
 
-export type IconTone = "teal" | "solid" | "er" | "amber" | "ok" | "dark";
+export type IconTone = "teal" | "solid" | "er" | "amber" | "gold" | "ok" | "dark";
 export type IconTileSize = "sm" | "md" | "lg" | "xl";
 
 const TILE_ICON: Record<IconTileSize, number> = { sm: 20, md: 24, lg: 26, xl: 32 };

@@ -1,79 +1,42 @@
 import type { CSSProperties } from "react";
-import { Bento, BentoItem, FeatureCard, StatGrid, StatTile } from "@/components/site/Blocks";
+import { Bento, BentoItem, FeatureCard } from "@/components/site/Blocks";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { formatDate } from "@/lib/format";
+import { BUILDING, PHOTOS, type Photo } from "@/lib/media";
 import type { Settings } from "@/lib/types";
 import { NEW_TAB, LINK_HOVER } from "@/components/site/Links";
 
-
-/** Filipino labels and icons for settings.stats (the data holds English labels only). */
-const STAT_META: Record<string, { fil: string; icon: string }> = {
-  "Hours open, every day": { fil: "Oras na bukas, araw-araw", icon: "clock" },
-  "Patient beds": { fil: "Mga kama para sa pasyente", icon: "bed" },
-};
-
-/** Short card titles for the sourced facts (the fact text itself stays exactly as stored). */
-const FACT_META: Record<string, { en: string; fil: string; icon: string }> = {
-  "fact-solar": { en: "605 kWp rooftop solar", fil: "605 kWp na rooftop solar", icon: "sun" },
-  "fact-cac-scoring": { en: "Coronary artery calcium scoring", fil: "Coronary artery calcium scoring", icon: "heart-pulse" },
-  "fact-bls-training": { en: "Basic Life Support training", fil: "Basic Life Support training", icon: "users" },
+/**
+ * Short card titles and a photo for each sourced fact (the fact text itself stays exactly as
+ * stored). Solar uses the real aerial shot of MMCC's own roof; the other two are licensed stock
+ * images that illustrate the test and the training (not MMCC staff or rooms).
+ */
+const FACT_META: Record<string, { en: string; fil: string; icon: string; photo: Photo }> = {
+  "fact-solar": { en: "605 kWp rooftop solar", fil: "605 kWp na rooftop solar", icon: "sun", photo: BUILDING.aerialFields },
+  "fact-cac-scoring": { en: "Coronary artery calcium scoring", fil: "Coronary artery calcium scoring", icon: "heart-pulse", photo: PHOTOS.imaging },
+  "fact-bls-training": { en: "Basic Life Support training", fil: "Basic Life Support training", icon: "users", photo: PHOTOS["care-team"] },
 };
 
 /**
- * 01 · On the record: verified figures (StatTiles), PhilHealth accreditations (navy panel with
- * each public list) and the sourced facts (cards that open their source). Everything here comes
- * from a public source, so the section carries no sample note. Stats counted from sample records
- * (doctors, departments) are dropped.
+ * 01 · On the record: PhilHealth accreditations (navy panel with each public list) and the
+ * sourced facts (photo cards that open their source). Everything here comes from a public
+ * source, so the section carries no sample note.
  */
-export function OnTheRecord({ settings, payers, fil }: { settings: Settings; payers: number; fil: boolean }) {
+export function OnTheRecord({ settings, fil }: { settings: Settings; fil: boolean }) {
   const locale = fil ? "fil-PH" : "en-PH";
   const longDate = (iso: string) => formatDate(iso, { day: "numeric", month: "long", year: "numeric" }, locale);
   const accreditations = settings.accreditations ?? [];
   const facts = settings.facts ?? [];
-  const bedsSource = accreditations.find((a) => a.id === "philhealth-hospital")?.evidenceUrl;
-
-  const stats: { key: string; value: number; suffix?: string; label: string; icon: string; source?: string }[] = [
-    ...settings.stats
-      .filter((s) => !/doctor|department/i.test(s.label))
-      .map((s) => ({
-        key: s.label,
-        value: s.value,
-        suffix: s.suffix,
-        label: fil ? (STAT_META[s.label]?.fil ?? s.label) : s.label,
-        icon: STAT_META[s.label]?.icon ?? "info",
-        source: /bed/i.test(s.label) ? bedsSource : undefined,
-      })),
-    ...(payers ? [{ key: "payers", value: payers, label: fil ? "Tinatanggap na HMO at health insurer" : "Accepted HMOs and health insurers", icon: "card" }] : []),
-    ...(accreditations.length ? [{ key: "accreditations", value: accreditations.length, label: fil ? "Mga akreditasyon ng PhilHealth" : "PhilHealth accreditations", icon: "shield" }] : []),
-  ].slice(0, 4);
 
   return (
     <>
-      {stats.length ? (
-        <StatGrid cols={stats.length === 3 ? 3 : stats.length === 2 ? 2 : 4}>
-          {stats.map((s, i) => (
-            <StatTile
-              key={s.key}
-              value={s.value}
-              suffix={s.suffix}
-              label={s.label}
-              icon={s.icon}
-              tone={i === 0 ? "teal" : "surface"}
-              source={s.source ? { label: fil ? "Pinagmulan: PhilHealth" : "Source: PhilHealth", href: s.source, fil } : undefined}
-              revealDelayMs={i * 80}
-              className="[overflow-wrap:anywhere] max-sm:!p-4"
-            />
-          ))}
-        </StatGrid>
-      ) : null}
-
       {accreditations.length || facts.length ? (
-        <Bento className="mt-4 lg:mt-5">
+        <Bento>
           {accreditations.length ? (
             <BentoItem span={{ lg: 12, md: 6 }} tone="navy" className="overflow-hidden md:!p-9">
               <span aria-hidden="true" className="dot-grid absolute -right-10 -top-10 -z-[1] h-56 w-56 opacity-40" />
               <div className="flex flex-wrap items-center gap-4">
-                <IconTile name="shield" size="lg" tone="dark" />
+                <IconTile name="shield" size="lg" tone="gold" />
                 <div className="min-w-0">
                   <h3 className="title-card text-white">{fil ? "Akreditado ng PhilHealth" : "Accredited by PhilHealth"}</h3>
                   <p className="mt-1 text-base text-white/85">
@@ -116,6 +79,8 @@ export function OnTheRecord({ settings, payers, fil }: { settings: Settings; pay
                 key={f.id}
                 title={meta ? meta[fil ? "fil" : "en"] : f.sourceName}
                 icon={meta?.icon ?? "info"}
+                iconTone="gold"
+                photo={meta?.photo}
                 eyebrow={
                   <>
                     {f.sourceName}

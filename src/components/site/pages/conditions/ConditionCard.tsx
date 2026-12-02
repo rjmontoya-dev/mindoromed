@@ -1,14 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { CONDITION_CATEGORIES, type ConditionSummary } from "@/lib/conditionCategories";
-import { CATEGORY_ICON, firstSentence, otherNames, type ConditionDept } from "./shared";
+import { CATEGORY_ICON, conditionIcon, firstSentence, otherNames, type ConditionDept } from "./shared";
 
 /**
  * Compact condition card (index letter groups, "More in …" rows, home teaser if wanted).
  * No hooks, no "use client": it renders on the server pages and inside the client browser.
  * Takes the slim ConditionSummary (a full Condition fits too), so the client browser never
  * ships the long-form guide text.
+ * Each card leads with the condition's 3D icon (falls back to the category line icon).
  * The title link stretches over the whole card (one tab stop); hover/focus lift the card,
  * fill the category tile and nudge the arrow. Department names are text, never colour alone.
  * The footer is always one line: the first department, a "+N" count, and the arrow pinned right.
@@ -35,6 +37,7 @@ export function ConditionCard({
   const myDepts = c.departmentIds.map((id) => depts.find((d) => d.id === id)).filter((d): d is ConditionDept => Boolean(d));
   const first = myDepts[0];
   const more = myDepts.length - (first ? 1 : 0);
+  const icon3d = conditionIcon(c.slug);
   const reveal = revealIndex === undefined ? "" : "reveal pop";
   const style = revealIndex === undefined ? undefined : ({ "--reveal-delay": `${Math.min(revealIndex * 60, 300)}ms` } as CSSProperties);
 
@@ -44,7 +47,13 @@ export function ConditionCard({
       style={style}
     >
       <div className="flex items-center gap-3">
-        <IconTile name={CATEGORY_ICON[c.category]} size="sm" />
+        {icon3d ? (
+          <span aria-hidden="true" className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-[1.25rem] bg-gradient-to-br from-cloud to-mist ring-1 ring-inset ring-line transition-transform duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-105">
+            <Image src={icon3d} alt="" width={192} height={192} sizes="3.5rem" className="h-14 w-14 drop-shadow-[0_6px_8px_rgba(5,63,92,0.18)]" />
+          </span>
+        ) : (
+          <IconTile name={CATEGORY_ICON[c.category]} size="sm" />
+        )}
         <span className="min-w-0 text-[0.8125rem] font-bold uppercase leading-tight tracking-[0.08em] text-muted">{cat ? (fil ? cat.fil : cat.en) : c.category}</span>
       </div>
 

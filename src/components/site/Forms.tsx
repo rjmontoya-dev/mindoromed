@@ -706,32 +706,78 @@ export type JobCardData = {
 const filterChip =
   "chip shadow-soft hover:border-blue hover:text-blue aria-pressed:!border-action aria-pressed:!bg-action aria-pressed:!text-white aria-pressed:hover:!text-white";
 
+/** Openings shown per page: two rows of three cards on wide screens. */
+const JOBS_PER_PAGE = 6;
+
 /**
- * Openings with search and department/type filters. Each row links to /careers/<slug>.
- * Real postings (sample: false) come first with a link to their public source; sample
- * postings sit in one group under a single note instead of a tag on every row.
+ * Page numbers to show: all of them when there are few, otherwise the first, the last and the
+ * ones around the current page, with "gap" where pages are skipped.
+ */
+function pageList(current: number, total: number): (number | "gap")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const keep = new Set([1, total, current - 1, current, current + 1].filter((n) => n >= 1 && n <= total));
+  const sorted = [...keep].sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  sorted.forEach((n, i) => {
+    if (i && n - sorted[i - 1] > 1) out.push("gap");
+    out.push(n);
+  });
+  return out;
+}
+
+/**
+ * Openings with search and department/type filters, as a grid of cards, six to a page. Each card
+ * links to /careers/<slug>. Real postings (sample: false) come first with a link to their public
+ * source; sample postings follow, under one note.
  */
 export function JobList({ jobs, fil }: { jobs: JobCardData[]; fil: boolean }) {
   const [query, setQuery] = useState("");
   const [dep, setDep] = useState("");
   const [type, setType] = useState("");
+  const [page, setPage] = useState(1);
+  const statusRef = useRef<HTMLParagraphElement>(null);
 
   const departments = [...new Set(jobs.map((j) => j.department))].sort((a, b) => a.localeCompare(b));
   const types = [...new Map(jobs.map((j) => [j.type, j.typeLabel])).entries()];
   const q = query.trim().toLowerCase();
-  const shown = jobs.filter(
+  const matches = jobs.filter(
     (j) =>
       (!dep || j.department === dep) &&
       (!type || j.type === type) &&
       (!q || [j.title, j.titleAlt ?? "", j.department, j.typeLabel, j.summary].join(" ").toLowerCase().includes(q)),
   );
-  const real = shown.filter((j) => !j.sample);
-  const samples = shown.filter((j) => j.sample);
+  // Real postings first, then the samples.
+  const shown = [...matches.filter((j) => !j.sample), ...matches.filter((j) => j.sample)];
+  const pages = Math.max(1, Math.ceil(shown.length / JOBS_PER_PAGE));
+  const current = Math.min(page, pages);
+  const first = (current - 1) * JOBS_PER_PAGE;
+  const onPage = shown.slice(first, first + JOBS_PER_PAGE);
+  const pageHasSamples = onPage.some((j) => j.sample);
+  // Tag sample cards one by one only when a page mixes them with real postings.
+  const mixed = pageHasSamples && onPage.some((j) => !j.sample);
   const filtered = Boolean(q || dep || type);
+
+  // Any change to the search or filters starts again from page 1.
+  const withReset =
+    <T,>(set: (v: T) => void) =>
+    (v: T) => {
+      set(v);
+      setPage(1);
+    };
   const reset = () => {
     setQuery("");
     setDep("");
     setType("");
+    setPage(1);
+  };
+  /** Go to a page and bring the top of the list (the count line) into view, with focus on it. */
+  const goTo = (n: number) => {
+    setPage(n);
+    const el = statusRef.current;
+    if (!el) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    el.focus({ preventScroll: true });
   };
 
   const chipGroup = (legend: string, all: string, options: [value: string, label: string][], value: string, set: (v: string) => void) =>
@@ -752,6 +798,15 @@ export function JobList({ jobs, fil }: { jobs: JobCardData[]; fil: boolean }) {
       </fieldset>
     ) : null;
 
+  const count =
+    pages > 1
+      ? fil
+        ? `${first + 1}–${first + onPage.length} sa ${shown.length} bakante ang ipinapakita`
+        : `Showing ${first + 1}–${first + onPage.length} of ${shown.length} openings`
+      : fil
+        ? `${shown.length} sa ${jobs.length} bakante ang ipinapakita`
+        : `Showing ${shown.length} of ${jobs.length} ${jobs.length === 1 ? "opening" : "openings"}`;
+
   return (
     <div className="grid gap-7">
       <div role="search" aria-label={fil ? "Hanapin ang bakante" : "Search openings"} className="grid gap-5 rounded-panel border border-line bg-surface p-5 shadow-soft md:p-7">
@@ -762,7 +817,7 @@ export function JobList({ jobs, fil }: { jobs: JobCardData[]; fil: boolean }) {
               type="search"
               value={query}
               placeholder=" "
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => withReset(setQuery)(e.target.value)}
               aria-describedby="job-q-hint"
               autoComplete="off"
               className="field"
@@ -773,16 +828,14 @@ export function JobList({ jobs, fil }: { jobs: JobCardData[]; fil: boolean }) {
           <p id="job-q-hint" className="mt-1.5 text-[0.9375rem] text-muted">{fil ? "Halimbawa: nurse, laboratory, pharmacist" : "For example nurse, laboratory or pharmacist"}</p>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
-          {chipGroup(fil ? "Departamento" : "Department", fil ? "Lahat" : "All", departments.map((d) => [d, d]), dep, setDep)}
-          {chipGroup(fil ? "Uri ng trabaho" : "Job type", fil ? "Lahat" : "All", types, type, setType)}
+          {chipGroup(fil ? "Departamento" : "Department", fil ? "Lahat" : "All", departments.map((d) => [d, d]), dep, withReset(setDep))}
+          {chipGroup(fil ? "Uri ng trabaho" : "Job type", fil ? "Lahat" : "All", types, type, withReset(setType))}
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2">
-        <p role="status" className="text-[1.0625rem] font-bold text-ink">
-          {fil
-            ? `${shown.length} sa ${jobs.length} bakante ang ipinapakita`
-            : `Showing ${shown.length} of ${jobs.length} ${jobs.length === 1 ? "opening" : "openings"}`}
+        <p ref={statusRef} role="status" tabIndex={-1} className="scroll-mt-28 text-[1.0625rem] font-bold text-ink focus:outline-none">
+          {count}
         </p>
         {filtered ? (
           <button type="button" onClick={reset} className={`inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-blue ${LINK_HOVER}`}>
@@ -798,69 +851,112 @@ export function JobList({ jobs, fil }: { jobs: JobCardData[]; fil: boolean }) {
           <p className="mt-2 max-w-[46ch] text-base text-muted">{fil ? "Subukan ang ibang salita o alisin ang filter. Maaari ring magpadala ng CV para sa mga susunod na bakante." : "Try another word or clear the filters. You can also send your CV for future openings."}</p>
           <button type="button" onClick={reset} className="btn btn-ghost mt-6">{fil ? "Ipakita lahat" : "Show all openings"}</button>
         </div>
-      ) : null}
-
-      {real.length ? (
-        <ul className="grid gap-3.5" aria-label={fil ? "Kasalukuyang bakante" : "Current openings"}>
-          {real.map((j) => <JobRow key={j.id} job={j} fil={fil} />)}
-        </ul>
-      ) : null}
-
-      {samples.length ? (
+      ) : (
         <div className="grid gap-4">
-          <p id="sample-jobs-note" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.9375rem] text-muted">
-            <span className="sample-tag">{fil ? "Halimbawa" : "Sample"}</span>
-            {fil
-              ? "Halimbawa lamang ang mga bakanteng ito para sa preview, papalitan ng aktuwal na bakante ng MMCC."
-              : "These openings are examples for this preview, to be replaced with MMCC's actual vacancies."}
-          </p>
-          <ul className="grid gap-3.5" aria-describedby="sample-jobs-note" aria-label={fil ? "Mga halimbawang bakante" : "Sample openings"}>
-            {samples.map((j) => <JobRow key={j.id} job={j} fil={fil} />)}
+          {pageHasSamples ? (
+            <p id="sample-jobs-note" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.9375rem] text-muted">
+              <span className="sample-tag">{fil ? "Halimbawa" : "Sample"}</span>
+              {fil
+                ? "Halimbawa lamang ang mga bakanteng ito para sa preview, papalitan ng aktuwal na bakante ng MMCC."
+                : "These openings are examples for this preview, to be replaced with MMCC's actual vacancies."}
+            </p>
+          ) : null}
+          <ul
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            aria-label={fil ? "Mga bakante" : "Openings"}
+            aria-describedby={pageHasSamples && !mixed ? "sample-jobs-note" : undefined}
+          >
+            {onPage.map((j) => (
+              <JobCard key={j.id} job={j} fil={fil} sampleTag={mixed && j.sample} />
+            ))}
           </ul>
         </div>
-      ) : null}
+      )}
+
+      <Pager page={current} pages={pages} onPage={goTo} fil={fil} />
     </div>
   );
 }
 
-/** Opening row: the title link covers the row (stretched); the source link sits above it. */
-function JobRow({ job, fil }: { job: JobCardData; fil: boolean }) {
+/** Page buttons under the openings: Previous, the page numbers, Next. Hidden when everything fits on one page. */
+function Pager({ page, pages, onPage, fil }: { page: number; pages: number; onPage: (n: number) => void; fil: boolean }) {
+  if (pages < 2) return null;
+  const step = "btn btn-ghost !min-h-11 !px-4 disabled:pointer-events-none disabled:opacity-45";
   return (
-    <li>
-      <article className="ds-card lift group relative grid gap-4 rounded-feature border border-line bg-surface p-5 shadow-soft sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center md:p-6">
-        <IconTile name="briefcase" size="lg" className="max-sm:hidden" />
-        <div className="min-w-0">
-          <h3 className="text-[1.1875rem] font-extrabold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-blue">
-            <Link href={`/careers/${job.slug}`} className="stretched-link">
-              {job.title}
-            </Link>
-          </h3>
-          <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label={fil ? "Detalye" : "Details"}>
-            <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-bold text-blue ring-1 ring-inset ring-line">
-              <Icon name="users" size={15} /> {job.department}
+    <nav aria-label={fil ? "Mga pahina ng bakante" : "Openings pages"} className="flex flex-wrap items-center justify-center gap-2 pt-2">
+      <button type="button" className={step} disabled={page === 1} onClick={() => onPage(page - 1)}>
+        <Icon name="arrow" size={18} className="rotate-180" /> {fil ? "Nakaraan" : "Previous"}
+      </button>
+      <ul className="flex flex-wrap items-center gap-1.5">
+        {pageList(page, pages).map((n, i) =>
+          n === "gap" ? (
+            <li key={`gap-${i}`} aria-hidden="true" className="px-1 font-bold text-muted">
+              …
             </li>
-            <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-bold text-blue ring-1 ring-inset ring-line">
-              <Icon name="clock" size={15} /> {job.typeLabel}
+          ) : (
+            <li key={n}>
+              <button
+                type="button"
+                onClick={() => onPage(n)}
+                aria-current={n === page ? "page" : undefined}
+                aria-label={`${fil ? "Pahina" : "Page"} ${n}`}
+                className={`grid h-11 min-w-11 place-items-center rounded-full px-3 text-base font-bold tabular-nums transition-colors ${
+                  n === page ? "bg-action text-white shadow-soft" : "border border-line bg-surface text-ink hover:border-blue hover:text-blue"
+                }`}
+              >
+                {n}
+              </button>
             </li>
-            <li className="inline-flex min-h-8 items-center gap-1.5 px-1 text-sm font-semibold text-muted">
-              <Icon name="calendar" size={15} className="text-blue" />
-              <span>{fil ? "Na-post" : "Posted"} <time dateTime={job.postedAt}>{job.postedLabel}</time></span>
-            </li>
-          </ul>
-          <p className="mt-2.5 line-clamp-2 text-base leading-relaxed text-muted">{job.summary}</p>
-          {job.sourceUrl ? (
-            <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" className={`relative z-[1] mt-1 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-blue ${LINK_HOVER}`}>
-              <Icon name="external" size={15} /> {fil ? "Pinagmulan" : "Source"}: {job.sourceName}
-              <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
-            </a>
-          ) : null}
+          ),
+        )}
+      </ul>
+      <button type="button" className={step} disabled={page === pages} onClick={() => onPage(page + 1)}>
+        {fil ? "Susunod" : "Next"} <Icon name="arrow" size={18} />
+      </button>
+    </nav>
+  );
+}
+
+/** Opening card: the title link covers the card (stretched); the source link sits above it. */
+function JobCard({ job, fil, sampleTag }: { job: JobCardData; fil: boolean; sampleTag: boolean }) {
+  return (
+    <li className="flex min-w-0">
+      <article className="ds-card lift group relative flex w-full min-w-0 flex-col rounded-feature border border-line bg-surface p-5 shadow-soft md:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <IconTile name="briefcase" size="lg" />
+          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-bold text-blue ring-1 ring-inset ring-line">
+            <Icon name="clock" size={15} /> {job.typeLabel}
+          </span>
         </div>
-        <span aria-hidden="true" className="hidden h-12 w-12 shrink-0 place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-action group-hover:text-white sm:grid">
-          <Icon name="arrow" size={20} className="arrow-nudge" />
-        </span>
-        <span aria-hidden="true" className="inline-flex items-center gap-1.5 font-bold text-blue sm:hidden">
-          {fil ? "Tingnan at mag-apply" : "View and apply"} <Icon name="arrow" size={18} className="arrow-nudge" />
-        </span>
+        {sampleTag ? <span className="sample-tag mt-4 self-start">{fil ? "Halimbawa" : "Sample"}</span> : null}
+        <h3 className="mt-4 text-[1.1875rem] font-extrabold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-blue">
+          <Link href={`/careers/${job.slug}`} className="stretched-link">
+            {job.title}
+          </Link>
+        </h3>
+        <p className="mt-1.5 inline-flex items-center gap-1.5 text-[0.9375rem] font-bold text-blue">
+          <Icon name="users" size={15} className="shrink-0" /> {job.department}
+        </p>
+        <p className="mt-3 line-clamp-3 text-base leading-relaxed text-muted">{job.summary}</p>
+        {job.sourceUrl ? (
+          <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" className={`relative z-[1] mt-1 inline-flex min-h-11 items-center gap-1.5 self-start text-[0.9375rem] font-semibold text-blue ${LINK_HOVER}`}>
+            <Icon name="external" size={15} /> {fil ? "Pinagmulan" : "Source"}: {job.sourceName}
+            <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
+          </a>
+        ) : null}
+        <div className="mt-auto pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-4">
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
+              <Icon name="calendar" size={15} className="text-blue" />
+              <span>
+                {fil ? "Na-post" : "Posted"} <time dateTime={job.postedAt}>{job.postedLabel}</time>
+              </span>
+            </span>
+            <span aria-hidden="true" className="inline-flex items-center gap-1.5 font-bold text-blue">
+              {fil ? "Tingnan at mag-apply" : "View and apply"} <Icon name="arrow" size={18} className="arrow-nudge" />
+            </span>
+          </div>
+        </div>
       </article>
     </li>
   );

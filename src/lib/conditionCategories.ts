@@ -30,6 +30,16 @@ export const CONDITION_CATEGORIES: { id: ConditionCategory; en: string; fil: str
   { id: "Emergencies", en: "Emergencies", fil: "Mga emergency" },
 ];
 
+/** URL slug for a category ("Heart and blood vessels" -> "heart-and-blood-vessels"), for ?category= links. */
+export function categorySlug(id: ConditionCategory): string {
+  return id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Category for a ?category= slug, or undefined. */
+export function categoryFromSlug(slug: string | undefined): ConditionCategory | undefined {
+  return slug ? CONDITION_CATEGORIES.find((c) => categorySlug(c.id) === slug)?.id : undefined;
+}
+
 /** Just what a condition card and the A–Z filter need (plain data; safe to pass to the client). */
 export type ConditionSummary = {
   slug: string;

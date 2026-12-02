@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { sectionText } from "@/lib/pageText";
 import { SampleNote } from "@/components/site/Blocks";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { SectionTitle } from "@/components/site/motion/SectionTitle";
@@ -13,18 +14,15 @@ import { tr } from "@/components/site/pages/services/fil";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function PackagesSection({ fil, t, packages, clinic }: { fil: boolean; t: Dict; packages: HealthPackage[]; clinic: Phone }) {
+export function PackagesSection({ fil, t, packages, clinic, pt }: { fil: boolean; t: Dict; packages: HealthPackage[]; clinic: Phone; pt: Record<string, string> }) {
   return (
     <section aria-labelledby="home-packages" className="surface-soft section-pad">
       <div className="container-page">
         <SectionTitle
           id="home-packages"
-          index="08"
-          kicker={t.home.packagesKicker}
-          title={t.home.packagesTitle}
-          accent={2}
+          index="06"
+          {...sectionText(pt, "packages")}
           layout="split"
-          lead={fil ? "Mga package na pinagsama ang konsulta at mga test. Tumawag para sa presyo at iskedyul." : "Consultation and tests bundled into one visit. Call us for rates and schedules."}
           actions={<SampleNote fil={fil} />}
         />
 

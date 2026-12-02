@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { parseHeadline, sectionText } from "@/lib/pageText";
+import { getPageText } from "@/lib/pageTextServer";
 import Link from "next/link";
-import { Breadcrumb, Callout, CtaSlab, EmptyState, HeroPanel, PageHero, Section, type HeroFact } from "@/components/site/Blocks";
+import { Breadcrumb, Callout, EmptyState, HeroPanel, PageHero, Section } from "@/components/site/Blocks";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { NEW_TAB } from "@/components/site/Links";
 import { CAT_ICON, NEWS_CATS, NewsCard, NewsFeature, catLabel, isFacebookPost, magazineLayout } from "@/components/site/pages/news-careers/news";
@@ -14,6 +16,9 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function NewsPage(props: PageProps<"/news">) {
   const fil = (await getLang()) === "fil";
+  // Banner words: CMS edit (Website content > Page text) or the default.
+  const pt = getPageText("news", fil ? "fil" : "en");
+  const head = parseHeadline(pt.title);
   const sp = await props.searchParams;
   const cat = NEWS_CATS.find((c) => c === sp.c);
   const db = readDb();
@@ -41,10 +46,8 @@ export default async function NewsPage(props: PageProps<"/news">) {
         : "The posts below are samples for this preview, to be replaced with MMCC's updates. Posts tagged “From Facebook” are real."
       : null;
 
-  const fbHandle = settings.facebook.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   // One fact only, so on phones the topic filter stays close to the top. No "latest update" date:
   // the real post's date was not copied from Facebook, so the site does not state one.
-  const facts: HeroFact[] = [{ icon: "facebook", label: fil ? "Opisyal na page" : "Official page", value: <span className="whitespace-nowrap">{fbHandle}</span> }];
 
   const filters: { key: NewsCategory | null; label: string; href: string; icon: string; count: number }[] = [
     { key: null, label: fil ? "Lahat" : "All", href: "/news", icon: "grid", count: all.length },
@@ -56,16 +59,11 @@ export default async function NewsPage(props: PageProps<"/news">) {
     <>
       <PageHero
         variant="directory"
-        kicker={fil ? "Balita at abiso" : "News and advisories"}
-        titleText={fil ? "Mga balita mula sa MMCC" : "News from MMCC"}
-        accent={1}
-        lead={
-          fil
-            ? "Mga anunsiyo, payong pangkalusugan at balita sa training. Nasa aming Facebook page ang mga totoong update."
-            : "Announcements, health tips and training updates from MMCC. Real updates are posted on our Facebook page."
-        }
+        kicker={pt.kicker}
+        titleText={head.text}
+        accent={head.accent}
+        lead={pt.lead}
         breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Balita" : "News" }]} />}
-        facts={facts}
         watermark="MMCC"
         fil={fil}
       />
@@ -127,13 +125,10 @@ export default async function NewsPage(props: PageProps<"/news">) {
           {rest.length ? (
             <Section
               id="more-posts"
+              {...sectionText(pt, "more-posts")}
               tone="surface"
               index="02"
-              kicker={fil ? "Iba pang post" : "More posts"}
-              title={fil ? "Mga abiso, payo at kuwento" : "Advisories, tips and stories"}
-              accent={1}
               headLayout="split"
-              lead={fil ? "Pindutin ang isang post para mabasa ang kabuuan." : "Open any post to read it in full."}
               className="border-t border-line"
             >
               {!lead.sample && sampleNote ? <Callout tone="sample" className="mb-6">{sampleNote}</Callout> : null}
@@ -165,29 +160,6 @@ export default async function NewsPage(props: PageProps<"/news">) {
           />
         </Section>
       )}
-
-      <CtaSlab
-        id="follow"
-        kicker={fil ? "Manatiling updated" : "Stay updated"}
-        title={fil ? "Sundan kami sa Facebook" : "Follow us on Facebook"}
-        accent={1}
-        accentStyle="serif-mark"
-        lead={fil ? "Mga live na Misa, abiso at balita mula sa ospital." : "Live Masses, advisories and updates from the hospital."}
-        watermark="MMCC"
-        actions={
-          <>
-            <a href={settings.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-light group max-w-full">
-              <Icon name="facebook" size={18} />
-              <span className="min-w-0 truncate">{fbHandle}</span>
-              <Icon name="arrow-up-right" size={18} className="arrow-nudge" />
-              <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
-            </a>
-            <Link href="/contact" className="btn btn-glass">
-              {fil ? "Makipag-ugnayan" : "Contact us"}
-            </Link>
-          </>
-        }
-      />
     </>
   );
 }

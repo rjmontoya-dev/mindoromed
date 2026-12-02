@@ -78,20 +78,20 @@ export function PatientProfile({ id, initialNext, can }: { id: string; initialNe
       ) : (
         <section className="mb-5 grid gap-3 sm:grid-cols-3" aria-label="Start a visit">
           {can.er ? (
-            <button type="button" className="card flex items-center gap-3 p-4 text-left transition hover:border-er hover:shadow-soft" onClick={() => setNext("er")}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-er-soft text-er"><Icon name="siren" size={20} /></span>
+            <button type="button" className="card flex items-center gap-3 p-4 text-left transition hover:shadow-lift" onClick={() => setNext("er")}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-mist text-blue"><Icon name="siren" size={20} /></span>
               <span><span className="block font-semibold text-ink">Log ER arrival</span><span className="text-xs text-muted">Triage and start the ER bill</span></span>
             </button>
           ) : null}
           {can.register ? (
-            <button type="button" className="card flex items-center gap-3 p-4 text-left transition hover:border-sky hover:shadow-soft" onClick={() => setNext("opd")}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#efe8fb] text-[#5a34a8]"><Icon name="stethoscope" size={20} /></span>
+            <button type="button" className="card flex items-center gap-3 p-4 text-left transition hover:shadow-lift" onClick={() => setNext("opd")}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-mist text-blue"><Icon name="stethoscope" size={20} /></span>
               <span><span className="block font-semibold text-ink">Clinic visit</span><span className="text-xs text-muted">Consultation with a specialist</span></span>
             </button>
           ) : null}
           {can.admit ? (
-            <button type="button" className="card flex items-center gap-3 p-4 text-left transition hover:border-navy hover:shadow-soft" onClick={() => setNext("admit")}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-mist text-navy"><Icon name="door" size={20} /></span>
+            <button type="button" className="card flex items-center gap-3 p-4 text-left transition hover:shadow-lift" onClick={() => setNext("admit")}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-mist text-blue"><Icon name="door" size={20} /></span>
               <span><span className="block font-semibold text-ink">Admit directly</span><span className="text-xs text-muted">Planned admission to a bed</span></span>
             </button>
           ) : null}

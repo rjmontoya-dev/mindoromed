@@ -36,8 +36,6 @@ export type ArticleDraft = {
   category: NewsCategory;
   excerpt: string;
   body: string[];
-  titleFil: string;
-  bodyFil: string[];
   engine: Engine;
 };
 

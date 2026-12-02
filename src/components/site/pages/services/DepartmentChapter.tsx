@@ -3,7 +3,7 @@ import { ChipLink, DoctorPortrait, KeyFacts, MediaFrame, type FrameShape } from 
 import { Icon, IconTile } from "@/components/site/Icon";
 import { SectionTitle } from "@/components/site/motion/SectionTitle";
 import type { Condition } from "@/lib/conditions";
-import { photoFor } from "@/lib/media";
+import { itemPhoto } from "@/lib/pageImages";
 import type { Department, Doctor, Phone } from "@/lib/types";
 import { Checklist, MiniHeading } from "./bits";
 import { tr } from "./fil";
@@ -69,7 +69,7 @@ export function DepartmentChapter({
       <div className="container-page relative grid items-center gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
         <div className={`min-w-0 lg:col-span-5 [@media(min-width:1024px)_and_(min-height:820px)]:sticky [@media(min-width:1024px)_and_(min-height:820px)]:top-[9.5rem] ${flip ? "lg:order-2" : ""}`}>
           <MediaFrame
-            photo={photoFor(dept.slug)}
+            photo={itemPhoto(dept, fil)}
             shape={shape}
             decorative
             aspect={shape === "arch" ? "aspect-[4/3] lg:aspect-[4/5]" : "aspect-[16/10] sm:aspect-[4/3] lg:aspect-[4/5]"}

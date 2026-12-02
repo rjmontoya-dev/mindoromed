@@ -33,15 +33,6 @@ function user(id: string, name: string, email: string, role: Role, title: string
   return { id, name, email, role, title, salt, passwordHash: hashPassword(DEMO_PASSWORD, salt), sample: true, ...extra };
 }
 
-/** Demo accounts for the clinical roles (added to older databases by a migration in db.ts). */
-export function seedClinicalStaff(): User[] {
-  return [
-    // Signs as the sample internist doc-03 (a fictional person on the sample doctor list).
-    user("usr-doctor", "Demo Doctor", "doctor@mmcc.demo", "doctor", "Attending Physician", { doctorId: "doc-03" }),
-    user("usr-medtech", "Demo Medical Technologist", "medtech@mmcc.demo", "medtech", "Medical Technologist"),
-  ];
-}
-
 const daysAgo = (now: Date, d: number, h = 9) => {
   const t = new Date(now);
   t.setDate(t.getDate() - d);
@@ -762,15 +753,8 @@ export function buildSeed(now = new Date()): Db {
         quote: "My gallbladder surgery was explained clearly, including the bill. I was home in two days. The room was spotless." },
     ],
     rooms: [], // beds live in the hospital tables (src/lib/hospital/seed.ts)
-    users: [
-      user("usr-admin", "Demo Administrator", "admin@mmcc.demo", "admin", "Hospital Administrator"),
-      user("usr-nurse", "Demo Nurse Station", "nurse@mmcc.demo", "nurse", "Nurse Supervisor"),
-      user("usr-editor", "Demo Editor", "editor@mmcc.demo", "editor", "Communications Officer"),
-      user("usr-admitting", "Demo Admitting Clerk", "admitting@mmcc.demo", "admitting", "Admitting and ER Desk"),
-      user("usr-billing", "Demo Billing Officer", "billing@mmcc.demo", "billing", "Billing and HMO Officer"),
-      user("usr-cashier", "Demo Cashier", "cashier@mmcc.demo", "cashier", "Cashier"),
-      ...seedClinicalStaff(),
-    ],
+    // Only the administrator for now. Other staff accounts are added in Users and roles.
+    users: [user("usr-admin", "Demo Administrator", "admin@mmcc.demo", "admin", "Hospital Administrator")],
     log: [
       { id: "log-seed", at: now.toISOString(), actor: "System", actorType: "system", action: "Loaded sample data", target: "Presentation build" },
     ],

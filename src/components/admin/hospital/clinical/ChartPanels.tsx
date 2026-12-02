@@ -12,6 +12,7 @@ import {
 import type { Encounter } from "@/lib/hospital/types";
 import { useData } from "../../hooks";
 import { Icon } from "../../icons";
+import { TablePager, usePaged } from "../../Pagination";
 import { EmptyState, EngineTag, ErrorNote, Pill, type Tone } from "../../ui";
 import { Field, Section, SuccessNote } from "../billing/common";
 import { when, type Account, type PriceList } from "../shared";
@@ -57,6 +58,7 @@ export function ChartPanel({ account, chart, perms, onChanged }: { account: Acco
 }
 
 function VitalsSection({ account, chart, canWrite, onChanged }: { account: Account; chart: Chart; canWrite: boolean; onChanged: () => void }) {
+  const paged = usePaged(chart.vitals, 8);
   const empty = { bpSys: "", bpDia: "", hr: "", rr: "", temp: "", spo2: "", pain: "", note: "" };
   const [f, setF] = useState(empty);
   const { send, busy, error } = useChartAction(account.encounter.id, onChanged);
@@ -105,7 +107,7 @@ function VitalsSection({ account, chart, canWrite, onChanged }: { account: Accou
               </tr>
             </thead>
             <tbody className="divide-y divide-line tabular-nums">
-              {chart.vitals.map((v) => (
+              {paged.items.map((v) => (
                 <tr key={v.id}>
                   <td className="whitespace-nowrap py-2 pr-3 text-muted">{when(v.takenAt)}</td>
                   <td className={`py-2 pr-3 ${v.bpSys && (v.bpSys >= 140 || v.bpSys < 90) ? "font-bold text-er" : ""}`}>{v.bpSys ? `${v.bpSys}/${v.bpDia}` : "—"}</td>
@@ -119,6 +121,9 @@ function VitalsSection({ account, chart, canWrite, onChanged }: { account: Accou
               ))}
             </tbody>
           </table>
+          <div className="-mx-4">
+            <TablePager paged={paged} label="Vital signs pages" noun="readings" />
+          </div>
           <p className="mt-2 text-xs text-muted">Values outside common adult ranges are shown in bold red as a prompt to look, not as a diagnosis.</p>
         </div>
       )}

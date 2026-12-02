@@ -39,9 +39,9 @@ export function BillingBoard() {
 
   const stats: { label: string; value: string; icon: IconName; tone: string }[] = [
     { label: "Open accounts with a balance", value: String(withBalance.length), icon: "receipt", tone: "bg-mist text-blue" },
-    { label: "Total still owed", value: peso(withBalance.reduce((t, e) => t + e.balance, 0)), icon: "wallet", tone: "bg-er-soft text-er" },
-    { label: "HMO approvals waiting", value: `${pending.length} · ${peso(pending.reduce((t, l) => t + l.requestedAmount, 0))}`, icon: "shield", tone: "bg-[#fff5d6] text-[#7a5600]" },
-    { label: "Admitted, cleared to go", value: String(ready.length), icon: "door", tone: "bg-[#e3f6ef] text-ok" },
+    { label: "Total still owed", value: peso(withBalance.reduce((t, e) => t + e.balance, 0)), icon: "wallet", tone: "bg-mist text-blue" },
+    { label: "HMO approvals waiting", value: `${pending.length} · ${peso(pending.reduce((t, l) => t + l.requestedAmount, 0))}`, icon: "shield", tone: "bg-mist text-blue" },
+    { label: "Admitted, cleared to go", value: String(ready.length), icon: "door", tone: "bg-mist text-blue" },
   ];
 
   const tabs: { key: Tab; label: string; count: number }[] = [

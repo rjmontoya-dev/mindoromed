@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { parseHeadline } from "@/lib/pageText";
+import { getPageText } from "@/lib/pageTextServer";
 import Link from "next/link";
-import { Breadcrumb, Callout, CtaSlab, IconMosaic, PageHero, type JumpLink } from "@/components/site/Blocks";
+import { Breadcrumb, Callout, IconMosaic, PageHero, type JumpLink } from "@/components/site/Blocks";
 import { Icon } from "@/components/site/Icon";
 import { Magnetic } from "@/components/site/motion/Magnetic";
-import { SlabPhone } from "@/components/site/pages/services/bits";
 import { DepartmentChapter } from "@/components/site/pages/services/DepartmentChapter";
 import { tr } from "@/components/site/pages/services/fil";
 import { conditionsForDepartment } from "@/lib/conditions";
 import { readDb } from "@/lib/db";
 import { getLang, langMetadata } from "@/lib/lang";
 import { DOCTOR_PHOTO_NOTE } from "@/lib/media";
-import { clinicPhone, mainPhone } from "@/lib/phones";
+import { mainPhone } from "@/lib/phones";
 
 export function generateMetadata(): Promise<Metadata> {
   return langMetadata({ title: "Departments" }, { title: "Mga departamento" });
@@ -18,9 +19,11 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function DepartmentsPage() {
   const fil = (await getLang()) === "fil";
+  // Banner words: CMS edit (Website content > Page text) or the default.
+  const pt = getPageText("departments", fil ? "fil" : "en");
+  const head = parseHeadline(pt.title);
   const db = readDb();
   const er = mainPhone(db.settings.phones);
-  const clinic = clinicPhone(db.settings.phones);
 
   // Emergency first, so the page's one navy chapter (with Call ER) is the first thing after the hero.
   const isEr = (id: string, slug: string) => id === "dep-er" || slug === "emergency";
@@ -42,14 +45,10 @@ export default async function DepartmentsPage() {
       <PageHero
         variant="photo"
         breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Mga departamento" : "Departments" }]} />}
-        kicker={fil ? "Mga departamento" : "Departments"}
-        titleText={fil ? "Ang aming mga departamento, iisang pangako" : "Our departments, one promise of care"}
-        accent={fil ? 2 : 3}
-        lead={
-          fil
-            ? "Alamin kung ano ang saklaw ng bawat departamento, saan ito makikita at kailan ito bukas. Piliin ang departamento sa ibaba."
-            : "See what each department covers, where to find it, and when it is open. Pick a department below to jump straight to it."
-        }
+        kicker={pt.kicker}
+        titleText={head.text}
+        accent={head.accent}
+        lead={pt.lead}
         media={
           // Department tiles instead of a third building photo (About and Services use those).
           <IconMosaic
@@ -61,10 +60,6 @@ export default async function DepartmentsPage() {
             }))}
           />
         }
-        facts={[
-          { icon: "siren", tone: "er", label: "Emergency", value: fil ? "Bukas 24 oras" : "Open 24 hours" },
-          { icon: "pin", label: fil ? "Lokasyon" : "Location", value: "Masipit, Calapan City", href: "/contact" },
-        ]}
         actions={
           <>
             <Magnetic>
@@ -105,31 +100,6 @@ export default async function DepartmentsPage() {
           />
         ))}
       </div>
-
-      <CtaSlab
-        id="departments-cta"
-        kicker={fil ? "Susunod na hakbang" : "Next step"}
-        title={fil ? "Hanapin ang tamang doktor para sa inyo" : "Find the right doctor for you"}
-        accent={2}
-        lead={
-          fil
-            ? "Hanapin ayon sa departamento o espesyalidad, o magpadala ng request at tatawagan kayo ng aming staff para kumpirmahin."
-            : "Search by department or specialty, or send a request and our staff will call you to confirm."
-        }
-        actions={
-          <>
-            <Link href="/doctors" className="btn btn-light group">
-              {fil ? "Maghanap ng doktor" : "Find a doctor"} <Icon name="arrow" size={18} className="arrow-nudge" />
-            </Link>
-            <Link href="/appointment" className="btn btn-glass">
-              {fil ? "Magpa-appointment" : "Request an appointment"}
-            </Link>
-          </>
-        }
-        aside={<SlabPhone phone={clinic} fil={fil} label={fil ? "Mas gustong tumawag? Klinika" : "Prefer to call? Clinic line"} hint={fil ? "Para sa appointment sa klinika" : "For clinic appointments"} />}
-        watermark="MMCC"
-        className="bg-cloud"
-      />
     </>
   );
 }

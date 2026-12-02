@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Icon, IconTile } from "./Icon";
-import { HMO_LOGO, HMO_LOGO_NOTE } from "@/lib/media";
+import { HMO_LOGO } from "@/lib/media";
 import type { HmoPartner, Phone } from "@/lib/types";
 
 /**
@@ -10,25 +10,29 @@ import type { HmoPartner, Phone } from "@/lib/types";
  *
  * - Sits on light sections only (surface, cloud, soft). Logo plates stay white in dark mode too,
  *   so every provider's logo reads as designed; all other text uses theme tokens.
- * - Every logo has its provider's name as visible text right under it, so the logo image itself
- *   is decorative (alt="") and the name is read once.
- * - PhilHealth (kind "government") gets its own wide card above the private HMOs.
+ * - PhilHealth (kind "government") gets its own wide card (white plate, name as visible text, so
+ *   its logo is alt="") above the private HMOs.
+ * - Private HMOs are bare logos with no card; each logo's alt text is the provider's name.
  * - Sample entries are never shown; only payers backed by a public provider list belong here.
  * - The "call us" line is never inside a reveal (it must never be hidden or faded).
  */
 
 const FALLBACK_PHONE: Pick<Phone, "display" | "tel"> = { display: "0917 567 8103", tel: "+639175678103" };
 
-/** White logo plate (fixed navy fallback icon: 11:1 on white). */
-function LogoPlate({ hmo, className = "" }: { hmo: HmoPartner; className?: string }) {
-  const meta = (hmo.logo && HMO_LOGO[hmo.logo]) || { w: 240, h: 96 };
-  // Compact marks get an optical scale (taller max height) instead of the stored width cap,
-  // so every logo in the grid reads at a similar visual size.
-  const style: CSSProperties | undefined = meta.scale
+/** Logo sizing: compact marks get an optical scale (taller max height) instead of the stored
+    width cap, so every logo in the wall reads at a similar visual size. */
+function logoStyle(hmo: HmoPartner, meta: { scale?: number }): CSSProperties | undefined {
+  return meta.scale
     ? { maxHeight: `${3 * meta.scale}rem` }
     : hmo.logoMaxWidth
       ? { maxWidth: `min(100%, ${hmo.logoMaxWidth}px)` }
       : undefined;
+}
+
+/** White logo plate (fixed navy fallback icon: 11:1 on white). Used for PhilHealth. */
+function LogoPlate({ hmo, className = "" }: { hmo: HmoPartner; className?: string }) {
+  const meta = (hmo.logo && HMO_LOGO[hmo.logo]) || { w: 240, h: 96 };
+  const style = logoStyle(hmo, meta);
   return (
     <div className={`grid place-items-center rounded-2xl bg-white px-4 py-3 ring-1 ring-inset ring-[#d9e9ef] ${className}`}>
       {hmo.logo ? (
@@ -51,6 +55,26 @@ function LogoPlate({ hmo, className = "" }: { hmo: HmoPartner; className?: strin
   );
 }
 
+/** Bare logo, no card (private HMOs). The name has no visible text here, so it is the alt text;
+    a payer without a logo file shows its name instead. */
+function LogoMark({ hmo }: { hmo: HmoPartner }) {
+  if (!hmo.logo) {
+    return <span className="text-center text-lg font-extrabold leading-tight text-ink [overflow-wrap:anywhere]">{hmo.name}</span>;
+  }
+  const meta = HMO_LOGO[hmo.logo] || { w: 240, h: 96 };
+  return (
+    <Image
+      src={hmo.logo}
+      alt={hmo.name}
+      width={meta.w}
+      height={meta.h}
+      sizes="12rem"
+      className="h-auto max-h-12 w-auto max-w-full object-contain md:max-h-14"
+      style={logoStyle(hmo, meta)}
+    />
+  );
+}
+
 /** Payers the site may show as accepted: confirmed, not sample, with a recorded public source. */
 export function acceptedPayers(hmo: HmoPartner[]) {
   return hmo.filter((h) => h.verified && !h.sample && Boolean(h.evidenceUrl));
@@ -63,10 +87,6 @@ export function HmoPartners({ hmo, fil, phone, listLabel }: { hmo: HmoPartner[];
   const others = shown.filter((h) => h.kind !== "government");
   const call = phone ?? FALLBACK_PHONE;
   const note = (h: HmoPartner) => (fil ? h.noteFil || h.note : h.note);
-  const allSourced = shown.length > 0 && shown.every((h) => Boolean(h.evidenceUrl));
-  const logoNote = fil ? HMO_LOGO_NOTE.fil : HMO_LOGO_NOTE.en;
-  // First sentence only (the trademark line); the coverage advice is already said above it.
-  const trademark = logoNote.slice(0, logoNote.indexOf(".") + 1) || logoNote;
 
   const callCard = (
     <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-soft sm:flex-row sm:items-center">
@@ -111,20 +131,15 @@ export function HmoPartners({ hmo, fil, phone, listLabel }: { hmo: HmoPartner[];
             {fil ? "Mga HMO at health insurer" : "HMOs and health insurers"}
             <span className="rounded-full bg-mist px-2 py-0.5 text-sm tabular-nums tracking-normal text-blue ring-1 ring-inset ring-line">{others.length}</span>
           </p>
-          <ul aria-label={listLabel ?? (fil ? "Mga tinatanggap na HMO at health insurer" : "Accepted HMOs and health insurers")} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
+          {/* Logos only, no cards: they sit straight on the section background. */}
+          <ul aria-label={listLabel ?? (fil ? "Mga tinatanggap na HMO at health insurer" : "Accepted HMOs and health insurers")} className="mt-6 grid grid-cols-2 items-center gap-x-8 gap-y-6 sm:grid-cols-3 md:gap-x-12 lg:grid-cols-4">
             {others.map((h, i) => (
               <li
                 key={h.id}
-                className="reveal pop lift flex min-w-0 flex-col rounded-feature border border-line bg-surface p-2.5 shadow-soft"
+                className="reveal pop flex h-20 min-w-0 items-center justify-center px-2 md:h-24"
                 style={{ "--reveal-delay": `${Math.min(i * 50, 300)}ms` } as CSSProperties}
               >
-                <LogoPlate hmo={h} className="h-24" />
-                <div className="px-1.5 pb-1.5 pt-3">
-                  <p className="text-base font-bold leading-snug text-ink [overflow-wrap:anywhere]">{h.name}</p>
-                  <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted">
-                    {h.kind === "insurer" ? (fil ? "Health insurer (seguro sa kalusugan)" : "Health insurer") : "HMO"}
-                  </p>
-                </div>
+                <LogoMark hmo={h} />
               </li>
             ))}
           </ul>
@@ -142,15 +157,6 @@ export function HmoPartners({ hmo, fil, phone, listLabel }: { hmo: HmoPartner[];
         </div>
         {callCard}
       </div>
-
-      <p className="text-[0.9375rem] leading-relaxed text-muted">
-        {allSourced
-          ? fil
-            ? "Nakalista ang MMCC sa inilathalang listahan ng accredited provider ng bawat isa sa itaas. "
-            : "Each provider above lists MMCC in its published list of accredited providers. "
-          : null}
-        {trademark}
-      </p>
     </div>
   );
 }

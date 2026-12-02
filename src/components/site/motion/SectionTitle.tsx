@@ -38,8 +38,24 @@ export function EyebrowNum({ index, children, dark = false, className = "" }: { 
  * `<span class="ml-w"><span class="ml-i" style="--i:n">word</span></span>`, with real
  * spaces between words so screen readers read the sentence normally.
  * The last `accent` words are wrapped together in one accent span.
+ * `type`: the accent words type themselves in, letter by letter, behind a blinking yellow caret
+ * (page-hero h1s). Pure CSS from first paint: each letter is an aria-hidden span with its index
+ * in --c, and a visually hidden copy carries the words for screen readers. With motion off the
+ * letters simply show.
  */
-export function SplitWords({ text, accent = 0, accentStyle = "color", startIndex = 0 }: { text: string; accent?: number; accentStyle?: AccentStyle; startIndex?: number }) {
+export function SplitWords({
+  text,
+  accent = 0,
+  accentStyle = "color",
+  startIndex = 0,
+  type = false,
+}: {
+  text: string;
+  accent?: number;
+  accentStyle?: AccentStyle;
+  startIndex?: number;
+  type?: boolean;
+}) {
   const words = text.split(/\s+/).filter(Boolean);
   const cut = Math.max(0, words.length - Math.max(0, Math.floor(accent)));
   const word = (w: string, k: number) => (
@@ -53,6 +69,36 @@ export function SplitWords({ text, accent = 0, accentStyle = "color", startIndex
   const plain = join(words.slice(0, cut), 0);
   const accented = words.slice(cut);
   if (accented.length === 0) return <>{plain}</>;
+  if (type) {
+    // Letters numbered across the accent words (the space between words counts as one step).
+    const chars = accented.map((w) => Array.from(w));
+    const offsets = chars.map((_, k) => chars.slice(0, k).reduce((n, l) => n + l.length + 1, 0));
+    const total = chars.reduce((n, l) => n + l.length, 0) + chars.length - 1;
+    const typed = chars.map((list, k) => {
+      const letters = list.map((ch, j) => (
+        <span key={j} className="tw-c" style={{ "--c": offsets[k] + j } as CSSProperties}>
+          {ch}
+        </span>
+      ));
+      return (
+        <span className="ml-w" key={k}>
+          <span className="ml-i">{letters}</span>
+        </span>
+      );
+    });
+    const typedNodes = typed.flatMap((n, k) => (k === 0 ? [n] : [" ", n]));
+    return (
+      <>
+        {plain}
+        {plain.length ? " " : null}
+        <span className={`${ACCENT_CLASS[accentStyle]} type-words`} style={{ "--tw-start": `${(startIndex + cut) * 45 + 350}ms`, "--tw-n": total } as CSSProperties}>
+          <span className="visually-hidden">{accented.join(" ")}</span>
+          <span aria-hidden="true">{typedNodes}</span>
+          <span aria-hidden="true" className="tw-caret" />
+        </span>
+      </>
+    );
+  }
   return (
     <>
       {plain}

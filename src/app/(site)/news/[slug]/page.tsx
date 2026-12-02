@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breadcrumb, Callout, CtaSlab, InfoRow, ListRow, PageHero, Section } from "@/components/site/Blocks";
+import { Breadcrumb, Callout, InfoRow, ListRow, PageHero, Section } from "@/components/site/Blocks";
 import { Icon } from "@/components/site/Icon";
 import { FromFacebook, catLabel, isFacebookPost, postDate, postTitle } from "@/components/site/pages/news-careers/news";
 import { ShareLink } from "@/components/site/pages/news-careers/ShareLink";
@@ -225,29 +225,6 @@ export default async function NewsPostPage(props: PageProps<"/news/[slug]">) {
           </ul>
         </Section>
       ) : null}
-
-      <CtaSlab
-        id="follow"
-        kicker={fil ? "Manatiling updated" : "Stay updated"}
-        title={fil ? "Sundan kami sa Facebook" : "Follow us on Facebook"}
-        accent={1}
-        accentStyle="serif-mark"
-        lead={fil ? "Mga live na Misa, abiso at balita mula sa ospital." : "Live Masses, advisories and updates from the hospital."}
-        watermark="MMCC"
-        actions={
-          <>
-            <a href={settings.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-light group">
-              <Icon name="facebook" size={18} />
-              {fil ? "Buksan ang Facebook" : "Open Facebook"}
-              <Icon name="arrow-up-right" size={18} className="arrow-nudge" />
-              <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
-            </a>
-            <Link href="/news" className="btn btn-glass">
-              {fil ? "Lahat ng balita" : "All news"}
-            </Link>
-          </>
-        }
-      />
     </>
   );
 }

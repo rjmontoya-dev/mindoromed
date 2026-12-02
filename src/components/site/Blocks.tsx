@@ -276,15 +276,15 @@ export function IconMosaic({ items, className = "" }: { items: { icon: string; l
   );
 }
 
-/** Condition-guide cover: the body-system icon on a navy panel with rings (no stock photo). Decorative. */
-export function GuideCover({ icon, title, text, className = "" }: { icon: string; title: string; text: string; className?: string }) {
+/** Condition-guide cover: the condition's 3D icon (or the body-system line icon) on a navy panel with rings (no stock photo). Decorative. */
+export function GuideCover({ icon, image, title, text, className = "" }: { icon: string; image?: string; title: string; text: string; className?: string }) {
   return (
     <div aria-hidden="true" className={`navy-band on-dark relative isolate grid aspect-[4/3] place-items-center overflow-hidden rounded-panel shadow-float ${className}`}>
       <span className="dot-grid absolute -left-10 -top-10 -z-[1] h-56 w-56 opacity-40" />
       <span className="absolute left-1/2 top-1/2 -z-[1] h-[78%] w-auto aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10" />
       <span className="absolute left-1/2 top-1/2 -z-[1] h-[54%] w-auto aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" />
-      <span className="grid h-28 w-28 place-items-center rounded-[2rem] bg-white/10 text-aqua ring-1 ring-white/20 sm:h-32 sm:w-32">
-        <Icon name={icon} size={64} />
+      <span className={`grid place-items-center rounded-[2rem] bg-white/10 text-aqua ring-1 ring-white/20 ${image ? "h-36 w-36 sm:h-44 sm:w-44" : "h-28 w-28 sm:h-32 sm:w-32"}`}>
+        {image ? <Image src={image} alt="" width={192} height={192} sizes="9rem" className="h-28 w-28 drop-shadow-[0_10px_14px_rgba(0,0,0,0.3)] sm:h-36 sm:w-36" /> : <Icon name={icon} size={64} />}
       </span>
       <span className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
         <span className="min-w-0 leading-tight">
@@ -336,7 +336,8 @@ export function DoctorAvatar({ doctor, size = 88, label }: { doctor: Pick<Doctor
  * Doctor portrait: the photo from doctorPhoto() (src/lib/doctors.ts), or the illustrated DoctorAvatar
  * when the record has no photo.
  * - shape "frame": fills its box (give it an aspect class, e.g. "aspect-[4/5]" or "aspect-square").
- * - shape "arch": like frame, in the portrait arch mask with a soft glow ring (give it "aspect-[4/5]").
+ * - shape "arch": like frame, square corners on a soft gradient (give it "aspect-[4/5]").
+ *   The name is kept for existing callers; it no longer uses the arch mask.
  * - shape "circle": round thumbnail of `size` px (chips, compact cards, avatar stacks).
  * Alt text: the portraits are licensed stock models, so cards pass alt="" (the name sits next to it);
  * the profile page passes a sentence saying it is a stock photo.
@@ -380,7 +381,7 @@ export function DoctorPortrait({
   const arch = shape === "arch";
   return (
     <div
-      className={`media-zoom relative w-full overflow-hidden ${arch ? "mask-arch glow-ring bg-gradient-to-b from-glass to-mist" : "bg-mist"} ${className}`}
+      className={`media-zoom relative w-full overflow-hidden ${arch ? "rounded-none bg-gradient-to-b from-glass to-mist" : "bg-mist"} ${className}`}
       aria-hidden={alt ? undefined : true}
     >
       {src ? (
@@ -398,7 +399,7 @@ export function DoctorPortrait({
 
 /* ---------- Hero system ---------- */
 
-export type HeroFact = { icon: string; label: string; value: ReactNode; tone?: "teal" | "er" | "ok" | "amber"; href?: string };
+export type HeroFact = { icon: string; label: string; value: ReactNode; tone?: "teal" | "er" | "ok" | "amber" | "gold"; href?: string };
 export type HeroVariant = "photo" | "directory" | "profile" | "form" | "slab" | "article";
 
 /** Glass quick-fact chips (max 4): icon + small label + bold value. A fact with `href` is a 44px link. */
@@ -484,6 +485,7 @@ export function PageHero({
   watermark,
   caption,
   overlap,
+  tight = false,
   er,
   fil = false,
   children,
@@ -511,6 +513,8 @@ export function PageHero({
   caption?: ReactNode;
   /** Directory variant: extra bottom padding so a <HeroPanel> can overlap (default true for an explicit "directory"). */
   overlap?: boolean;
+  /** Less space around the copy and media (directory variant): smaller padding and breadcrumb gap, a wider media column that rises beside the breadcrumb, and the copy centred on the media. */
+  tight?: boolean;
   /** Emergency block (Call ER): rendered with no intro animation at all, so it is visible on first paint. */
   er?: ReactNode;
   fil?: boolean;
@@ -523,11 +527,13 @@ export function PageHero({
 
   const heading = (
     <h1 id={id} className={h1Class}>
-      {titleText ? <SplitWords text={titleText} accent={variant === "profile" ? 0 : accent} accentStyle={accentStyle} /> : title}
+      {titleText ? <SplitWords text={titleText} accent={variant === "profile" ? 0 : accent} accentStyle={accentStyle} type /> : title}
     </h1>
   );
   const eyebrow = (
     <EyebrowNum dark={variant === "slab"} className="intro-fade">
+      {/* Logo-yellow bar, as on the home hero's tagline. */}
+      <span aria-hidden="true" className="mr-2 inline-block h-1 w-8 rounded-full bg-amber align-middle" />
       {kicker}
     </EyebrowNum>
   );
@@ -575,7 +581,7 @@ export function PageHero({
     </span>
   ) : null;
 
-  const crumb = breadcrumb ? <div className="intro-fade mb-[clamp(1.25rem,3vw,2.25rem)]">{breadcrumb}</div> : null;
+  const crumb = breadcrumb ? <div className={`intro-fade ${tight ? "mb-1" : "mb-[clamp(1.25rem,3vw,2.25rem)]"}`}>{breadcrumb}</div> : null;
 
   let body: ReactNode;
   switch (variant) {
@@ -596,8 +602,8 @@ export function PageHero({
       break;
     case "directory":
       body = (
-        <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="min-w-0 lg:col-span-7">
+        <div className={`grid ${tight ? "items-center" : "items-end"} gap-8 lg:grid-cols-12 lg:gap-12`}>
+          <div className={`min-w-0 ${tight ? "lg:col-span-6" : "lg:col-span-7"}`}>
             {eyebrow}
             <div className="mt-4">{heading}</div>
             {leadNode}
@@ -605,7 +611,7 @@ export function PageHero({
             {extra}
           </div>
           {facts?.length || mediaNode ? (
-            <div className="min-w-0 lg:col-span-5">
+            <div className={`min-w-0 ${tight ? "lg:col-span-6 lg:-mt-14" : "lg:col-span-5"}`}>
               {facts?.length ? <HeroFacts facts={facts} layout="grid" className={facts.length > 1 ? "lg:grid-cols-1 xl:grid-cols-2" : "sm:!grid-cols-1"} /> : null}
               {mediaNode ? <div className={facts?.length ? "mt-5" : ""}>{mediaNode}</div> : null}
             </div>
@@ -701,8 +707,8 @@ export function PageHero({
         {variant === "photo" || variant === "directory" ? <span aria-hidden="true" className="dot-grid absolute -left-10 top-24 -z-10 hidden h-64 w-64 lg:block" /> : null}
         {watermarkNode}
         <div
-          className={`container-page relative ${breadcrumb ? "pt-[clamp(1.25rem,3vw,2rem)]" : "pt-[clamp(2.5rem,6vw,4.5rem)]"} ${
-            reserve ? "pb-28 md:pb-32" : variant === "slab" ? "pb-[clamp(2.5rem,5vw,4rem)]" : "pb-[clamp(3rem,6vw,5rem)]"
+          className={`container-page relative ${tight ? "pt-2" : breadcrumb ? "pt-[clamp(1.25rem,3vw,2rem)]" : "pt-[clamp(2.5rem,6vw,4.5rem)]"} ${
+            reserve ? (tight ? "pb-24" : "pb-28 md:pb-32") : variant === "slab" ? "pb-[clamp(2.5rem,5vw,4rem)]" : "pb-[clamp(3rem,6vw,5rem)]"
           }`}
         >
           {crumb}
@@ -1178,6 +1184,7 @@ export function Steps({
   headingLevel = 3,
   ordered = true,
   tone = "light",
+  accent,
   className = "",
 }: {
   items: StepItem[];
@@ -1186,17 +1193,25 @@ export function Steps({
   headingLevel?: 3 | 4;
   ordered?: boolean;
   tone?: "light" | "navy";
+  /** "gold": logo-yellow step markers (navy numbers, 7.3:1) and gold-deep dates. */
+  accent?: "gold";
   className?: string;
 }) {
   const H = `h${headingLevel}` as "h3" | "h4";
   const List = ordered ? "ol" : "ul";
   const dark = tone === "navy";
+  const gold = accent === "gold";
   const row = variant !== "rail";
   const n = items.length;
   const num = (i: number) => String(start + i).padStart(2, "0");
   const textMain = dark ? "text-white" : "text-ink";
   const textSoft = dark ? "text-white/85" : "text-muted";
-  const metaCls = `text-[0.9375rem] font-bold ${dark ? "text-aqua" : "text-blue"}`;
+  const metaCls = `text-[0.9375rem] font-bold ${dark ? "text-aqua" : gold ? "text-gold-deep" : "text-blue"}`;
+  const markerCls = gold
+    ? "bg-amber text-navy ring-4 ring-amber/25"
+    : dark
+      ? "bg-[#053f5c] text-amber ring-2 ring-white/25"
+      : "bg-surface text-blue ring-2 ring-sky/40";
 
   return (
     <div className={`rail-scope relative ${dark ? "on-dark" : ""} ${className}`}>
@@ -1223,9 +1238,7 @@ export function Steps({
           >
             <span
               aria-hidden="true"
-              className={`relative z-[1] grid h-[3.375rem] w-[3.375rem] place-items-center rounded-full text-lg font-extrabold tabular-nums shadow-soft ${
-                dark ? "bg-[#053f5c] text-amber ring-2 ring-white/25" : "bg-surface text-blue ring-2 ring-sky/40"
-              }`}
+              className={`relative z-[1] grid h-[3.375rem] w-[3.375rem] place-items-center rounded-full text-lg font-extrabold tabular-nums shadow-soft ${markerCls}`}
             >
               {s.icon ? <Icon name={s.icon} size={22} /> : num(i)}
             </span>
@@ -1344,61 +1357,6 @@ export function Callout({
       {/* Phones: actions go full width and may wrap their label, so a long "Call ER 0917 …" never pokes out of the box. */}
       {action ? <div className="flex shrink-0 flex-wrap gap-3 max-sm:*:w-full max-sm:*:whitespace-normal max-sm:*:text-center sm:pl-2">{action}</div> : null}
     </div>
-  );
-}
-
-/**
- * Closing navy slab (every page ends with one, before the footer). h2 at the lg size, white text,
- * grain + glow; `aside` = e.g. a CopyNumber or small photo on the right.
- */
-export function CtaSlab({
-  id,
-  kicker,
-  index,
-  title,
-  accent = 1,
-  accentStyle = "mark",
-  lead,
-  actions,
-  aside,
-  tone = "navy",
-  watermark,
-  className = "",
-}: {
-  id: string;
-  kicker?: string;
-  index?: string;
-  title: string;
-  accent?: number;
-  accentStyle?: AccentStyle;
-  lead?: ReactNode;
-  actions: ReactNode;
-  aside?: ReactNode;
-  tone?: "navy" | "teal";
-  watermark?: string;
-  className?: string;
-}) {
-  const titleId = `${id}-title`;
-  return (
-    <section id={id} aria-labelledby={titleId} className={`section-pad-sm ${className}`}>
-      <div className="container-page">
-        <div className={`${tone === "navy" ? "navy-band" : "surface-teal grain"} on-dark relative overflow-hidden rounded-panel px-6 py-12 shadow-float sm:px-10 md:px-14 md:py-16`}>
-          {watermark ? (
-            <span aria-hidden="true" className="outline-word watermark-fade absolute -bottom-[0.15em] right-[-0.04em] -z-[1] max-lg:hidden">
-              {watermark}
-            </span>
-          ) : null}
-          <span aria-hidden="true" className="dot-grid absolute -left-10 -top-10 -z-[1] h-56 w-56 opacity-40" />
-          <div className={`relative grid items-center gap-10 ${aside ? "lg:grid-cols-12" : ""}`}>
-            <div className={aside ? "min-w-0 lg:col-span-7" : "min-w-0 max-w-3xl"}>
-              <SectionTitle id={titleId} index={index} kicker={kicker ?? ""} title={title} accent={accent} accentStyle={accentStyle} lead={lead} dark size="lg" />
-              <div className="mt-8 flex flex-wrap items-center gap-3">{actions}</div>
-            </div>
-            {aside ? <div className="min-w-0 lg:col-span-5">{aside}</div> : null}
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { MOTION_GATE_SCRIPT } from "@/components/site/motion/gate";
+import { LOADER_GATE_SCRIPT } from "@/components/site/SiteLoader";
 import { getLang } from "@/lib/lang";
 import "./globals.css";
 
@@ -34,28 +35,27 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Applies the visitor's saved theme (header toggle) before first paint. Public site only:
-// the CSS reads data-site-theme inside .site-root, so the admin stays light.
+// The site is light only (the dark theme and its toggle were removed at the client's
+// request). <html data-site-theme="light"> is also server-rendered below; this script
+// re-applies it before first paint and clears any theme saved by the old toggle.
 // It also adds .js to <html>; the scroll-reveal hidden state applies only then,
 // so content stays visible when scripts fail or are off.
 // The motion gate (appended) sets html[data-motion] = full | lite | static in the same
-// pass, so reduced-motion visitors never see a frame of animation.
-const THEME_SCRIPT = `(function(){document.documentElement.classList.add("js");try{var t=localStorage.getItem("mmcc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-site-theme",t)}catch(e){}})()${MOTION_GATE_SCRIPT}`;
+// pass, so reduced-motion visitors never see a frame of animation. The loader gate (last)
+// decides whether this full page load shows the opening screen (SiteLoader).
+const THEME_SCRIPT = `(function(){var r=document.documentElement;r.classList.add("js");r.setAttribute("data-site-theme","light");try{localStorage.removeItem("mmcc-theme")}catch(e){}})()${MOTION_GATE_SCRIPT}${LOADER_GATE_SCRIPT}`;
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
-  ],
+  themeColor: "#f6f8fc",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Page language from the visitor's language cookie, so Filipino pages are lang="fil".
   const lang = await getLang();
   return (
-    <html lang={lang === "fil" ? "fil" : "en"} className={`${jakarta.variable} ${instrument.variable} antialiased`} suppressHydrationWarning>
+    <html lang={lang === "fil" ? "fil" : "en"} data-site-theme="light" className={`${jakarta.variable} ${instrument.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

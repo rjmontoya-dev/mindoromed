@@ -6,6 +6,7 @@ import { TRIAGE, fullName } from "@/lib/hospital/billing";
 import type { EncounterSummary, Patient } from "@/lib/hospital/types";
 import { useData, useNow } from "../../hooks";
 import { Icon } from "../../icons";
+import { TablePager, usePaged } from "../../Pagination";
 import { EmptyState, ErrorNote, PageHeader, Pill, SkeletonRows } from "../../ui";
 import { Money, PatientName, TriagePill, since, useVisitAction, when } from "../shared";
 import { Dialog, PatientSearch, manilaDay, type SearchPatient } from "./common";
@@ -29,6 +30,8 @@ export function ErBoard({ canAdmit }: { canAdmit: boolean }) {
   const now = useNow(30_000);
   const [panel, setPanel] = useState<Panel>(null);
   const [showClosed, setShowClosed] = useState(false);
+  const [q, setQ] = useState("");
+  const [level, setLevel] = useState("all");
   const close = useCallback(() => setPanel(null), []);
 
   const reloadAll = useCallback(() => {
@@ -51,6 +54,17 @@ export function ErBoard({ canAdmit }: { canAdmit: boolean }) {
 
   const counts = [1, 2, 3, 4, 5].map((n) => board.filter((e) => e.triageLevel === n).length);
 
+  const rows = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return board.filter((e) => {
+      if (level !== "all" && String(e.triageLevel ?? 5) !== level) return false;
+      if (!term) return true;
+      return `${fullName(e.patient)} ${e.patient.hospitalNo} ${e.encNo} ${e.chiefComplaint} ${e.doctorName}`.toLowerCase().includes(term);
+    });
+  }, [board, q, level]);
+  const paged = usePaged(rows, 10, `${q}|${level}`);
+  const totalBill = rows.reduce((t, e) => t + e.gross, 0);
+
   return (
     <>
       <PageHeader
@@ -60,63 +74,90 @@ export function ErBoard({ canAdmit }: { canAdmit: boolean }) {
         actions={<button type="button" className="btn btn-er" onClick={() => setPanel({ kind: "arrival" })}><Icon name="siren" size={17} /> New arrival</button>}
       />
 
-      <p className="mb-4 flex items-center gap-2 rounded-xl border border-[#cfe3f4] bg-mist px-4 py-2.5 text-sm text-navy">
+      <p className="mb-4 flex items-center gap-2 rounded-xl bg-mist px-4 py-2.5 text-sm text-navy">
         <Icon name="shield" size={16} className="shrink-0" /> No deposit is asked before emergency treatment. Treat first; billing comes after.
       </p>
 
       <section className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="ER summary">
-        <div className="rounded-2xl bg-ink p-4 text-white">
-          <p className="text-xs font-semibold text-white/60">In the ER now</p>
-          <p className="text-3xl font-bold">{board.length}</p>
-        </div>
+        <Stat label="In the ER now" value={String(board.length)} dark />
         {counts.map((n, i) => (
-          <div key={i} className="rounded-2xl p-4" style={{ background: TRIAGE[i + 1].soft }}>
-            <p className="text-xs font-semibold" style={{ color: TRIAGE[i + 1].color }}>{i + 1} · {TRIAGE[i + 1].label}</p>
-            <p className="text-3xl font-bold text-ink">{n}</p>
-          </div>
+          <Stat key={i} label={`${i + 1} · ${TRIAGE[i + 1].label}`} value={String(n)} dot={TRIAGE[i + 1].color} />
         ))}
       </section>
 
+      <div className="card mb-4 flex flex-col gap-2 p-3 md:flex-row md:items-center">
+        <div className="relative flex-1">
+          <Icon name="search" size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <input className="field pl-9!" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search patient, visit number, complaint or doctor" aria-label="Search ER patients" />
+        </div>
+        <select className="field md:w-56!" value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Triage level">
+          <option value="all">All triage levels</option>
+          {[1, 2, 3, 4, 5].map((n) => <option key={n} value={String(n)}>{n} · {TRIAGE[n].label}</option>)}
+        </select>
+      </div>
+
       {open.loading ? <SkeletonRows rows={4} /> : null}
       {open.error ? <ErrorNote message={open.error} /> : null}
-      {open.data && board.length === 0 ? <EmptyState icon="siren" title="The ER is clear" text="No patients waiting. New arrivals appear here." /> : null}
+      {open.data && rows.length === 0 ? <EmptyState icon="siren" title={board.length ? "No ER patient matches" : "The ER is clear"} text={board.length ? undefined : "No patients waiting. New arrivals appear here."} /> : null}
 
-      <ul className="space-y-3">
-        {board.map((e) => {
-          const t = TRIAGE[e.triageLevel ?? 5];
-          const waited = (now - new Date(e.startedAt).getTime()) / 60000;
-          return (
-            <li key={e.id} className="card relative overflow-hidden">
-              <span className="absolute inset-y-0 left-0 w-2" style={{ background: t.color }} aria-hidden="true" />
-              <div className="flex flex-wrap items-center gap-4 py-4 pl-6 pr-4">
-                <div className="min-w-0 flex-1 basis-64">
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <button type="button" onClick={() => setPanel({ kind: "triage", enc: e })} title="Change triage"><TriagePill level={e.triageLevel} /></button>
-                    <span className="font-mono text-xs text-muted">{e.encNo}</span>
-                  </div>
-                  <PatientName p={e.patient} />
-                  <p className="mt-1 text-sm text-ink">{e.chiefComplaint}</p>
-                  <p className="text-xs text-muted">{e.doctorName || "No ER doctor assigned"}</p>
-                </div>
-                <div className="w-28 text-sm">
-                  <p className="text-xs text-muted">Waiting</p>
-                  <p className={`font-bold ${waited > 60 && (e.triageLevel ?? 5) <= 3 ? "text-er" : "text-ink"}`}>{since(e.startedAt, now)}</p>
-                  <p className="text-xs text-muted">since {when(e.startedAt).split(", ").pop()}</p>
-                </div>
-                <div className="w-28 text-sm">
-                  <p className="text-xs text-muted">Running bill</p>
-                  <p className="font-bold text-ink"><Money value={e.gross} /></p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Link href={`/admin/encounters/${e.id}`} className="btn btn-ghost min-h-9! py-1.5! text-xs"><Icon name="receipt" size={14} /> Open account</Link>
-                  {canAdmit ? <button type="button" className="btn btn-primary min-h-9! py-1.5! text-xs" onClick={() => setPanel({ kind: "admit", enc: e })}><Icon name="door" size={14} /> Admit</button> : null}
-                  <button type="button" className="btn btn-ghost min-h-9! py-1.5! text-xs" onClick={() => setPanel({ kind: "close", enc: e })}>Discharge from ER</button>
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {rows.length > 0 ? (
+        <section className="card overflow-hidden" aria-label="Patients in the ER">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[60rem] text-left text-sm">
+            <thead className="border-b border-line bg-cloud text-xs uppercase tracking-wider text-muted">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Triage</th>
+                <th className="px-4 py-3 font-semibold">Patient</th>
+                <th className="px-4 py-3 font-semibold">Complaint and doctor</th>
+                <th className="px-4 py-3 font-semibold">Waiting</th>
+                <th className="px-4 py-3 text-right font-semibold">Running bill</th>
+                <th className="px-4 py-3 text-right font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {paged.items.map((e) => {
+                const waited = (now - new Date(e.startedAt).getTime()) / 60000;
+                return (
+                  <tr key={e.id} className="align-top transition hover:bg-cloud">
+                    <td className="px-4 py-3">
+                      <button type="button" onClick={() => setPanel({ kind: "triage", enc: e })} title="Change triage"><TriagePill level={e.triageLevel} /></button>
+                      <span className="mt-1 block font-mono text-xs text-muted">{e.encNo}</span>
+                    </td>
+                    <td className="max-w-[16rem] px-4 py-3"><PatientName p={e.patient} size="sm" /></td>
+                    <td className="max-w-[18rem] px-4 py-3">
+                      <span className="block text-ink">{e.chiefComplaint}</span>
+                      <span className="block text-xs text-muted">{e.doctorName || "No ER doctor assigned"}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`block font-semibold ${waited > 60 && (e.triageLevel ?? 5) <= 3 ? "text-er" : "text-ink"}`}>{since(e.startedAt, now)}</span>
+                      <span className="block text-xs text-muted">since {when(e.startedAt).split(", ").pop()}</span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <span className="block font-semibold"><Money value={e.gross} /></span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        <Link href={`/admin/encounters/${e.id}`} className="btn btn-ghost min-h-8! px-3! py-1! text-xs">Account</Link>
+                        {canAdmit ? <button type="button" className="btn btn-primary min-h-8! px-3! py-1! text-xs" onClick={() => setPanel({ kind: "admit", enc: e })}><Icon name="door" size={13} /> Admit</button> : null}
+                        <button type="button" className="btn btn-ghost min-h-8! px-3! py-1! text-xs" onClick={() => setPanel({ kind: "close", enc: e })}>Discharge from ER</button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot className="border-t border-line bg-cloud text-xs text-muted">
+              <tr>
+                <td className="px-4 py-2.5" colSpan={4} />
+                <td className="px-4 py-2.5 text-right">Total <span className="font-bold text-ink"><Money value={totalBill} /></span></td>
+                <td />
+              </tr>
+            </tfoot>
+          </table>
+          </div>
+          <TablePager paged={paged} label="ER patient pages" noun="patients" />
+        </section>
+      ) : null}
 
       <section className="mt-6">
         <button type="button" className="flex w-full items-center gap-2 rounded-xl px-1 py-2 text-left text-sm font-semibold text-navy" onClick={() => setShowClosed((v) => !v)} aria-expanded={showClosed}>
@@ -163,6 +204,18 @@ export function ErBoard({ canAdmit }: { canAdmit: boolean }) {
         </Dialog>
       ) : null}
     </>
+  );
+}
+
+function Stat({ label, value, dark, dot }: { label: string; value: string; dark?: boolean; dot?: string }) {
+  return (
+    <div className={`rounded-2xl p-4 ${dark ? "bg-ink text-white" : "card"}`}>
+      <p className={`flex items-center gap-1.5 text-xs font-semibold ${dark ? "text-white/60" : "text-muted"}`}>
+        {dot ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: dot }} aria-hidden="true" /> : null}
+        {label}
+      </p>
+      <p className="text-3xl font-bold">{value}</p>
+    </div>
   );
 }
 

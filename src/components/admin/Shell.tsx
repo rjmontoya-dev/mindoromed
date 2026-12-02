@@ -41,7 +41,7 @@ export function Shell({ user, nav, children }: { user: { name: string; role: str
   }
 
   const navList = (
-    <nav aria-label="Admin sections" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+    <nav aria-label="Admin sections" className="admin-scroll min-h-0 flex-1 space-y-5 py-4 pl-3 pr-1">
       {groups.map((g) => (
         <div key={g.name}>
           <p className="mb-1.5 px-3 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white/45">{g.name}</p>

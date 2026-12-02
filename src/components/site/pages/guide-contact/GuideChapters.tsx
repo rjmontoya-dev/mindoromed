@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
-import { Badge, Bento, BentoItem, Callout, MediaFrame, Steps, type StepItem } from "@/components/site/Blocks";
+import { Callout, MediaFrame, Steps, type StepItem } from "@/components/site/Blocks";
 import { HmoPartners } from "@/components/site/HmoPartners";
 import { Icon, IconTile } from "@/components/site/Icon";
-import { PHOTOS } from "@/lib/media";
+import { type Photo } from "@/lib/media";
 import type { HmoPartner, Phone } from "@/lib/types";
 import { STEP_ICONS, firstSentence, langOf, type LocalGuide } from "./guideFil";
+import { PackingChecklist, type PackGroup } from "./PackingChecklist";
 
 // Layouts for the patient-guide parts (site-spec 5.5). Each seeded section gets its own shape so
 // the page is not five identical cards; any section an admin adds falls back to the step rail.
@@ -19,7 +20,7 @@ function stepItems(g: LocalGuide, withIcons: boolean): StepItem[] {
 }
 
 /** 01 Admission: scroll-filled step rail + a photo with the "come straight to the ER" note beside it. */
-export function AdmissionChapter({ g, fil, er }: { g: LocalGuide; fil: boolean; er: Phone }) {
+export function AdmissionChapter({ g, fil, er, photo }: { g: LocalGuide; fil: boolean; er: Phone; photo: Photo }) {
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
       <div className="min-w-0 lg:col-span-7">
@@ -28,7 +29,7 @@ export function AdmissionChapter({ g, fil, er }: { g: LocalGuide; fil: boolean; 
       <div className="min-w-0 lg:col-span-5">
         <div className="grid gap-5 lg:sticky lg:top-40">
           <MediaFrame
-            photo={PHOTOS.inpatient}
+            photo={photo}
             shape="squircle"
             // Often the largest image in the first phone viewport (LCP): load it eagerly.
             eager
@@ -59,39 +60,53 @@ export function AdmissionChapter({ g, fil, er }: { g: LocalGuide; fil: boolean; 
   );
 }
 
-/** 02 What to bring: a checklist bento; "Leave at home" is the amber tile. */
+/** 3D icon for a packing item, by keywords in English or Filipino (files in /images/guide/packing). */
+const PACK_ICONS: [RegExp, string][] = [
+  [/valid id/i, "id"],
+  [/hmo card/i, "hmo-card"],
+  [/senior|pwd/i, "senior"],
+  [/laborator/i, "lab"],
+  [/x-?ray/i, "xray"],
+  [/medicine|gamot/i, "medicine"],
+  [/cloth|damit/i, "clothes"],
+  [/slipper|tsinelas/i, "slippers"],
+  [/toiletr/i, "toiletries"],
+  [/charger/i, "charger"],
+  [/jewel|alahas/i, "jewellery"],
+  [/cash|pera/i, "cash"],
+  [/valuable|mahahalaga/i, "valuables"],
+];
+const packIcon = (text: string, leave: boolean) =>
+  `/images/guide/packing/${PACK_ICONS.find(([re]) => re.test(text))?.[1] ?? (leave ? "home" : "bring")}.webp`;
+
+/** "Valid ID, HMO card, and senior citizen…" -> ["Valid ID", "HMO card", "Senior citizen…"]. */
+function splitItems(text: string, fil: boolean): string[] {
+  const joiner = fil ? /,\s*(?:at\s+)?|\s+at\s+/i : /,\s*(?:and\s+)?|\s+and\s+/i;
+  return text
+    .trim()
+    .replace(/\.$/, "")
+    .split(joiner)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => x.charAt(0).toUpperCase() + x.slice(1));
+}
+
+/** 02 What to bring: a tick-as-you-pack checklist (one row per item) and a "leave at home" panel. */
 export function BringChapter({ g, fil }: { g: LocalGuide; fil: boolean }) {
-  const icons = STEP_ICONS[g.slug] ?? [];
-  const spans = [7, 5, 5, 7] as const;
-  return (
-    <Bento as="ul">
-      {g.steps.map((s, i) => {
-        const leave = /leave at home/i.test(s.en);
-        return (
-          <BentoItem key={`${s.en}-${i}`} as="li" span={{ lg: spans[i % 4] }} tone={leave ? "amber" : "surface"} revealIndex={i} className="flex flex-col">
-            <div className="flex items-start justify-between gap-4">
-              <IconTile name={icons[i] ?? (leave ? "x" : "check")} size="lg" tone={leave ? "amber" : "teal"} />
-              {leave ? (
-                <Badge icon="x" tone="neutral">
-                  {fil ? "Huwag dalhin" : "Don't bring"}
-                </Badge>
-              ) : (
-                <Badge icon="check" tone="ok">
-                  {fil ? "Dalhin" : "Bring"}
-                </Badge>
-              )}
-            </div>
-            <h3 lang={langOf(s.title)} className="title-card mt-6 text-ink">
-              {s.title.text}
-            </h3>
-            <p lang={langOf(s.text)} className="mt-2 max-w-[48ch] text-base leading-relaxed text-muted">
-              {s.text.text}
-            </p>
-          </BentoItem>
-        );
-      })}
-    </Bento>
-  );
+  const toGroup = (s: LocalGuide["steps"][number], gi: number, leave: boolean): PackGroup => ({
+    title: s.title.text,
+    lang: langOf(s.title),
+    items: splitItems(s.text.text, fil && !s.text.en).map((text, ii) => ({
+      id: `${g.id}-${gi}-${ii}-${text.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24)}`,
+      text,
+      icon: packIcon(text, leave),
+      lang: langOf(s.text),
+    })),
+  });
+  const leaveIdx = g.steps.findIndex((s) => /leave at home/i.test(s.en));
+  const groups = g.steps.map((s, i) => (i === leaveIdx ? null : toGroup(s, i, false))).filter((x): x is PackGroup => x !== null);
+  const leave = leaveIdx >= 0 ? toGroup(g.steps[leaveIdx], leaveIdx, true) : undefined;
+  return <PackingChecklist groups={groups} leave={leave} fil={fil} />;
 }
 
 /** 03 Billing: numbered cards in a row with a connector (rail on phones). */

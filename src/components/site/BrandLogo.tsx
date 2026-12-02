@@ -21,9 +21,11 @@ type Props = {
    * invisible on white surfaces.
    */
   plate?: boolean;
+  /** Marks the header logo, where the opening screen (SiteLoader) lands the emblem. */
+  loaderTarget?: boolean;
 };
 
-export function BrandLogo({ size = 44, className = "", alt, standalone = false, plate = true }: Props) {
+export function BrandLogo({ size = 44, className = "", alt, standalone = false, plate = true, loaderTarget = false }: Props) {
   const text = alt ?? (standalone ? LOGO_ALT : "");
   if (!plate) {
     return <Image src={LOGO_SRC} alt={text} width={size} height={size} className={`shrink-0 object-contain ${className}`} />;
@@ -31,7 +33,7 @@ export function BrandLogo({ size = 44, className = "", alt, standalone = false, 
   // The emblem's petal tips stay inside the circle at 86% of the plate.
   const inner = Math.round(size * 0.86);
   return (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-white ${className}`} style={{ width: size, height: size }}>
+    <span className={`grid shrink-0 place-items-center rounded-full bg-white ${className}`} style={{ width: size, height: size }} data-brand-logo={loaderTarget ? "" : undefined}>
       <Image src={LOGO_SRC} alt={text} width={inner} height={inner} className="h-[86%] w-[86%] object-contain" />
     </span>
   );

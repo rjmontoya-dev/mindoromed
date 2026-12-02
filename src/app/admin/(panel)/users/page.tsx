@@ -4,6 +4,7 @@ import { requireArea } from "@/lib/admin/server";
 import { ROLE_LABEL, ROLE_NOTE, ROLES } from "@/lib/roles";
 import { UsersManager } from "@/components/admin/UsersManager";
 import { Icon } from "@/components/admin/icons";
+import { PagedTable } from "@/components/admin/Pagination";
 import { PageHeader, Pill, ROLE_TONE } from "@/components/admin/ui";
 
 const AREAS: { key: string; label: string }[] = [
@@ -23,6 +24,7 @@ const AREAS: { key: string; label: string }[] = [
   { key: "feedback", label: "Feedback inbox" },
   { key: "content", label: "Website content" },
   { key: "careers", label: "Careers" },
+  { key: "analytics", label: "Website analytics" },
   { key: "ops", label: "Operations summary" },
   { key: "reports", label: "Reports" },
   { key: "agents", label: "Agents" },
@@ -52,16 +54,20 @@ export default async function UsersPage() {
           </div>
         ))}
       </div>
-      <section className="card overflow-x-auto" aria-label="Role permissions">
-        <table className="w-full min-w-[30rem] text-left text-sm">
+      <section className="card overflow-hidden" aria-label="Role permissions">
+        <PagedTable
+          tableClassName="w-full min-w-[30rem] text-left text-sm"
+          label="Role permission pages"
+          noun="sections"
+          head={
           <thead className="border-b border-line bg-cloud text-xs uppercase tracking-wider text-muted">
             <tr>
               <th className="px-5 py-3 font-semibold">Section</th>
               {ROLES.map((r) => <th key={r} className="px-5 py-3 text-center font-semibold">{ROLE_LABEL[r]}</th>)}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
-            {AREAS.map((a) => (
+          }
+          rows={AREAS.map((a) => (
               <tr key={a.key}>
                 <td className="px-5 py-2.5 font-medium text-ink">{a.label}</td>
                 {ROLES.map((r) => (
@@ -75,8 +81,7 @@ export default async function UsersPage() {
                 ))}
               </tr>
             ))}
-          </tbody>
-        </table>
+        />
       </section>
       <p className="mt-4 flex items-center gap-2 text-xs text-muted">
         <Icon name="info" size={14} /> Accounts marked Sample share the demo password and are for the presentation. Connect sign-in to the hospital&apos;s own accounts before going live.

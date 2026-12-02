@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/site/Icon";
-import { CopyNumber } from "@/components/site/motion/CopyNumber";
-import type { Phone } from "@/lib/types";
 
 /** Check-marked list (icons are decorative; the list itself carries the meaning). `dark` = on a navy band. */
 export function Checklist({ items, dark = false, cols = 1, label, className = "" }: { items: string[]; dark?: boolean; cols?: 1 | 2; label?: string; className?: string }) {
@@ -26,32 +24,5 @@ export function MiniHeading({ children, as = "h3", dark = false, id, className =
     <H id={id} className={`text-[0.8125rem] font-bold uppercase tracking-[0.1em] [word-spacing:0.15em] ${dark ? "text-aqua" : "text-blue"} ${className}`}>
       {children}
     </H>
-  );
-}
-
-/**
- * Phone card for the navy closing slab: label, the number as a 44px tel link, and Copy.
- * Text on glass-dark is white / #bfe3ee only (both checked on the navy band).
- */
-export function SlabPhone({ phone, label, hint, fil }: { phone: Pick<Phone, "display" | "tel">; label: string; hint?: string; fil: boolean }) {
-  return (
-    <div className="glass-dark rounded-panel p-5 sm:p-6">
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-aqua ring-1 ring-white/15">
-          <Icon name="phone" size={22} />
-        </span>
-        <p className="text-[0.8125rem] font-bold uppercase tracking-[0.1em] text-[#bfe3ee]">{label}</p>
-      </div>
-      <a
-        href={`tel:${phone.tel}`}
-        className="mt-4 inline-flex min-h-11 items-center text-[clamp(1.625rem,0.975rem_+_1.8vw,2.25rem)] font-extrabold tabular-nums tracking-[-0.02em] text-white hover:text-aqua"
-      >
-        {phone.display}
-      </a>
-      {hint ? <p className="mt-1 text-base text-[#bfe3ee]">{hint}</p> : null}
-      <div className="mt-4">
-        <CopyNumber value={phone.display} fil={fil} tone="dark" />
-      </div>
-    </div>
   );
 }

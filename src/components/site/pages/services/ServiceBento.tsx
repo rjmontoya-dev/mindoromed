@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge, Bento, BentoItem, FeatureCard } from "@/components/site/Blocks";
 import { Icon, IconTile } from "@/components/site/Icon";
-import { photoFor } from "@/lib/media";
+import { itemPhoto } from "@/lib/pageImages";
 import type { Phone, Service } from "@/lib/types";
 import { Checklist } from "./bits";
 import { tr } from "./fil";
@@ -36,7 +36,7 @@ export function ServiceBento({ services, fil, er }: { services: Service[]; fil: 
           <div className="grid gap-7 p-5 sm:p-7 md:p-8 lg:grid-cols-12 lg:gap-10 lg:p-9">
           {/* Photo: fixed ratio on phones; fills the row height next to the text on desktop. */}
           <div className="media-zoom photo-tint mask-notch relative aspect-[16/10] w-full bg-navy-soft lg:col-span-5 lg:aspect-auto lg:min-h-[24rem]">
-            <Image src={photoFor(erService.slug).src} alt="" fill sizes="(min-width: 1248px) 30rem, (min-width: 1024px) 38vw, 100vw" className="object-cover" />
+            <Image src={itemPhoto(erService, fil).src} alt="" fill sizes="(min-width: 1248px) 30rem, (min-width: 1024px) 38vw, 100vw" className="object-cover" />
           </div>
           <div className="flex min-w-0 flex-col lg:col-span-7 lg:py-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -77,7 +77,7 @@ export function ServiceBento({ services, fil, er }: { services: Service[]; fil: 
             id={s.slug}
             title={name}
             icon={s.icon}
-            photo={photoFor(s.slug)}
+            photo={itemPhoto(s, fil)}
             photoShape={wide ? "side" : "top"}
             photoSizes={wide ? "(min-width: 1248px) 24rem, 40vw" : "(min-width: 1248px) 24rem, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"}
             href={link?.href}

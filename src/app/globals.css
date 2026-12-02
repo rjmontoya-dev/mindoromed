@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Colour tokens
-   Palette: aqua #9FE7F5, teal #429EBD, deep navy #053F5C, amber #F7AD19
+   Palette: aqua #9FE7F5, teal #429EBD, deep navy #053F5C, amber #F6AD18
    (the client's chosen palette), plus the red EMERGENCY lettering from the
    building. The pure palette hues are used for fills, icons and large shapes;
    text and buttons use darker steps of the same hues so every pair meets
@@ -34,7 +34,7 @@
   --color-sky: #429ebd; /* palette teal: decorative fills only */
   --color-teal: #429ebd; /* palette teal: decorative fills only */
   --color-aqua: #9fe7f5; /* palette aqua: decorative fills only */
-  --color-amber: #f7ad19; /* palette amber: highlight fills, amber button */
+  --color-amber: #f6ad18; /* palette amber: highlight fills, amber button */
 
   /* Status (always paired with text or an icon) */
   --color-er: #c42b34; /* ER button background (white label 5.6:1) */
@@ -43,7 +43,7 @@
   --color-mint: #19c39c; /* "open" dot, decorative */
   --color-mint-soft: #e2f8f1;
   --color-ok: #0a6b52; /* success / open text */
-  --color-gold: #f7ad19; /* stars, decorative */
+  --color-gold: #f6ad18; /* stars, decorative */
   --color-gold-deep: #8a5300; /* amber text */
 
   --shadow-soft: 0 1px 2px rgb(5 63 92 / 0.04), 0 6px 16px -6px rgb(5 63 92 / 0.07), 0 18px 40px -20px rgb(5 63 92 / 0.14);
@@ -95,8 +95,8 @@
     --color-mint-soft: #0f3a33;
     --color-ok: #5fe0bd;
     --color-gold-deep: #f7c25a;
-    --ag-a: #7fd3ea;
-    --ag-b: #b6eef9;
+    --ag-a: #f6ad18;
+    --ag-b: #f6ad18;
     --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
     --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
     /* Site design system v2 (dark values; light defaults sit in the DS block). */
@@ -131,8 +131,8 @@ html[data-site-theme="dark"] .site-root {
   --color-mint-soft: #0f3a33;
   --color-ok: #5fe0bd;
   --color-gold-deep: #f7c25a;
-  --ag-a: #7fd3ea;
-  --ag-b: #b6eef9;
+  --ag-a: #f6ad18;
+  --ag-b: #f6ad18;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
   /* Site design system v2 (dark values; light defaults sit in the DS block). */
@@ -147,10 +147,12 @@ html[data-site-theme="dark"] .site-root {
 html[data-site-theme="light"] .site-root {
   color-scheme: light;
 }
-/* Gradient accent stops (light). Dark mode and navy bands override them. */
+/* Accent (highlight) words: the logo yellow #F6AD18 everywhere, as the client asked. On light
+   backgrounds it is under 3:1 contrast (about 1.9:1 on white), so it is kept to large headings
+   beside dark text; see scripts/contrast.mjs. */
 :root {
-  --ag-a: #176685;
-  --ag-b: #2a86a8;
+  --ag-a: #f6ad18;
+  --ag-b: #f6ad18;
 }
 
 /* Match the page behind overscroll to the site's theme. */
@@ -309,7 +311,7 @@ body {
 
 /* Palette amber with a deep navy label (7.3:1). Same in both modes. */
 @utility btn-amber {
-  background: #f7ad19;
+  background: #f6ad18;
   color: #082f45;
   box-shadow: 0 12px 28px -14px rgb(138 83 0 / 0.6);
   &:hover {
@@ -319,7 +321,7 @@ body {
 
 /* Kept for older markup: same as btn-amber. */
 @utility btn-gold {
-  background: #f7ad19;
+  background: #f6ad18;
   color: #082f45;
   box-shadow: 0 12px 28px -14px rgb(138 83 0 / 0.6);
   &:hover {
@@ -593,7 +595,6 @@ body {
 @keyframes kit-er-rise { from { transform: translateY(6px); } to { transform: none; } }
 @keyframes kit-unfold { from { transform: rotateX(10deg) rotateY(-14deg) scale(0.94); } to { transform: none; } }
 @keyframes kit-zoom { from { transform: scale(1.06); } to { transform: none; } }
-@keyframes kit-plate-zoom { from { transform: scale(1.08); } to { transform: none; } }
 @keyframes kit-pop { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
 @keyframes kit-sheen { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(320%) skewX(-18deg); } }
 @keyframes kit-caret { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -608,11 +609,6 @@ body {
 @keyframes kit-rail { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes kit-check-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
-/* Navy focus ring on the amber ticker (both themes). Unlayered on purpose: the global
-   :focus-visible ring above is unlayered too, so a layered rule would lose to it. */
-.ticker-band :focus-visible {
-  outline-color: #082f45;
-}
 
 /* ---------- Static design (no motion; utilities can override) ---------- */
 @layer components {
@@ -630,9 +626,19 @@ body {
     font-variant-numeric: tabular-nums;
     color: var(--color-blue);
   }
+  /* Section numbers carry the logo yellow site-wide: gold-deep on light (5.9:1), amber on dark,
+     led by a short amber bar like the home hero's tagline. */
   .eyebrow-num b {
     font-weight: 800;
-    color: var(--color-blue);
+    color: var(--color-gold-deep);
+  }
+  .eyebrow-num:has(> b)::before {
+    content: "";
+    align-self: center;
+    width: 1.5rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: #f6ad18;
   }
   /* On navy: aqua label (8.13:1), amber number (5.85:1). */
   .on-dark .eyebrow-num,
@@ -641,7 +647,7 @@ body {
   }
   .on-dark .eyebrow-num b,
   .eyebrow-num--dark b {
-    color: #f7ad19;
+    color: #f6ad18;
   }
 
   .accent-serif {
@@ -651,10 +657,10 @@ body {
     letter-spacing: -0.01em;
   }
   .ml-accent-color {
-    color: var(--color-blue);
+    color: var(--ag-a, #f6ad18);
   }
   .on-dark .ml-accent-color {
-    color: #9fe7f5;
+    color: #f6ad18;
   }
 
   /* Gradient accent words (no underlines anywhere: the client read them as misspellings).
@@ -664,17 +670,17 @@ body {
      below and checked in scripts/contrast.mjs (every stop passes on its backgrounds). The solid
      colour is the fallback without background-clip: text, and the text stays selectable. */
   .on-dark {
-    --ag-a: #9fe7f5;
-    --ag-b: #d6f6fc;
+    --ag-a: #f6ad18;
+    --ag-b: #f6ad18;
   }
   .accent-grad,
   .accent-grad-words .ml-i {
-    color: var(--ag-a, #176685);
+    color: var(--ag-a, #f6ad18);
   }
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     .accent-grad,
     .accent-grad-words .ml-i {
-      background-image: linear-gradient(100deg, var(--ag-a, #176685) 8%, var(--ag-b, #2a86a8) 92%);
+      background-image: linear-gradient(100deg, var(--ag-a, #f6ad18) 8%, var(--ag-b, #f6ad18) 92%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -845,110 +851,26 @@ body {
     transform: translate(var(--mx, 0px), var(--my, 0px));
   }
 
-  /* Story chapters (section 3). */
-  .story-stage {
-    position: relative;
-    perspective: 1400px;
-  }
-  .story-plate {
-    position: absolute;
-    inset: 0;
-    border-radius: 28px;
-    overflow: hidden;
-  }
-  .story-plate[data-state="future"] {
-    z-index: 3;
-    clip-path: inset(100% 0 0 0 round 28px);
-    visibility: hidden;
-  }
-  .story-plate[data-state="current"] {
-    z-index: 2;
-    clip-path: inset(0 round 28px);
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-  }
-  .story-plate[data-state="past"] {
-    z-index: 1;
-    clip-path: inset(0 round 28px);
-    transform: rotateX(6deg) scale(0.94);
-    opacity: 0;
-    visibility: hidden;
-  }
-  .story-num {
-    font-size: clamp(8rem, 16vw, 15rem);
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  .story-num[data-state="current"] {
-    opacity: 1;
-    transform: none;
-  }
-  .story-glow {
-    position: absolute;
-    inset: -10%;
-    background: radial-gradient(closest-side, var(--glow, transparent), transparent);
-    opacity: 0.55;
-    pointer-events: none;
-  }
-  .story-rail {
-    width: 2px;
-    border-radius: 2px;
-    background: rgb(255 255 255 / 0.15);
-    overflow: hidden;
-  }
-  .story-rail-fill {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: #9fe7f5;
-    transform-origin: top center;
-    transform: scaleY(var(--story-p, 0.25));
-  }
-  [data-active="1"] .story-rail-fill { --story-p: 0.25; }
-  [data-active="2"] .story-rail-fill { --story-p: 0.5; }
-  [data-active="3"] .story-rail-fill { --story-p: 0.75; }
-  [data-active="4"] .story-rail-fill { --story-p: 1; }
-  /* Chapter dock: the current chapter is a filled aqua pill with navy text (8.1:1),
-     the others white on navy with amber numbers (5.85:1). Bold + fill, not colour alone. */
+  /* Chapter dock (home story tabs): the current chapter is a filled aqua pill with navy
+     text (8.1:1), the others white on navy. Bold + fill, not colour alone. */
   .story-dock a {
     color: #ffffff;
   }
   .story-dock a:hover {
-    background: rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.14);
   }
   .story-dock .dock-num {
-    color: #f7ad19;
+    color: #f6ad18; /* amber on navy 5.85:1 */
+    font-weight: 800;
   }
   .story-dock a[aria-current="true"] {
-    background: #9fe7f5;
-    color: #053f5c;
+    background: #f6ad18;
+    color: #053f5c; /* navy on amber 7.3:1 */
+    box-shadow: 0 8px 20px -10px rgb(246 173 24 / 0.8);
   }
   .story-dock a[aria-current="true"] .dock-num {
     color: #053f5c;
   }
-  /* Fanned doctor portraits on the chapter 02 plate. */
-  .fan {
-    position: relative;
-    perspective: 1200px;
-    transform-style: preserve-3d;
-  }
-  .fan > * {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50%;
-  }
-  .fan > :nth-child(1) {
-    transform: translate3d(-58px, -36px, -55px) rotateZ(-6deg);
-  }
-  .fan > :nth-child(2) {
-    transform: translate3d(62px, -22px, -40px) rotateZ(5deg);
-  }
-  .fan > :nth-child(3) {
-    transform: none;
-  }
-
   /* Ticker (Marquee). Default = static, wrapped, centred list; never loops on its own. */
   .marquee {
     --marquee-gap: 1.5rem;
@@ -1184,16 +1106,6 @@ html[data-site-theme="dark"] .site-root .pegboard {
     html:not([data-motion="static"]) .lift:has(:focus-visible) {
       translate: 0 -4px;
     }
-    /* Doctor fan spreads on hover. */
-    html:not([data-motion="static"]) .fan > * {
-      transition: transform 0.45s var(--ease-out-soft);
-    }
-    html:not([data-motion="static"]) .fan:hover > :nth-child(1) {
-      transform: translate3d(-70px, -36px, -55px) rotateZ(-10deg);
-    }
-    html:not([data-motion="static"]) .fan:hover > :nth-child(2) {
-      transform: translate3d(74px, -22px, -40px) rotateZ(9deg);
-    }
     html:not([data-motion="static"]) .kit-tilt {
       transition: transform 0.45s var(--ease-out-soft);
     }
@@ -1238,32 +1150,8 @@ html[data-site-theme="dark"] .site-root .pegboard {
     animation: kit-caret 1s steps(1) infinite;
   }
 
-  /* Story stage: plate wipes, number swaps, dock pill, stepped rail. */
-  html:not([data-motion="static"]) .story-plate {
-    transition-property: clip-path, transform, opacity, visibility;
-    transition-duration: var(--dur-swap), 0.5s, 0.5s, 0s;
-    transition-timing-function: var(--ease-emph), var(--ease-emph), ease, linear;
-    transition-delay: 0s, 0s, 0s, 0.7s;
-  }
-  html:not([data-motion="static"]) .story-plate[data-state="current"] {
-    transition-delay: 0s, 0s, 0s, 0s;
-  }
-  html:not([data-motion="static"]) .story-plate[data-state="past"] {
-    transition-delay: 0s, 0s, 0s, 0.5s;
-  }
-  html:not([data-motion="static"]) .story-plate[data-state="current"] img {
-    animation: kit-plate-zoom 0.9s var(--ease-emph) both;
-  }
-  html:not([data-motion="static"]) .story-num {
-    transition:
-      opacity 0.6s var(--ease-emph),
-      transform 0.6s var(--ease-emph);
-  }
-  html:not([data-motion="static"]) .story-rail-fill {
-    transition: transform 0.6s var(--ease-emph);
-  }
-  html:not([data-motion="static"]) .story-dock a,
-  html:not([data-motion="static"]) .story-dock .dock-num {
+  /* Story tabs: pill fill. */
+  html:not([data-motion="static"]) .story-dock a {
     transition:
       background-color var(--dur-2) var(--ease-out-soft),
       color var(--dur-2) var(--ease-out-soft);
@@ -1309,15 +1197,6 @@ html[data-site-theme="dark"] .site-root .pegboard {
 /* Scroll-linked upgrades: need view timelines. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html[data-motion="full"] .story {
-      view-timeline: --story block;
-    }
-    html[data-motion="full"] .story-rail-fill {
-      transition: none;
-      animation: kit-rail linear both;
-      animation-timeline: --story;
-      animation-range: contain 0% contain 100%;
-    }
     html[data-motion="full"] .depth-in,
     html[data-motion="lite"] .depth-in {
       animation: kit-depth linear both;
@@ -1338,26 +1217,13 @@ html[data-site-theme="dark"] .site-root .pegboard {
 
 /* ---------- Script-only UI ----------
    Unlayered on purpose so it beats layered utilities such as `hidden pinned:block`.
-   Without JS (no html.js): controls that need scripts are hidden, and the story section
-   drops the sticky stage for the stacked chapter cards with their inline plates. */
+   Without JS (no html.js): controls that need scripts are hidden. */
 html:not(.js) .js-only {
   display: none !important;
 }
 html:not(.js) li:has(> .js-only:only-child),
 html:not(.js) .deck-controls {
   display: none;
-}
-html:not(.js) .story-grid {
-  display: block;
-}
-html:not(.js) .chapter-plate {
-  max-width: 36rem;
-}
-@media (min-width: 1024px) and (min-height: 680px) {
-  /* With JS the pinned stage shows the plates, so the inline copies go. */
-  html.js .chapter-plate {
-    display: none;
-  }
 }
 
 /* ---------- Static: kill switch + final states ---------- */
@@ -1624,8 +1490,8 @@ html[data-motion="static"] .morph-eq {
   background:
     radial-gradient(40rem 24rem at 90% 0%, rgb(159 231 245 / 0.14), transparent 70%),
     linear-gradient(180deg, #053f5c 0%, #04324a 100%);
-  --ag-a: #9fe7f5;
-  --ag-b: #d6f6fc;
+  --ag-a: #f6ad18;
+  --ag-b: #f6ad18;
   &::after {
     content: "";
     position: absolute;
@@ -2006,6 +1872,11 @@ html[data-motion="static"] .morph-eq {
     background: var(--color-amber-soft);
     color: var(--color-gold-deep);
   }
+  /* Solid logo yellow with navy icon (7.3:1), same on light and dark. */
+  .icon-tile[data-tone="gold"] {
+    background: #f6ad18;
+    color: #053f5c;
+  }
   .icon-tile[data-tone="ok"] {
     background: var(--color-mint-soft);
     color: var(--color-ok);
@@ -2351,3 +2222,477 @@ html[data-motion="static"] .media-zoom img {
   scale: none !important;
 }
 /* End site design system v2 */
+
+/* ---------- Home story: pinned horizontal panels (HorizontalStory.tsx) ----------
+   Unlayered on purpose so the pinned overrides beat the Tailwind card utilities.
+   Default (phones, tablets, reduced motion, no JS): heading, then the tabs, then the panels
+   stacked as cards. Pinned (>= 1024 x 680, JS, motion allowed): .hs-sticky sticks under the
+   72px header and holds the whole screen: the heading strip on top, then one row of
+   full-width panels that the script slides sideways as the page scrolls (one panel per
+   100vh), and the tabs floating centred at the bottom, above the panel's marquee band. */
+.hs-track {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .hs-track { padding-inline: 1.25rem; }
+}
+@media (min-width: 768px) {
+  .hs-track { padding-inline: 2rem; }
+}
+.hs-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.04);
+  scroll-margin-top: 7rem;
+}
+.hs-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transform-origin: center;
+}
+.hs-body {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: safe center; /* tall content starts at the top, never spills above the stage */
+  min-height: 0;
+}
+.hs-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  order: -1;
+  margin-bottom: 1.5rem;
+  padding-inline: 1rem;
+}
+.hs-sticky {
+  display: flex;
+  flex-direction: column;
+}
+.hs-head {
+  order: -2;
+  margin-bottom: 1.75rem;
+}
+
+/* Marquee band. */
+.hs-band {
+  overflow: hidden;
+  padding-block: 0.9rem;
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.hs-band[data-tone="er"] { background: var(--color-er); color: #fff; }
+.hs-band[data-tone="teal"] { background: #176685; color: #fff; }
+.hs-band[data-tone="aqua"] { background: #9fe7f5; color: #053f5c; }
+.hs-band[data-tone="amber"] { background: #f6ad18; color: #053f5c; }
+.hs-band-row {
+  display: flex;
+  width: max-content;
+}
+.hs-band-group {
+  display: flex;
+  flex-shrink: 0;
+  padding-left: 1.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion="static"]) .hs-band-row {
+    animation: hs-marquee 38s linear infinite;
+  }
+}
+@keyframes hs-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Pinned layout. */
+@media (min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion="static"]) .hs {
+    height: calc(100dvh - 72px + (var(--hs-n) - 1) * 100vh);
+  }
+  html.js:not([data-motion="static"]) .hs-section {
+    padding-block: 0;
+  }
+  html.js:not([data-motion="static"]) .hs-sticky {
+    position: sticky;
+    top: 72px;
+    height: calc(100dvh - 72px);
+    overflow: hidden;
+  }
+  html.js:not([data-motion="static"]) .hs-head {
+    flex: none;
+    margin: 0;
+    padding-top: clamp(1rem, 3vh, 2rem);
+  }
+  html.js:not([data-motion="static"]) .hs-track {
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: row;
+    gap: 0;
+    width: calc(var(--hs-n) * 100%);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    will-change: transform;
+  }
+  html.js:not([data-motion="static"]) .hs-panel {
+    width: calc(100% / var(--hs-n));
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+  html.js:not([data-motion="static"]) .hs-body {
+    padding-bottom: 5.75rem; /* room for the floating tabs */
+  }
+  html.js:not([data-motion="static"]) .hs-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(3.6rem + 1.25rem); /* above the band */
+    margin: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  html.js:not([data-motion="static"]) .hs-dock > * {
+    pointer-events: auto;
+  }
+}
+
+/* Pinned on shorter screens (laptops around 720-860px tall): tighter panel text so the
+   heading strip, panel, tabs and band all fit without overlapping. */
+@media (min-width: 1024px) and (min-height: 680px) and (max-height: 860px) and (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion="static"]) .hs-copy h3 {
+    margin-top: 0.4rem;
+    font-size: clamp(1.6rem, 4.4vh, 2.4rem);
+  }
+  html.js:not([data-motion="static"]) .hs-copy > p {
+    margin-top: 0.6rem;
+    font-size: 1rem;
+  }
+  html.js:not([data-motion="static"]) .hs-copy > p.tabular-nums {
+    font-size: clamp(1.6rem, 4vh, 2.25rem);
+  }
+  html.js:not([data-motion="static"]) .hs-copy > div,
+  html.js:not([data-motion="static"]) .hs-copy > ul {
+    margin-top: 0.8rem;
+  }
+  html.js:not([data-motion="static"]) .hs-copy .chip {
+    min-height: 2.5rem;
+    padding-block: 0.25rem;
+  }
+  html.js:not([data-motion="static"]) .hs-body {
+    padding-bottom: 5.25rem;
+  }
+  html.js:not([data-motion="static"]) .hs-head h2 {
+    font-size: clamp(1.5rem, 3.6vh, 2rem);
+  }
+}
+
+/* ── Highlight-word motion ─────────────────────────────────────────────────────────────────
+   1. Page-hero h1s (SplitWords `type`): the yellow accent words type in letter by letter; each
+      letter carries the caret for its 70ms beat and the last one blinks a few times, then stops.
+   2. Section headings: once revealed, the accent words flash a soft yellow glow and settle.
+   3. The home hero's typing caret (HeroRotator) is yellow too.
+   Motion off (reduced motion or the site's "static" level): letters show at once, no caret, no glow. */
+.tw-c {
+  position: relative;
+}
+.tw-c::after {
+  content: "";
+  position: absolute;
+  right: -0.05em;
+  top: 0.12em;
+  bottom: 0.08em;
+  width: 0.06em;
+  min-width: 2px;
+  border-radius: 2px;
+  background: #f6ad18;
+  opacity: 0;
+  pointer-events: none;
+}
+.rot-caret {
+  background: #f6ad18;
+}
+@keyframes tw-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tw-cur {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tw-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes accent-glow {
+  0% {
+    filter: drop-shadow(0 0 0 rgb(246 173 24 / 0));
+  }
+  35% {
+    filter: drop-shadow(0 0 0.3em rgb(246 173 24 / 0.7));
+  }
+  100% {
+    filter: drop-shadow(0 0 0.15em rgb(246 173 24 / 0));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="static"]) .type-words .tw-c {
+    animation: tw-in 1ms linear calc(var(--tw-start, 300ms) + var(--c, 0) * 70ms) backwards;
+  }
+  html:not([data-motion="static"]) .type-words .tw-c::after {
+    animation: tw-cur 70ms linear calc(var(--tw-start, 300ms) + var(--c, 0) * 70ms);
+  }
+  html:not([data-motion="static"]) .type-words .ml-w:last-of-type .tw-c:last-child::after {
+    animation: tw-blink 0.8s linear calc(var(--tw-start, 300ms) + var(--c, 0) * 70ms) 3;
+  }
+  /* Typed words don't also rise or slide. */
+  html:not([data-motion="static"]) .hero-words .type-words .ml-i,
+  html.js:not([data-motion="static"]) .type-words .ml-i {
+    animation: none;
+    transform: none;
+  }
+  html.js:not([data-motion="static"]) .reveal.is-in .accent-grad-words:not(.type-words) .ml-i,
+  html.js:not([data-motion="static"]) .reveal.is-in .ml-accent-color .ml-i {
+    animation: accent-glow 1.8s ease-out calc(var(--i, 0) * 35ms + 500ms) both;
+  }
+}
+
+/* ---------- Admin sidebar menu ---------- */
+/* Slim scrollbar for the dark admin menu: a soft white thumb on a clear track that turns aqua on
+   hover. The gutter stays reserved so the menu does not shift when the bar appears. */
+@layer components {
+  .admin-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+    &:hover {
+      scrollbar-color: rgb(159 231 245 / 0.55) transparent;
+    }
+    &::-webkit-scrollbar {
+      width: 10px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+      margin-block: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: rgb(255 255 255 / 0.22);
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: content-box;
+    }
+    &:hover::-webkit-scrollbar-thumb {
+      background-color: rgb(159 231 245 / 0.55);
+    }
+    &::-webkit-scrollbar-thumb:active {
+      background-color: rgb(159 231 245 / 0.8);
+    }
+  }
+}
+
+/* ── Site loader: the opening screen (SiteLoader.tsx) ─────────────────────────
+   Only shows while html.ld-on (first full page load of the session, motion allowed).
+   Every animation moves or fades whole elements (transform, scale, rotate, opacity),
+   except the name box, which opens its width once. The resting styles are the finished
+   lockup; the animations only play into it (fill: both). */
+.ld {
+  --s: 112px;
+  --gold: #f6ad18;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: none;
+  place-items: center;
+  overflow: hidden;
+  transition: opacity 0.25s ease-out, visibility 0.25s;
+  /* if the script never runs, the screen still gets out of the way */
+  animation: ld-failsafe 0s linear 7s forwards;
+}
+html.ld-on .ld:not([hidden]) {
+  display: grid;
+}
+.ld.gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ld-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #075274 0%, #053f5c 45%, #032a3e 100%);
+  transition: opacity 0.5s var(--ease-out-soft);
+}
+.ld-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(246 173 24 / 0.16), transparent 34%),
+    radial-gradient(circle at 50% 50%, rgb(95 200 230 / 0.12), transparent 60%);
+  animation: ld-fade 0.9s ease-out 0.1s both;
+  transition: opacity 0.4s ease-out;
+}
+.ld-lockup {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ld-plate {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  flex: none;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.4s ease-out;
+}
+.ld-disc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.55);
+  animation: ld-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+}
+.ld-disc img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+/* the gold seal drawn around the emblem: MMCC's mark, signed */
+.ld-seal {
+  position: absolute;
+  inset: calc(var(--s) * -0.09);
+  width: calc(100% + var(--s) * 0.18);
+  height: calc(100% + var(--s) * 0.18);
+  rotate: -90deg;
+  overflow: visible;
+  transition: opacity 0.25s ease-out;
+}
+.ld-seal circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: ld-draw 0.95s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+}
+.ld-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: ld-ring 1s cubic-bezier(0.16, 1, 0.3, 1) 0.9s;
+}
+/* the name opens beside the emblem, pushing it left (column on phones) */
+.ld-wm {
+  overflow: hidden;
+  max-width: 36rem;
+  animation: ld-open 0.9s var(--ease-emph) 1.1s both;
+  transition: opacity 0.3s ease-out;
+}
+.ld-wm-in {
+  padding-left: calc(var(--s) * 0.28);
+  white-space: nowrap;
+  animation: ld-slide 0.9s var(--ease-emph) 1.1s both;
+}
+.ld-name {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.ld-tag {
+  margin-top: 0.15rem;
+  font-family: var(--font-instrument), Georgia, serif;
+  font-size: 1.4rem;
+  font-style: italic;
+  line-height: 1.2;
+  color: var(--gold);
+  animation: ld-fade-up 0.6s var(--ease-out-soft) 1.45s both;
+}
+
+/* exit: the backdrop and name fade, the emblem flies to the header logo */
+.ld.out .ld-bg,
+.ld.out .ld-glow,
+.ld.out .ld-wm,
+.ld.out .ld-seal,
+.ld.out .ld-ring {
+  opacity: 0;
+}
+.ld.out:not(.fly) .ld-plate {
+  opacity: 0;
+  transform: scale(1.06);
+}
+.ld.out {
+  pointer-events: none;
+}
+
+@keyframes ld-fade { from { opacity: 0; } }
+@keyframes ld-fade-up { from { opacity: 0; translate: 0 0.5rem; } }
+@keyframes ld-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ld-pop {
+  0% { opacity: 0; scale: 0.4; rotate: -45deg; }
+  55% { opacity: 1; scale: 1.08; }
+}
+@keyframes ld-ring {
+  from { opacity: 0.7; scale: 0.85; }
+  to { opacity: 0; scale: 2.4; }
+}
+@keyframes ld-open { from { max-width: 0; } }
+@keyframes ld-slide { from { opacity: 0; translate: -45% 0; } }
+@keyframes ld-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+@media (max-width: 639px) {
+  .ld { --s: 88px; }
+  .ld-lockup { flex-direction: column; }
+  .ld-wm { max-width: none; max-height: 9rem; animation-name: ld-open-y; }
+  .ld-wm-in {
+    max-width: 19rem;
+    padding: calc(var(--s) * 0.3) 1rem 0;
+    white-space: normal;
+    text-align: center;
+    animation-name: ld-slide-y;
+  }
+  .ld-name { font-size: 1.35rem; }
+  /* the name on two lines, as in the header: "Mindoro Medical Center" / "Calapan" */
+  .ld-dash { display: none; }
+  .ld-city { display: block; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(255 255 255 / 0.78); }
+  .ld-tag { font-size: 1.2rem; }
+}
+@keyframes ld-open-y { from { max-height: 0; } }
+@keyframes ld-slide-y { from { opacity: 0; translate: 0 -40%; } }
+
+/* the hero's own intro waits behind the loader, then plays as it lifts */
+html.ld-hold .site-root :is(.intro-type, .intro-rise, .intro-fade, .intro-er, .intro-photo, .intro-card, .intro-stage),
+html.ld-hold .site-root .hero-words .ml-i {
+  animation-play-state: paused;
+}
