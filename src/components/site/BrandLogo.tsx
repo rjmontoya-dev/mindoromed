@@ -34,7 +34,7 @@ export function BrandLogo({ size = 44, className = "", alt, standalone = false, 
   const inner = Math.round(size * 0.86);
   return (
     <span className={`grid shrink-0 place-items-center rounded-full bg-white ${className}`} style={{ width: size, height: size }} data-brand-logo={loaderTarget ? "" : undefined}>
-      <Image src={LOGO_SRC} alt={text} width={inner} height={inner} className="h-[86%] w-[86%] object-contain" />
+      <Image src={LOGO_SRC} alt={text} width={inner} height={inner} className="h-[86%] w-[86%] rounded-full object-contain" />
     </span>
   );
 }

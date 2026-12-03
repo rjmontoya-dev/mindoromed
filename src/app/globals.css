@@ -2582,6 +2582,8 @@ html.ld-on .ld:not([hidden]) {
   width: 86%;
   height: 86%;
   object-fit: contain;
+  /* the artwork's white background is square: keep its corners inside the disc */
+  border-radius: 50%;
 }
 /* the gold seal drawn around the emblem: MMCC's mark, signed */
 .ld-seal {

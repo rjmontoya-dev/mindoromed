@@ -22,7 +22,7 @@ export default async function LoginPage() {
 
         <div className="relative flex flex-1 flex-col items-center justify-center px-12 py-16 text-center">
           <span className="flex h-44 w-44 items-center justify-center rounded-full bg-white p-4 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] ring-8 ring-white/10">
-            <Image src="/brand/mmcc-logo.webp" alt="Mindoro Medical Center-Calapan logo" width={144} height={144} priority className="h-full w-full object-contain" />
+            <Image src="/brand/mmcc-logo.webp" alt="Mindoro Medical Center-Calapan logo" width={144} height={144} priority className="h-full w-full rounded-full object-contain" />
           </span>
           <p className="mt-8 text-xs font-bold uppercase tracking-[0.22em] text-white/70">Staff workspace</p>
           <p className="mt-2 max-w-xl text-balance text-[2rem] font-bold leading-tight tracking-tight">Mindoro Medical Center-Calapan</p>
@@ -37,7 +37,7 @@ export default async function LoginPage() {
           {/* Phones and tablets: the logo leads the page instead of the brand panel. */}
           <div className="mb-8 flex flex-col items-center text-center lg:hidden">
             <span className="flex h-24 w-24 items-center justify-center rounded-full border border-line bg-white p-2.5 shadow-soft">
-              <Image src="/brand/mmcc-logo.webp" alt="" width={76} height={76} priority className="h-full w-full object-contain" />
+              <Image src="/brand/mmcc-logo.webp" alt="" width={76} height={76} priority className="h-full w-full rounded-full object-contain" />
             </span>
             <p className="mt-3 text-base font-bold text-ink">Mindoro Medical Center-Calapan</p>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Staff workspace</p>
