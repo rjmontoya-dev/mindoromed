@@ -74,7 +74,6 @@ export default async function DepartmentsPage() {
         }
         jump={jump}
         jumpLabel={fil ? "Mga departamento sa pahinang ito" : "Departments on this page"}
-        watermark="MMCC"
         fil={fil}
       >
         {anySample ? (

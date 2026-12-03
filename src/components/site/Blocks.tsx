@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Icon, IconTile, type IconTone } from "./Icon";
+import { CrossPattern, DotField } from "./Decor";
 import { JumpNav, type JumpLink } from "./motion/JumpNav";
 import { PointerTilt } from "./motion/PointerTilt";
 import { EyebrowNum, SectionTitle, SplitWords, type AccentStyle } from "./motion/SectionTitle";
@@ -261,13 +262,13 @@ export function IconMosaic({ items, className = "" }: { items: { icon: string; l
           return (
             <li
               key={`${it.label}-${i}`}
-              className={`intro-card flex min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-feature p-4 shadow-soft ${TILE[tone]} ${i === 0 ? "sm:col-span-2 sm:row-span-2 sm:min-h-[15.75rem] sm:p-6" : ""}`}
+              className={`intro-card flex min-h-[7.5rem] flex-col lg:min-h-[9.5rem] justify-between overflow-hidden rounded-feature p-4 shadow-soft ${TILE[tone]} ${i === 0 ? "sm:col-span-2 sm:row-span-2 sm:min-h-[15.75rem] sm:p-6 lg:min-h-[19.75rem]" : ""}`}
               style={{ "--d": `${220 + i * 60}ms` } as CSSProperties}
             >
               <span className={`grid place-items-center rounded-2xl ${i === 0 ? "h-14 w-14 sm:h-16 sm:w-16" : "h-11 w-11"} ${tone === "glass" ? "bg-mist text-blue" : "bg-white/15"}`}>
                 <Icon name={it.icon} size={i === 0 ? 30 : 22} />
               </span>
-              <span className={`block font-extrabold leading-tight ${i === 0 ? "text-[1.375rem] sm:text-[1.75rem]" : "text-base"}`}>{it.label}</span>
+              <span className={`block font-extrabold leading-tight ${i === 0 ? "text-[1.375rem] sm:text-[1.75rem] lg:text-[2.125rem]" : "text-base lg:text-lg"}`}>{it.label}</span>
             </li>
           );
         })}
@@ -482,7 +483,6 @@ export function PageHero({
   actions,
   jump,
   jumpLabel,
-  watermark,
   caption,
   overlap,
   tight = false,
@@ -509,7 +509,6 @@ export function PageHero({
   actions?: ReactNode;
   jump?: JumpLink[];
   jumpLabel?: string;
-  watermark?: string;
   caption?: ReactNode;
   /** Directory variant: extra bottom padding so a <HeroPanel> can overlap (default true for an explicit "directory"). */
   overlap?: boolean;
@@ -523,7 +522,7 @@ export function PageHero({
   const variant: HeroVariant = variantProp ?? (photo ? "photo" : "directory");
   const reserve = overlap ?? variantProp === "directory";
   const small = variant === "profile" || variant === "article";
-  const h1Class = `${small ? "display-md" : "display-lg"} max-w-[22ch] ${variant === "slab" ? "text-white" : "text-ink"} ${titleText ? "hero-words" : "intro-rise"}`;
+  const h1Class = `${small ? "hero-title-sm" : "hero-title"} max-w-[22ch] ${variant === "slab" ? "text-white" : "text-ink"} ${titleText ? "hero-words" : "intro-rise"}`;
 
   const heading = (
     <h1 id={id} className={h1Class}>
@@ -531,19 +530,19 @@ export function PageHero({
     </h1>
   );
   const eyebrow = (
-    <EyebrowNum dark={variant === "slab"} className="intro-fade">
+    <EyebrowNum dark={variant === "slab"} className="intro-fade lg:!text-[0.9375rem]">
       {/* Logo-yellow bar, as on the home hero's tagline. */}
       <span aria-hidden="true" className="mr-2 inline-block h-1 w-8 rounded-full bg-amber align-middle" />
       {kicker}
     </EyebrowNum>
   );
   const leadNode = lead ? (
-    <div className={`lead intro-fade ${variant === "slab" ? "!text-white/85" : ""} ${small ? "mt-4" : "mt-5"}`} style={{ "--d": "120ms" } as CSSProperties}>
+    <div className={`hero-lead intro-fade ${variant === "slab" ? "!text-white/85" : ""} ${small ? "mt-4" : "mt-5"}`} style={{ "--d": "120ms" } as CSSProperties}>
       {typeof lead === "string" ? <p>{lead}</p> : lead}
     </div>
   ) : null;
   const actionsNode = actions ? (
-    <div className="intro-fade mt-7 flex flex-wrap items-center gap-3" style={{ "--d": "200ms" } as CSSProperties}>
+    <div className="intro-fade mt-8 flex flex-wrap items-center gap-3 lg:[&_.btn]:!min-h-14 lg:[&_.btn]:!px-6 lg:[&_.btn]:!text-lg" style={{ "--d": "200ms" } as CSSProperties}>
       {actions}
     </div>
   ) : null;
@@ -560,8 +559,8 @@ export function PageHero({
     <MediaFrame
       photo={photo}
       shape={photoShape}
-      aspect={variant === "article" ? "aspect-[16/10] md:aspect-[21/9]" : "aspect-[16/10] max-h-56 sm:max-h-80 lg:max-h-none lg:aspect-[4/3]"}
-      sizes={variant === "article" ? "(min-width: 1248px) 74rem, 100vw" : "(min-width: 1248px) 30rem, (min-width: 1024px) 40vw, (min-width: 672px) 42rem, 100vw"}
+      aspect={variant === "article" ? "aspect-[16/10] md:aspect-[2/1]" : "aspect-[4/3] max-h-72 sm:max-h-[26rem] lg:max-h-none"}
+      sizes={variant === "article" ? "(min-width: 1248px) 86rem, 100vw" : "(min-width: 1248px) 48rem, (min-width: 1024px) 50vw, 100vw"}
       preload
       badge={photoBadge}
       decor={variant === "photo" ? ["dot", "grid"] : []}
@@ -573,14 +572,6 @@ export function PageHero({
   ) : null;
   const mediaNode = media ?? photoNode;
 
-  const watermarkNode = watermark ? (
-    // Right edge only (behind the media / facts column), faded toward the copy and the top, and
-    // ending above the "On this page" bar that overlaps the hero's bottom edge. Large screens only.
-    <span aria-hidden="true" className={`outline-word watermark-fade absolute right-0 -z-10 max-lg:hidden ${jump?.length ? "bottom-8" : "-bottom-[0.12em]"}`}>
-      {watermark}
-    </span>
-  ) : null;
-
   const crumb = breadcrumb ? <div className={`intro-fade ${tight ? "mb-1" : "mb-[clamp(1.25rem,3vw,2.25rem)]"}`}>{breadcrumb}</div> : null;
 
   let body: ReactNode;
@@ -588,7 +579,7 @@ export function PageHero({
     case "photo":
       body = (
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="min-w-0 lg:col-span-7">
+          <div className="min-w-0 lg:col-span-6">
             {eyebrow}
             <div className="mt-4">{heading}</div>
             {leadNode}
@@ -596,14 +587,14 @@ export function PageHero({
             {actionsNode}
             {extra}
           </div>
-          {mediaNode ? <div className="min-w-0 lg:col-span-5">{mediaNode}</div> : null}
+          {mediaNode ? <div className="hero-bleed-r min-w-0 lg:col-span-6">{mediaNode}</div> : null}
         </div>
       );
       break;
     case "directory":
       body = (
         <div className={`grid ${tight ? "items-center" : "items-end"} gap-8 lg:grid-cols-12 lg:gap-12`}>
-          <div className={`min-w-0 ${tight ? "lg:col-span-6" : "lg:col-span-7"}`}>
+          <div className={`min-w-0 ${facts?.length || mediaNode ? "lg:col-span-6" : "lg:col-span-9"}`}>
             {eyebrow}
             <div className="mt-4">{heading}</div>
             {leadNode}
@@ -611,7 +602,7 @@ export function PageHero({
             {extra}
           </div>
           {facts?.length || mediaNode ? (
-            <div className={`min-w-0 ${tight ? "lg:col-span-6 lg:-mt-14" : "lg:col-span-5"}`}>
+            <div className={`hero-bleed-r min-w-0 lg:col-span-6 ${tight ? "lg:-mt-14" : ""}`}>
               {facts?.length ? <HeroFacts facts={facts} layout="grid" className={facts.length > 1 ? "lg:grid-cols-1 xl:grid-cols-2" : "sm:!grid-cols-1"} /> : null}
               {mediaNode ? <div className={facts?.length ? "mt-5" : ""}>{mediaNode}</div> : null}
             </div>
@@ -622,7 +613,7 @@ export function PageHero({
     case "profile":
       body = (
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
-          {mediaNode ? <div className="hidden min-w-0 lg:col-span-5 lg:block">{mediaNode}</div> : null}
+          {mediaNode ? <div className="hero-bleed-l hidden min-w-0 lg:col-span-5 lg:block">{mediaNode}</div> : null}
           <div className={`min-w-0 ${mediaNode ? "lg:col-span-7" : "lg:col-span-9"}`}>
             <div className="flex items-center gap-4">
               {mediaMobile ? <div className="shrink-0 lg:hidden">{mediaMobile}</div> : null}
@@ -658,7 +649,8 @@ export function PageHero({
       break;
     case "slab":
       body = (
-        <div className="navy-band on-dark overflow-hidden rounded-panel px-5 py-10 shadow-float sm:px-8 md:px-12 md:py-14">
+        <div className="navy-band on-dark hero-bleed-l hero-bleed-r overflow-hidden rounded-panel px-5 py-10 shadow-float sm:px-8 md:px-12 md:py-14">
+          <CrossPattern place="panel" />
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 lg:col-span-7">
               {eyebrow}
@@ -695,7 +687,7 @@ export function PageHero({
             {actionsNode}
             {extra}
           </div>
-          {mediaNode ? <div className="mx-auto mt-10 max-w-[74rem] md:mt-14">{mediaNode}</div> : null}
+          {mediaNode ? <div className="hero-bleed-l hero-bleed-r mt-10 md:mt-14">{mediaNode}</div> : null}
         </>
       );
       break;
@@ -704,8 +696,9 @@ export function PageHero({
   return (
     <>
       <section aria-labelledby={id} className="bg-mesh grain relative overflow-clip border-b border-line">
+        {/* The slab draws its own crosses on the navy panel. Profile media is on the left; article and media-less profile copy runs wide. */}
+        {variant === "slab" ? null : <CrossPattern place={variant === "profile" && mediaNode ? "left" : small ? "narrow" : "right"} />}
         {variant === "photo" || variant === "directory" ? <span aria-hidden="true" className="dot-grid absolute -left-10 top-24 -z-10 hidden h-64 w-64 lg:block" /> : null}
-        {watermarkNode}
         <div
           className={`container-page relative ${tight ? "pt-2" : breadcrumb ? "pt-[clamp(1.25rem,3vw,2rem)]" : "pt-[clamp(2.5rem,6vw,4.5rem)]"} ${
             reserve ? (tight ? "pb-24" : "pb-28 md:pb-32") : variant === "slab" ? "pb-[clamp(2.5rem,5vw,4rem)]" : "pb-[clamp(3rem,6vw,5rem)]"
@@ -785,8 +778,9 @@ export function Section({
       id={id}
       aria-labelledby={title ? titleId : undefined}
       aria-label={title ? undefined : label}
-      className={`relative scroll-mt-28 overflow-x-clip lg:scroll-mt-40 ${TONE[tone]} ${padClass} ${className}`}
+      className={`relative isolate scroll-mt-28 overflow-x-clip lg:scroll-mt-40 ${TONE[tone]} ${padClass} ${className}`}
     >
+      {navy ? null : <DotField layout={index && Number(index) % 2 === 0 ? "b" : "a"} />}
       {watermark ? (
         <span aria-hidden="true" className={`outline-word watermark-fade-down absolute -z-10 ${headAlign === "center" ? "left-1/2 top-6 -translate-x-1/2" : "right-0 top-4"} max-lg:hidden`}>
           {watermark}

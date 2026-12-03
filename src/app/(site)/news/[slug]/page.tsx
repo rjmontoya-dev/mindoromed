@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb, Callout, InfoRow, ListRow, PageHero, Section } from "@/components/site/Blocks";
+import { DotField } from "@/components/site/Decor";
 import { Icon } from "@/components/site/Icon";
 import { FromFacebook, catLabel, isFacebookPost, postDate, postTitle } from "@/components/site/pages/news-careers/news";
 import { ShareLink } from "@/components/site/pages/news-careers/ShareLink";
@@ -103,76 +104,79 @@ export default async function NewsPostPage(props: PageProps<"/news/[slug]">) {
           </div>
         </PageHero>
 
-        <div className="container-prose section-pad-sm">
-          <div lang={bodyLang} className="grid gap-6 text-[1.125rem] leading-[1.75] text-ink">
-            {body.map((p, i) =>
-              i === 0 ? (
-                <p
-                  key={i}
-                  className="text-[clamp(1.1875rem,0.713rem_+_0.96vw,1.3125rem)] leading-[1.65] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[4.25rem] first-letter:italic first-letter:leading-[0.8] first-letter:text-blue"
-                >
-                  {p}
-                </p>
-              ) : (
-                <p key={i}>{p}</p>
-              ),
-            )}
-          </div>
-
-          {post.category === "Health tip" ? (
-            <Callout
-              tone="er"
-              className="mt-10"
-              title={fil ? "Pangkalahatang impormasyon lamang ito" : "This is general information only"}
-              action={
-                <a href={`tel:${er.tel}`} className="btn btn-er">
-                  <Icon name="phone" size={18} />
-                  <span>
-                    {fil ? "Tawagan ang ER" : "Call ER"} <span className="tabular-nums">{er.display}</span>
-                  </span>
-                </a>
-              }
-            >
-              {fil
-                ? "Kung may nararamdaman, magpatingin sa doktor o pumunta sa aming ER na bukas 24 oras."
-                : "If you feel unwell, see a doctor or come to our ER, open 24 hours."}
-            </Callout>
-          ) : null}
-
-          {post.sample ? (
-            <Callout tone="sample" className="mt-10">
-              {fil
-                ? "Halimbawang post para sa preview na ito, papalitan ng balita ng MMCC. Totoo lang ang mga post na may tatak na “Mula sa Facebook”."
-                : "Sample post for this preview, to be replaced with MMCC's updates. Only posts tagged “From Facebook” are real."}
-            </Callout>
-          ) : null}
-
-          <div className="glass mt-10 flex flex-col gap-5 rounded-panel p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
-            <div className="min-w-0">
-              <p className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted">{fil ? "Ibahagi ang post na ito" : "Share this post"}</p>
-              {post.sample ? null : (
-                <a
-                  href={settings.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-blue ${LINK_HOVER}`}
-                >
-                  <Icon name="facebook" size={18} className="shrink-0" />
-                  {fil ? "Makikita rin sa aming Facebook page" : "Also on our Facebook page"}
-                  <Icon name="external" size={14} className="shrink-0" />
-                  <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
-                </a>
+        <div className="relative isolate">
+          <DotField />
+          <div className="container-prose section-pad-sm">
+            <div lang={bodyLang} className="grid gap-6 text-[1.125rem] leading-[1.75] text-ink">
+              {body.map((p, i) =>
+                i === 0 ? (
+                  <p
+                    key={i}
+                    className="text-[clamp(1.1875rem,0.713rem_+_0.96vw,1.3125rem)] leading-[1.65] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[4.25rem] first-letter:italic first-letter:leading-[0.8] first-letter:text-blue"
+                  >
+                    {p}
+                  </p>
+                ) : (
+                  <p key={i}>{p}</p>
+                ),
               )}
             </div>
-            <ShareLink title={`${post.title} · Mindoro Medical Center-Calapan`} fil={fil} />
-          </div>
 
-          <p className="mt-8">
-            <Link href="/news" className="group inline-flex min-h-11 items-center gap-2 font-bold text-blue">
-              <Icon name="arrow-left" size={18} className="shrink-0" />
-              {fil ? "Bumalik sa lahat ng balita" : "Back to all news"}
-            </Link>
-          </p>
+            {post.category === "Health tip" ? (
+              <Callout
+                tone="er"
+                className="mt-10"
+                title={fil ? "Pangkalahatang impormasyon lamang ito" : "This is general information only"}
+                action={
+                  <a href={`tel:${er.tel}`} className="btn btn-er">
+                    <Icon name="phone" size={18} />
+                    <span>
+                      {fil ? "Tawagan ang ER" : "Call ER"} <span className="tabular-nums">{er.display}</span>
+                    </span>
+                  </a>
+                }
+              >
+                {fil
+                  ? "Kung may nararamdaman, magpatingin sa doktor o pumunta sa aming ER na bukas 24 oras."
+                  : "If you feel unwell, see a doctor or come to our ER, open 24 hours."}
+              </Callout>
+            ) : null}
+
+            {post.sample ? (
+              <Callout tone="sample" className="mt-10">
+                {fil
+                  ? "Halimbawang post para sa preview na ito, papalitan ng balita ng MMCC. Totoo lang ang mga post na may tatak na “Mula sa Facebook”."
+                  : "Sample post for this preview, to be replaced with MMCC's updates. Only posts tagged “From Facebook” are real."}
+              </Callout>
+            ) : null}
+
+            <div className="glass mt-10 flex flex-col gap-5 rounded-panel p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
+              <div className="min-w-0">
+                <p className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted">{fil ? "Ibahagi ang post na ito" : "Share this post"}</p>
+                {post.sample ? null : (
+                  <a
+                    href={settings.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-blue ${LINK_HOVER}`}
+                  >
+                    <Icon name="facebook" size={18} className="shrink-0" />
+                    {fil ? "Makikita rin sa aming Facebook page" : "Also on our Facebook page"}
+                    <Icon name="external" size={14} className="shrink-0" />
+                    <span className="sr-only"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
+                  </a>
+                )}
+              </div>
+              <ShareLink title={`${post.title} · Mindoro Medical Center-Calapan`} fil={fil} />
+            </div>
+
+            <p className="mt-8">
+              <Link href="/news" className="group inline-flex min-h-11 items-center gap-2 font-bold text-blue">
+                <Icon name="arrow-left" size={18} className="shrink-0" />
+                {fil ? "Bumalik sa lahat ng balita" : "Back to all news"}
+              </Link>
+            </p>
+          </div>
         </div>
       </article>
 

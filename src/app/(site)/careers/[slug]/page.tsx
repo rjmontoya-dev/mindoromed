@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumb, Callout, InfoRow, ListRow, PageHero, Section, Steps, type HeroFact, type StepItem } from "@/components/site/Blocks";
+import { DotField } from "@/components/site/Decor";
 import { ApplyForm } from "@/components/site/Forms";
 import { Icon } from "@/components/site/Icon";
 import { SectionTitle } from "@/components/site/motion/SectionTitle";
@@ -196,7 +197,6 @@ export default async function JobPage(props: PageProps<"/careers/[slug]">) {
               <ShareLink title={`${job.title} · Mindoro Medical Center-Calapan`} fil={fil} />
             </>
           }
-          watermark="CV"
           fil={fil}
         >
           {!job.sample && job.sourceUrl ? (
@@ -213,62 +213,65 @@ export default async function JobPage(props: PageProps<"/careers/[slug]">) {
           ) : null}
         </PageHero>
 
-        <div className="container-page section-pad-sm grid gap-12 lg:grid-cols-12 lg:gap-14">
-          <div className="grid min-w-0 content-start gap-14 md:gap-16 lg:col-span-8">
-            {chapters.map((c, i) => (
-              <Chapter key={c.id} id={c.id} index={String(i + 1).padStart(2, "0")} kicker={c.kicker} title={c.title}>
-                {c.body}
-              </Chapter>
-            ))}
+        <div className="relative isolate">
+          <DotField />
+          <div className="container-page section-pad-sm grid gap-12 lg:grid-cols-12 lg:gap-14">
+            <div className="grid min-w-0 content-start gap-14 md:gap-16 lg:col-span-8">
+              {chapters.map((c, i) => (
+                <Chapter key={c.id} id={c.id} index={String(i + 1).padStart(2, "0")} kicker={c.kicker} title={c.title}>
+                  {c.body}
+                </Chapter>
+              ))}
 
-            {accepting ? (
-              <section id="apply" aria-label={fil ? "Form ng aplikasyon" : "Application form"} className="scroll-mt-28">
-                <ApplyForm jobId={job.id} jobTitle={title} fil={fil} />
-              </section>
-            ) : !job.sample ? (
-              <Callout tone="info" title={fil ? "Sarado na ang posisyong ito" : "This position is closed"}>
-                {fil ? "Hindi na ito tumatanggap ng aplikasyon. Tingnan ang iba pang bakante sa ibaba." : "It is no longer taking applications. See the other openings below."}
-              </Callout>
-            ) : null}
-          </div>
-
-          <aside aria-labelledby="job-aside-title" className="min-w-0 lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
-            <div className="glass grid gap-5 rounded-panel p-6 md:p-7">
-              <div>
-                <p className="eyebrow-num">
-                  <span>{fil ? "Sa isang tingin" : "At a glance"}</span>
-                </p>
-                <h2 id="job-aside-title" className="title-sm mt-2 text-ink">
-                  {accepting ? (fil ? "Interesado sa posisyong ito?" : "Interested in this role?") : fil ? "Gustong mag-apply sa MMCC?" : "Want to apply to MMCC?"}
-                </h2>
-              </div>
-              <div className="grid gap-4">
-                <InfoRow icon="briefcase" label={fil ? "Departamento" : "Department"}>
-                  {job.department}
-                </InfoRow>
-                <InfoRow icon="clock" label={fil ? "Uri" : "Job type"}>
-                  {job.type}
-                </InfoRow>
-                <InfoRow icon="mail" label="Email">
-                  <a href={mailto} className={`inline-flex min-h-11 items-center text-[0.9375rem] text-blue ${LINK_HOVER}`}>
-                    {settings.email}
-                  </a>
-                </InfoRow>
-              </div>
               {accepting ? (
-                <a href="#apply" className="btn btn-primary w-full">
-                  {fil ? "Mag-apply ngayon" : "Apply now"}
-                </a>
-              ) : (
-                <a href={mailto} className="btn btn-primary w-full">
-                  <Icon name="mail" size={18} /> {fil ? "I-email ang CV" : "Email your CV"}
-                </a>
-              )}
-              <Link href="/careers#openings" className="group inline-flex min-h-11 items-center gap-2 font-bold text-blue">
-                <Icon name="arrow-left" size={18} className="shrink-0" /> {fil ? "Lahat ng bakante" : "All openings"}
-              </Link>
+                <section id="apply" aria-label={fil ? "Form ng aplikasyon" : "Application form"} className="scroll-mt-28">
+                  <ApplyForm jobId={job.id} jobTitle={title} fil={fil} />
+                </section>
+              ) : !job.sample ? (
+                <Callout tone="info" title={fil ? "Sarado na ang posisyong ito" : "This position is closed"}>
+                  {fil ? "Hindi na ito tumatanggap ng aplikasyon. Tingnan ang iba pang bakante sa ibaba." : "It is no longer taking applications. See the other openings below."}
+                </Callout>
+              ) : null}
             </div>
-          </aside>
+
+            <aside aria-labelledby="job-aside-title" className="min-w-0 lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+              <div className="glass grid gap-5 rounded-panel p-6 md:p-7">
+                <div>
+                  <p className="eyebrow-num">
+                    <span>{fil ? "Sa isang tingin" : "At a glance"}</span>
+                  </p>
+                  <h2 id="job-aside-title" className="title-sm mt-2 text-ink">
+                    {accepting ? (fil ? "Interesado sa posisyong ito?" : "Interested in this role?") : fil ? "Gustong mag-apply sa MMCC?" : "Want to apply to MMCC?"}
+                  </h2>
+                </div>
+                <div className="grid gap-4">
+                  <InfoRow icon="briefcase" label={fil ? "Departamento" : "Department"}>
+                    {job.department}
+                  </InfoRow>
+                  <InfoRow icon="clock" label={fil ? "Uri" : "Job type"}>
+                    {job.type}
+                  </InfoRow>
+                  <InfoRow icon="mail" label="Email">
+                    <a href={mailto} className={`inline-flex min-h-11 items-center text-[0.9375rem] text-blue ${LINK_HOVER}`}>
+                      {settings.email}
+                    </a>
+                  </InfoRow>
+                </div>
+                {accepting ? (
+                  <a href="#apply" className="btn btn-primary w-full">
+                    {fil ? "Mag-apply ngayon" : "Apply now"}
+                  </a>
+                ) : (
+                  <a href={mailto} className="btn btn-primary w-full">
+                    <Icon name="mail" size={18} /> {fil ? "I-email ang CV" : "Email your CV"}
+                  </a>
+                )}
+                <Link href="/careers#openings" className="group inline-flex min-h-11 items-center gap-2 font-bold text-blue">
+                  <Icon name="arrow-left" size={18} className="shrink-0" /> {fil ? "Lahat ng bakante" : "All openings"}
+                </Link>
+              </div>
+            </aside>
+          </div>
         </div>
       </article>
 

@@ -40,15 +40,14 @@ export default async function AppointmentPage(props: PageProps<"/appointment">) 
       fil={fil}
       kicker={pt.kicker}
       // "appointment" is one long word in a 5/12 column, so the title runs a step smaller than
-      // display-lg (it would otherwise break mid-word at 1024-1440px). Same weight, tracking and gradient.
+      // hero-title (it would otherwise break mid-word at 1024-1440px). Same weight, tracking and gradient.
       title={
-        <span className="block text-[clamp(2.25rem,1.35rem_+_2.34vw,3.75rem)]">
+        <span className="block text-[clamp(2.5rem,1.35rem_+_2.9vw,4.5rem)]">
           {headPlain} {headAccent ? <Accent>{headAccent}</Accent> : null}
         </span>
       }
       lead={pt.lead}
       breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Magpa-appointment" : "Request an appointment" }]} />}
-      watermark="MMCC"
       media={
         <div className="grid gap-5">
           <ErNotice fil={fil} tel={er.tel} display={er.display} title={fil ? "Emergency? Huwag gamitin ang form na ito." : "Emergency? Don't use this form."} />

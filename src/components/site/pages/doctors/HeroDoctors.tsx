@@ -24,7 +24,7 @@ function Label({ icon, text, className }: { icon: string; text: string; classNam
 /** `left` / `right`: the two cut-out doctors (CMS image slots on the Doctors page, transparent background). */
 export function HeroDoctors({ fil, left, right }: { fil: boolean; left: Photo; right: Photo }) {
   return (
-    <div aria-hidden="true" className="intro-photo relative mx-auto aspect-[100/96] w-full max-w-[38rem]">
+    <div aria-hidden="true" className="intro-photo relative mx-auto aspect-[100/96] w-full max-w-[38rem] lg:max-w-[46rem]">
       {/* Blue circle behind the doctors, with a thin yellow ring offset from it. */}
       <span className="absolute bottom-[3%] left-1/2 aspect-square w-[66%] -translate-x-1/2 rounded-full bg-[linear-gradient(150deg,#2aa3cf_0%,#176685_70%)]" />
       <span className="absolute bottom-[0%] left-1/2 aspect-square w-[74%] -translate-x-[45%] rounded-full border-2 border-amber/70" />
@@ -32,15 +32,15 @@ export function HeroDoctors({ fil, left, right }: { fil: boolean; left: Photo; r
       {/* Doctors: no box, fading out at the bottom edge. */}
       <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_84%,transparent)]">
         <div className="absolute bottom-0 right-[-8%] z-0 w-[70%]">
-          <Image src={right.src} alt="" width={right.width} height={right.height} sizes="(min-width: 1024px) 27rem, 70vw" className="h-auto w-full drop-shadow-[0_18px_30px_rgba(5,63,92,0.25)]" />
+          <Image src={right.src} alt="" width={right.width} height={right.height} sizes="(min-width: 1024px) 32rem, 70vw" className="h-auto w-full drop-shadow-[0_18px_30px_rgba(5,63,92,0.25)]" />
         </div>
         <div className="absolute bottom-0 left-[-2%] z-10 w-[76%]">
-          <Image src={left.src} alt="" width={left.width} height={left.height} sizes="(min-width: 1024px) 29rem, 76vw" className="h-auto w-full drop-shadow-[0_18px_30px_rgba(5,63,92,0.25)]" preload />
+          <Image src={left.src} alt="" width={left.width} height={left.height} sizes="(min-width: 1024px) 35rem, 76vw" className="h-auto w-full drop-shadow-[0_18px_30px_rgba(5,63,92,0.25)]" preload />
         </div>
       </div>
 
       <Label icon="stethoscope" text={fil ? "Mga espesyalista" : "Specialist doctors"} className="left-[-6%] top-[54%]" />
-      <Label icon="card" text={fil ? "Tumatanggap ng HMO" : "HMO accepted"} className="right-[-6%] top-[64%]" />
+      <Label icon="card" text={fil ? "Tumatanggap ng HMO" : "HMO accepted"} className="right-[-6%] top-[64%] lg:right-[-1%]" />
       <Label icon="calendar" text={fil ? "Appointment online" : "Online appointments"} className="bottom-[7%] left-[26%]" />
     </div>
   );

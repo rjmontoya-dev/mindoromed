@@ -117,7 +117,6 @@ export default async function DoctorsPage(props: PageProps<"/doctors">) {
             <HeroDoctors fil={fil} left={img.doctorLeft} right={img.doctorRight} />
           </div>
         }
-        watermark="MMCC"
         fil={fil}
       />
 

@@ -106,7 +106,6 @@ export default async function AboutPage() {
           { href: "#story", label: fil ? "Kuwento" : "Story", icon: "calendar" },
           { href: "#building", label: fil ? "Gusali" : "Building", icon: "building" },
         ]}
-        watermark="MMCC"
         fil={fil}
       />
 

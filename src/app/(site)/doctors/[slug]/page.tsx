@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { Badge, Breadcrumb, Callout, ChipLink, DoctorPortrait, InfoRow, PageHero, type HeroFact } from "@/components/site/Blocks";
+import { DotField } from "@/components/site/Decor";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { CopyNumber } from "@/components/site/motion/CopyNumber";
 import { Magnetic } from "@/components/site/motion/Magnetic";
@@ -147,19 +148,19 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
         title={d.name}
         lead={
           <>
-            <p className="text-[clamp(1.125rem,1rem+0.5vw,1.375rem)] font-bold leading-snug text-blue">{title || specialty}</p>
+            <p className="text-[clamp(1.25rem,1.05rem+0.7vw,1.75rem)] font-bold leading-snug text-blue">{title || specialty}</p>
             <p className="mt-1">{d.credentials}</p>
           </>
         }
         media={
-          <div className="relative mx-auto w-full max-w-[25rem] rounded-[24px] bg-surface p-2 shadow-lift ring-1 ring-line">
+          <div className="relative mx-auto w-full max-w-[30rem] rounded-[24px] bg-surface p-2 shadow-lift ring-1 ring-line">
             <DoctorPortrait
               doctor={d}
               shape="arch"
               alt={portraitAlt}
               preload
               className="intro-photo aspect-[4/5]"
-              sizes="(min-width: 1248px) 25rem, (min-width: 1024px) 34vw, 1px"
+              sizes="(min-width: 1248px) 30rem, (min-width: 1024px) 34vw, 1px"
               position="50% 25%"
             />
           </div>
@@ -193,7 +194,8 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
       </PageHero>
 
       {/* ---------------- Body: chapters + consult card ---------------- */}
-      <div className="bg-surface">
+      <div className="relative isolate bg-surface">
+        <DotField />
         <div className="container-page grid items-start gap-12 section-pad-sm lg:grid-cols-12 lg:gap-12">
           <div className="grid min-w-0 gap-10 lg:col-span-8">
             <Chapter id="doc-about" index={idx()} kicker={fil ? "Tungkol" : "Profile"} title={fil ? `Tungkol kay ${d.name}` : `About ${d.name}`}>
@@ -394,7 +396,8 @@ export default async function DoctorProfilePage(props: PageProps<"/doctors/[slug
 
       {/* ---------------- Other doctors in the department ---------------- */}
       {others.length && dept ? (
-        <section aria-labelledby="doc-others-title" className="section-pad-sm overflow-x-clip border-t border-line bg-cloud">
+        <section aria-labelledby="doc-others-title" className="relative isolate section-pad-sm overflow-x-clip border-t border-line bg-cloud">
+          <DotField layout="b" />
           <div className="container-page">
             <SectionTitle
               id="doc-others-title"

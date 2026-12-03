@@ -1013,16 +1013,22 @@ body {
   }
 }
 
-/* Pegboard in dark mode (both dark selectors used above). */
+/* Pegboard in dark mode (both dark selectors used above) and on navy panels (.on-dark). */
 @media (prefers-color-scheme: dark) {
   html:not([data-site-theme="light"]) .site-root .pegboard {
     opacity: 0.22;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M24.5 18.5h7v6h6v7h-6v6h-7v-6h-6v-7h6z' fill='none' stroke='%237fd3ea' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
+.on-dark .pegboard,
 html[data-site-theme="dark"] .site-root .pegboard {
   opacity: 0.22;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M24.5 18.5h7v6h6v7h-6v6h-7v-6h-6v-7h6z' fill='none' stroke='%237fd3ea' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* A navy panel is lighter than the dark-mode page, so its crosses need more strength to show. */
+.site-root .on-dark .pegboard.pegboard {
+  opacity: 0.55;
 }
 
 /* Lift: shadow on hover/focus for every pointer; the -4px rise is motion (below). */
@@ -1308,6 +1314,44 @@ html[data-motion="static"] .morph-eq {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+/* Page banners (PageHero): a step larger than the display sizes used elsewhere. */
+@utility hero-title {
+  /* The cap keeps "under one roof" on one line in the 35.5rem copy column. */
+  font-size: clamp(2.625rem, 1.5rem + 4.2vw, 5.25rem);
+  line-height: 0.99;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* Profiles and articles: names and headlines run longer. */
+@utility hero-title-sm {
+  font-size: clamp(2.375rem, 1.5rem + 3.4vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@utility hero-lead {
+  font-size: clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem);
+  line-height: 1.5;
+  max-width: 54ch;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+/* Banner media grows into the empty side margin on wide screens, while the copy stays lined up
+   with the logo and the sections below. 78rem = container-page. */
+@utility hero-bleed-r {
+  @media (min-width: 1024px) {
+    margin-right: calc(-1 * clamp(0px, (100vw - 78rem) * 0.4, 12rem));
+  }
+}
+@utility hero-bleed-l {
+  @media (min-width: 1024px) {
+    margin-left: calc(-1 * clamp(0px, (100vw - 78rem) * 0.4, 12rem));
+  }
+}
 @utility title-card {
   font-size: clamp(1.375rem, 1.1rem + 0.6vw, 1.75rem);
   line-height: 1.15;
@@ -1441,6 +1485,15 @@ html[data-motion="static"] .morph-eq {
   background-size: 22px 22px;
   -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
   mask-image: radial-gradient(closest-side, #000, transparent);
+  opacity: var(--ds-dot, 1);
+  pointer-events: none;
+}
+/* Section version of dot-grid (DotField): slightly bigger dots that stay solid further out. */
+@utility dot-field {
+  background-image: radial-gradient(color-mix(in oklab, var(--color-sky) 70%, transparent) 1.5px, transparent 1.8px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
   opacity: var(--ds-dot, 1);
   pointer-events: none;
 }

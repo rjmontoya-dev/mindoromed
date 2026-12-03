@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 import { Callout, EmptyState, HeroPanel } from "./Blocks";
+import { DotField } from "./Decor";
 import { Icon } from "./Icon";
 import { EyebrowNum } from "./motion/SectionTitle";
 import { DoctorCard, type HmoLogo } from "./pages/doctors/DoctorCard";
@@ -214,91 +215,94 @@ export function DoctorDirectory({
       ) : null}
 
       {/* ---------- Results ---------- */}
-      <section id="doctor-results" aria-labelledby="doctor-results-title" className="container-page scroll-mt-28 pb-[clamp(4rem,8vw,6rem)] pt-[clamp(2.5rem,5vw,4rem)]">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <EyebrowNum index="01">{fil ? "Direktoryo" : "Directory"}</EyebrowNum>
-            <h2 id="doctor-results-title" ref={resultsRef} tabIndex={-1} className="title-card mt-2 text-ink focus-visible:outline-offset-4">
-              {filtered ? (fil ? "Mga tugmang doktor" : "Matching doctors") : fil ? "Lahat ng doktor" : "All doctors"}
-            </h2>
+      <div className="relative isolate">
+        <DotField />
+        <section id="doctor-results" aria-labelledby="doctor-results-title" className="container-page scroll-mt-28 pb-[clamp(4rem,8vw,6rem)] pt-[clamp(2.5rem,5vw,4rem)]">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0">
+              <EyebrowNum index="01">{fil ? "Direktoryo" : "Directory"}</EyebrowNum>
+              <h2 id="doctor-results-title" ref={resultsRef} tabIndex={-1} className="title-card mt-2 text-ink focus-visible:outline-offset-4">
+                {filtered ? (fil ? "Mga tugmang doktor" : "Matching doctors") : fil ? "Lahat ng doktor" : "All doctors"}
+              </h2>
+            </div>
+            <p className="text-lg font-bold tabular-nums text-ink" role="status" aria-live="polite" aria-atomic="true">
+              {list.length} {countWord}
+              {filtered ? <span className="font-semibold text-muted"> {fil ? "ang tugma" : "match"}</span> : null}
+            </p>
           </div>
-          <p className="text-lg font-bold tabular-nums text-ink" role="status" aria-live="polite" aria-atomic="true">
-            {list.length} {countWord}
-            {filtered ? <span className="font-semibold text-muted"> {fil ? "ang tugma" : "match"}</span> : null}
-          </p>
-        </div>
 
-        {filtered ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-[0.9375rem] font-semibold text-muted">{fil ? "Mga filter:" : "Filters:"}</span>
-            <ul className="flex flex-wrap gap-2">
-              {active.map((a) => (
-                <li key={a.key}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      a.clear();
-                      focusResults();
-                    }}
-                    className="chip gap-1.5 !bg-mist hover:!border-blue hover:!text-blue"
-                  >
-                    <span className="visually-hidden">{fil ? "Alisin ang filter:" : "Remove filter:"} </span>
-                    <span className="max-w-[16rem] truncate">{a.label}</span>
-                    <Icon name="x" size={16} className="shrink-0" />
-                  </button>
+          {filtered ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-[0.9375rem] font-semibold text-muted">{fil ? "Mga filter:" : "Filters:"}</span>
+              <ul className="flex flex-wrap gap-2">
+                {active.map((a) => (
+                  <li key={a.key}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        a.clear();
+                        focusResults();
+                      }}
+                      className="chip gap-1.5 !bg-mist hover:!border-blue hover:!text-blue"
+                    >
+                      <span className="visually-hidden">{fil ? "Alisin ang filter:" : "Remove filter:"} </span>
+                      <span className="max-w-[16rem] truncate">{a.label}</span>
+                      <Icon name="x" size={16} className="shrink-0" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => {
+                  clearFilters();
+                  focusResults();
+                }}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[0.9375rem] font-bold text-blue ${LINK_HOVER}`}
+              >
+                {fil ? "I-clear lahat" : "Clear all"}
+              </button>
+            </div>
+          ) : null}
+
+          {list.length ? (
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+              {list.map((d, i) => (
+                <li key={d.id} className="flex min-w-0">
+                  <DoctorCard doctor={d} fil={fil} department={deptNameOf(d.departmentId)} hmoLogos={hmoLogos} revealIndex={i} />
                 </li>
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={() => {
-                clearFilters();
-                focusResults();
-              }}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[0.9375rem] font-bold text-blue ${LINK_HOVER}`}
-            >
-              {fil ? "I-clear lahat" : "Clear all"}
-            </button>
-          </div>
-        ) : null}
-
-        {list.length ? (
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
-            {list.map((d, i) => (
-              <li key={d.id} className="flex min-w-0">
-                <DoctorCard doctor={d} fil={fil} department={deptNameOf(d.departmentId)} hmoLogos={hmoLogos} revealIndex={i} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            className="mt-8"
-            headingLevel={3}
-            icon="search"
-            title={fil ? "Walang doktor na tugma sa filter" : "No doctors match those filters"}
-            body={fil ? "Subukan ang ibang pangalan o espesyalidad, o i-clear ang mga filter." : "Try another name or specialty, or clear the filters."}
-            actions={
-              <>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => {
-                    clearFilters();
-                    focusResults();
-                  }}
-                >
-                  <Icon name="x" size={18} /> {fil ? "I-clear ang filter" : "Clear filters"}
-                </button>
-                {clinic ? (
-                  <a href={`tel:${clinic.tel}`} className="btn btn-ghost">
-                    <Icon name="phone" size={18} /> {fil ? "Tumawag sa clinic" : "Call the clinic"} <span className="tabular-nums">{clinic.display}</span>
-                  </a>
-                ) : null}
-              </>
-            }
-          />
-        )}
-      </section>
+          ) : (
+            <EmptyState
+              className="mt-8"
+              headingLevel={3}
+              icon="search"
+              title={fil ? "Walang doktor na tugma sa filter" : "No doctors match those filters"}
+              body={fil ? "Subukan ang ibang pangalan o espesyalidad, o i-clear ang mga filter." : "Try another name or specialty, or clear the filters."}
+              actions={
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      clearFilters();
+                      focusResults();
+                    }}
+                  >
+                    <Icon name="x" size={18} /> {fil ? "I-clear ang filter" : "Clear filters"}
+                  </button>
+                  {clinic ? (
+                    <a href={`tel:${clinic.tel}`} className="btn btn-ghost">
+                      <Icon name="phone" size={18} /> {fil ? "Tumawag sa clinic" : "Call the clinic"} <span className="tabular-nums">{clinic.display}</span>
+                    </a>
+                  ) : null}
+                </>
+              }
+            />
+          )}
+        </section>
+      </div>
     </>
   );
 }

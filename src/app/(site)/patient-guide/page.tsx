@@ -58,7 +58,6 @@ export default async function PatientGuidePage() {
         photoShape="notch"
         photoBadge={{ icon: "clipboard", title: fil ? "Hakbang-hakbang" : "Step by step", text: fil ? "Para panatag kayo pagdating" : "So you arrive prepared" }}
         jump={jump}
-        watermark={`01–${String(parts.length).padStart(2, "0")}`}
       >
         {hasSample ? (
           // One discreet note for the whole page instead of a tag on every section.

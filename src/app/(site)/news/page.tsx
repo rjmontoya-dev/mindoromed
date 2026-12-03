@@ -64,7 +64,6 @@ export default async function NewsPage(props: PageProps<"/news">) {
         accent={head.accent}
         lead={pt.lead}
         breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Balita" : "News" }]} />}
-        watermark="MMCC"
         fil={fil}
       />
 

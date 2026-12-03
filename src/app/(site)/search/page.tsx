@@ -4,6 +4,7 @@ import { getPageText } from "@/lib/pageTextServer";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumb, Callout, ChipLink, EmptyState, HeroPanel, ListRow, PageHero } from "@/components/site/Blocks";
+import { DotField } from "@/components/site/Decor";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { Highlight } from "@/components/site/pages/forms-search/highlight";
 import { readDb } from "@/lib/db";
@@ -99,7 +100,6 @@ export default async function SearchPage({ searchParams }: Props) {
         accent={head.accent}
         lead={pt.lead}
         breadcrumb={<Breadcrumb fil={fil} items={[{ label: fil ? "Paghahanap" : "Search" }]} />}
-        watermark="MMCC"
       />
 
       <HeroPanel label={fil ? "Paghahanap sa site" : "Site search"}>
@@ -148,109 +148,112 @@ export default async function SearchPage({ searchParams }: Props) {
         ) : null}
       </HeroPanel>
 
-      <div className="container-page pb-[clamp(3rem,6vw,5rem)] pt-10 md:pt-14">
-        {result ? (
-          <p role="status" className="text-[1.0625rem] font-bold text-ink">
-            {summary}
-          </p>
-        ) : null}
+      <div className="relative isolate">
+        <DotField />
+        <div className="container-page pb-[clamp(3rem,6vw,5rem)] pt-10 md:pt-14">
+          {result ? (
+            <p role="status" className="text-[1.0625rem] font-bold text-ink">
+              {summary}
+            </p>
+          ) : null}
 
-        {result && result.total === 0 ? (
-          <EmptyState
-            className="mt-8"
-            icon="search"
-            title={fil ? "Subukan ang ibang salita" : "Try different words"}
-            body={
-              <ul className="grid gap-2 text-left">
-                <li className="flex items-start gap-2"><Icon name="check" size={18} className="mt-1 shrink-0 text-blue" />{fil ? "Pangalan ng doktor o espesyalidad, hal. “pediatrician”." : "A doctor's name or specialty, such as “pediatrician”."}</li>
-                <li className="flex items-start gap-2"><Icon name="check" size={18} className="mt-1 shrink-0 text-blue" />{fil ? "Isang sakit o sintomas, hal. “lagnat” o “dengue”." : "A condition or symptom, such as “fever” or “dengue”."}</li>
-                <li className="flex items-start gap-2"><Icon name="check" size={18} className="mt-1 shrink-0 text-blue" />{fil ? "Isang serbisyo, hal. “laboratoryo” o “HMO”." : "A service, such as “laboratory” or “HMO”."}</li>
-              </ul>
-            }
-            actions={
-              <>
-                <Link href="/doctors" className="btn btn-primary group">
-                  {fil ? "Tingnan ang mga doktor" : "Browse doctors"} <Icon name="arrow" size={18} className="arrow-nudge" />
-                </Link>
-                <Link href="/conditions" className="btn btn-ghost">{fil ? "Mga sakit A–Z" : "Conditions A–Z"}</Link>
-              </>
-            }
-            chips={popular.map((p) => (
-              <ChipLink key={p.id} href={p.href} icon={p.icon}>
-                {p.title}
-              </ChipLink>
-            ))}
-          />
-        ) : null}
-
-        {groups.length ? (
-          <div className="mt-8 grid gap-12 md:mt-10 md:gap-14">
-            {groups.map((g) => {
-              const rows = type ? g.results : g.results.slice(0, PREVIEW);
-              const more = g.results.length - rows.length;
-              return (
-                <section key={g.type} aria-labelledby={`results-${g.type}`} className="scroll-mt-28">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <IconTile name={TYPE_ICON[g.type]} size="sm" tone="solid" />
-                    <h2 id={`results-${g.type}`} className="text-[1.5rem] font-extrabold leading-tight tracking-[-0.02em] text-ink md:text-[1.75rem]">
-                      {g.label}
-                    </h2>
-                    <span className="rounded-full bg-mist px-2.5 py-0.5 text-sm font-bold tabular-nums text-blue ring-1 ring-inset ring-line">
-                      {g.results.length}
-                      <span className="sr-only"> {fil ? "resulta" : g.results.length === 1 ? "result" : "results"}</span>
-                    </span>
-                    {more > 0 ? (
-                      <Link
-                        href={`/search?q=${enc}&type=${g.type}`}
-                        className={`group ml-auto inline-flex min-h-11 items-center gap-1.5 font-bold text-blue ${LINK_HOVER}`}
-                      >
-                        {fil ? `Tingnan lahat (${g.results.length})` : `See all ${g.results.length}`}
-                        <span className="sr-only"> {g.label}</span>
-                        <Icon name="arrow" size={16} className="arrow-nudge" />
-                      </Link>
-                    ) : null}
-                  </div>
-                  {/* One discreet line per group when its records are still placeholders. */}
-                  {g.note ? <Callout tone="sample" className="mt-2">{g.note}</Callout> : null}
-                  <ul className="mt-5 grid gap-3 md:grid-cols-2">
-                    {rows.map((r) => (
-                      <ResultRow key={r.id} r={r} q={q} />
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {!result ? (
-          <section aria-labelledby="popular-searches">
-            <h2 id="popular-searches" className="eyebrow-num">
-              <span>{fil ? "Madalas hanapin" : "Popular searches"}</span>
-            </h2>
-            <ul className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {popular.map((p) => (
-                <ResultRow key={p.id} r={p} q="" />
+          {result && result.total === 0 ? (
+            <EmptyState
+              className="mt-8"
+              icon="search"
+              title={fil ? "Subukan ang ibang salita" : "Try different words"}
+              body={
+                <ul className="grid gap-2 text-left">
+                  <li className="flex items-start gap-2"><Icon name="check" size={18} className="mt-1 shrink-0 text-blue" />{fil ? "Pangalan ng doktor o espesyalidad, hal. “pediatrician”." : "A doctor's name or specialty, such as “pediatrician”."}</li>
+                  <li className="flex items-start gap-2"><Icon name="check" size={18} className="mt-1 shrink-0 text-blue" />{fil ? "Isang sakit o sintomas, hal. “lagnat” o “dengue”." : "A condition or symptom, such as “fever” or “dengue”."}</li>
+                  <li className="flex items-start gap-2"><Icon name="check" size={18} className="mt-1 shrink-0 text-blue" />{fil ? "Isang serbisyo, hal. “laboratoryo” o “HMO”." : "A service, such as “laboratory” or “HMO”."}</li>
+                </ul>
+              }
+              actions={
+                <>
+                  <Link href="/doctors" className="btn btn-primary group">
+                    {fil ? "Tingnan ang mga doktor" : "Browse doctors"} <Icon name="arrow" size={18} className="arrow-nudge" />
+                  </Link>
+                  <Link href="/conditions" className="btn btn-ghost">{fil ? "Mga sakit A–Z" : "Conditions A–Z"}</Link>
+                </>
+              }
+              chips={popular.map((p) => (
+                <ChipLink key={p.id} href={p.href} icon={p.icon}>
+                  {p.title}
+                </ChipLink>
               ))}
-            </ul>
-          </section>
-        ) : null}
+            />
+          ) : null}
 
-        <Callout
-          tone="er"
-          size="sm"
-          className="mt-14"
-          title={fil ? "Emergency? Huwag nang maghanap." : "Emergency? Don't search."}
-          action={
-            <a href={`tel:${er.tel}`} className="btn btn-er !min-h-11 w-full sm:w-auto">
-              <Icon name="phone" size={18} />
-              <span>{fil ? "Tumawag sa ER" : "Call ER"}</span>
-              <span className="tabular-nums">{er.display}</span>
-            </a>
-          }
-        >
-          {fil ? "Tumawag sa ER o pumunta agad. Bukas 24 oras." : "Call the ER or come straight in. Open 24 hours."}
-        </Callout>
+          {groups.length ? (
+            <div className="mt-8 grid gap-12 md:mt-10 md:gap-14">
+              {groups.map((g) => {
+                const rows = type ? g.results : g.results.slice(0, PREVIEW);
+                const more = g.results.length - rows.length;
+                return (
+                  <section key={g.type} aria-labelledby={`results-${g.type}`} className="scroll-mt-28">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <IconTile name={TYPE_ICON[g.type]} size="sm" tone="solid" />
+                      <h2 id={`results-${g.type}`} className="text-[1.5rem] font-extrabold leading-tight tracking-[-0.02em] text-ink md:text-[1.75rem]">
+                        {g.label}
+                      </h2>
+                      <span className="rounded-full bg-mist px-2.5 py-0.5 text-sm font-bold tabular-nums text-blue ring-1 ring-inset ring-line">
+                        {g.results.length}
+                        <span className="sr-only"> {fil ? "resulta" : g.results.length === 1 ? "result" : "results"}</span>
+                      </span>
+                      {more > 0 ? (
+                        <Link
+                          href={`/search?q=${enc}&type=${g.type}`}
+                          className={`group ml-auto inline-flex min-h-11 items-center gap-1.5 font-bold text-blue ${LINK_HOVER}`}
+                        >
+                          {fil ? `Tingnan lahat (${g.results.length})` : `See all ${g.results.length}`}
+                          <span className="sr-only"> {g.label}</span>
+                          <Icon name="arrow" size={16} className="arrow-nudge" />
+                        </Link>
+                      ) : null}
+                    </div>
+                    {/* One discreet line per group when its records are still placeholders. */}
+                    {g.note ? <Callout tone="sample" className="mt-2">{g.note}</Callout> : null}
+                    <ul className="mt-5 grid gap-3 md:grid-cols-2">
+                      {rows.map((r) => (
+                        <ResultRow key={r.id} r={r} q={q} />
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {!result ? (
+            <section aria-labelledby="popular-searches">
+              <h2 id="popular-searches" className="eyebrow-num">
+                <span>{fil ? "Madalas hanapin" : "Popular searches"}</span>
+              </h2>
+              <ul className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {popular.map((p) => (
+                  <ResultRow key={p.id} r={p} q="" />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <Callout
+            tone="er"
+            size="sm"
+            className="mt-14"
+            title={fil ? "Emergency? Huwag nang maghanap." : "Emergency? Don't search."}
+            action={
+              <a href={`tel:${er.tel}`} className="btn btn-er !min-h-11 w-full sm:w-auto">
+                <Icon name="phone" size={18} />
+                <span>{fil ? "Tumawag sa ER" : "Call ER"}</span>
+                <span className="tabular-nums">{er.display}</span>
+              </a>
+            }
+          >
+            {fil ? "Tumawag sa ER o pumunta agad. Bukas 24 oras." : "Call the ER or come straight in. Open 24 hours."}
+          </Callout>
+        </div>
       </div>
     </>
   );

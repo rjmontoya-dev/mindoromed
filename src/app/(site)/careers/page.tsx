@@ -74,7 +74,6 @@ export default async function CareersPage() {
             </a>
           </>
         }
-        watermark="MMCC"
         fil={fil}
       />
 

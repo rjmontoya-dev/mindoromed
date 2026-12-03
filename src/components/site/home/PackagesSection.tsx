@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { sectionText } from "@/lib/pageText";
 import { SampleNote } from "@/components/site/Blocks";
+import { DotField } from "@/components/site/Decor";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { SectionTitle } from "@/components/site/motion/SectionTitle";
 import type { Dict } from "@/lib/i18n";
@@ -16,7 +17,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export function PackagesSection({ fil, t, packages, clinic, pt }: { fil: boolean; t: Dict; packages: HealthPackage[]; clinic: Phone; pt: Record<string, string> }) {
   return (
-    <section aria-labelledby="home-packages" className="surface-soft section-pad">
+    <section aria-labelledby="home-packages" className="surface-soft relative isolate section-pad">
+      <DotField layout="b" />
       <div className="container-page">
         <SectionTitle
           id="home-packages"

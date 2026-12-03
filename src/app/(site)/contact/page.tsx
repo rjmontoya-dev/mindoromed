@@ -53,7 +53,7 @@ export default async function ContactPage() {
             photo={img.hero}
             shape="notch"
             aspect="aspect-[4/5]"
-            sizes="(min-width: 1248px) 28rem, 38vw"
+            sizes="(min-width: 1248px) 34rem, 38vw"
             eager
             badge={{ icon: "pin", title: <span lang={lm.en ? "en" : undefined}>{lm.text}</span>, text: "Masipit, Calapan City" }}
             className="hidden lg:block"

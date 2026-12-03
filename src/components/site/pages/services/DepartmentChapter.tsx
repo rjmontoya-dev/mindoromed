@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChipLink, DoctorPortrait, KeyFacts, MediaFrame, type FrameShape } from "@/components/site/Blocks";
+import { DotField } from "@/components/site/Decor";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { SectionTitle } from "@/components/site/motion/SectionTitle";
 import type { Condition } from "@/lib/conditions";
@@ -57,6 +58,8 @@ export function DepartmentChapter({
         dark ? "navy-band on-dark" : tone === "cloud" ? "border-y border-line bg-cloud" : "bg-surface"
       }`}
     >
+      {/* Dots stay clear of the big number at the top. */}
+      {dark ? null : <DotField layout={flip ? "b" : "a"} />}
       <span
         aria-hidden="true"
         className={`outline-word absolute top-6 -z-10 max-md:hidden ${dark ? "opacity-60" : ""} ${flip ? "right-[-0.04em]" : "left-[-0.04em]"}`}

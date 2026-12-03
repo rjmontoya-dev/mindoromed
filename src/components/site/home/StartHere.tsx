@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { DotField } from "@/components/site/Decor";
 import { sectionText } from "@/lib/pageText";
 import Link from "next/link";
 import { Icon, IconTile } from "@/components/site/Icon";
@@ -100,9 +101,10 @@ export function StartHere({
   ];
 
   return (
-    <section aria-labelledby="home-start" className="relative z-10 -mt-20 lg:-mt-24">
+    <section aria-labelledby="home-start" className="relative z-10 pt-10 md:pt-14">
       <div className="container-page">
-        <div className="ring-grad rounded-panel p-5 shadow-float sm:p-7 md:p-9">
+        <div className="ring-grad relative isolate rounded-panel p-5 shadow-float sm:p-7 md:p-9">
+          <DotField layout="b" />
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <div className="min-w-0">
               <p className="eyebrow-num">{start.kicker}</p>

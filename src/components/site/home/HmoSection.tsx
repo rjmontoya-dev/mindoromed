@@ -1,4 +1,5 @@
 import { HmoPartners } from "@/components/site/HmoPartners";
+import { DotField } from "@/components/site/Decor";
 import { sectionText } from "@/lib/pageText";
 import { SectionTitle } from "@/components/site/motion/SectionTitle";
 import type { Dict } from "@/lib/i18n";
@@ -11,7 +12,8 @@ import type { HmoPartner, Phone } from "@/lib/types";
  */
 export function HmoSection({ fil, hmo, er, pt }: { fil: boolean; t: Dict; hmo: HmoPartner[]; er: Phone; pt: Record<string, string> }) {
   return (
-    <section id="hmo-partners" aria-labelledby="home-hmo" className="bg-mesh scroll-mt-28 border-y border-line pt-12 pb-16 md:pt-14 md:pb-24">
+    <section id="hmo-partners" aria-labelledby="home-hmo" className="bg-mesh relative isolate scroll-mt-28 border-y border-line pt-12 pb-16 md:pt-14 md:pb-24">
+      <DotField />
       <div className="container-page">
         <SectionTitle
           id="home-hmo"

@@ -37,7 +37,6 @@ export default async function FeedbackPage() {
       accentStyle="serif-mark"
       lead={pt.lead}
       breadcrumb={<Breadcrumb fil={fil} items={[{ label: "Feedback" }]} />}
-      watermark="MMCC"
       media={
         <div className="grid gap-5">
           <ErNotice fil={fil} tel={info.tel} display={info.display} title={fil ? "Emergency? Huwag maghintay ng sagot dito." : "Emergency? Don't wait for a reply here."} />

@@ -94,7 +94,6 @@ export default async function ConditionsPage(props: { searchParams: Promise<Reco
             ))}
           </ul>
         }
-        watermark="A–Z"
         fil={fil}
       />
 

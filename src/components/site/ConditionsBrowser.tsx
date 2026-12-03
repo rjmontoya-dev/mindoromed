@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon, IconTile } from "./Icon";
+import { DotField } from "./Decor";
 import { EyebrowNum } from "./motion/SectionTitle";
 import { ConditionCard } from "./pages/conditions/ConditionCard";
 import { CATEGORY_ICON, LETTERS, letterOf, norm, type ConditionDept } from "./pages/conditions/shared";
@@ -130,7 +131,8 @@ export function ConditionsBrowser({
   const countText = (n: number) => (fil ? `${n} kondisyon` : `${n} ${n === 1 ? "condition" : "conditions"}`);
 
   return (
-    <section id="conditions-list" aria-labelledby={`${uid}-title`} className="relative scroll-mt-28 pb-[clamp(3.5rem,7vw,6rem)] lg:scroll-mt-32">
+    <section id="conditions-list" aria-labelledby={`${uid}-title`} className="relative isolate flow-root scroll-mt-28 pb-[clamp(3.5rem,7vw,6rem)] lg:scroll-mt-32">
+      <DotField />
       {/* Search panel: glass card overlapping the bottom of the hero. */}
       <div className="container-page relative z-10 -mt-16 md:-mt-20">
         <form
