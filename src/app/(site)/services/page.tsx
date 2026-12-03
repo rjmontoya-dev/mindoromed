@@ -45,7 +45,7 @@ export default async function ServicesPage() {
         lead={pt.lead}
         photo={img.hero}
         photoShape="arch"
-        photoBadge={{ icon: "microscope", title: fil ? "Laboratoryo at botika" : "Laboratory and pharmacy", text: fil ? "Bukas 24 oras" : "Open 24 hours" }}
+        photoBadge={{ icon: "shield", title: fil ? "HMO at PhilHealth" : "HMO and PhilHealth", text: fil ? "Dalhin ang card at valid ID" : "Bring your card and a valid ID" }}
         actions={
           <>
             <Magnetic>
@@ -60,7 +60,6 @@ export default async function ServicesPage() {
         }
         jump={jump}
         jumpLabel={fil ? "Mga serbisyo sa pahinang ito" : "Services on this page"}
-        watermark="24/7"
         fil={fil}
       />
 

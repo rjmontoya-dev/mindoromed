@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { parseHeadline } from "@/lib/pageText";
 import { getPageImages, getPageText } from "@/lib/pageTextServer";
-import Link from "next/link";
 import { Breadcrumb, Callout, PageHero, Section, type JumpLink, type SectionTone } from "@/components/site/Blocks";
 import { Icon } from "@/components/site/Icon";
 import { AdmissionChapter, BillingChapter, BringChapter, DefaultChapter, HmoChapter, VisitingChapter } from "@/components/site/pages/guide-contact/GuideChapters";
@@ -14,7 +13,6 @@ export function generateMetadata(): Promise<Metadata> {
   return langMetadata({ title: "Patient guide" }, { title: "Gabay sa pasyente" });
 }
 
-/** Light tones alternate; the HMO part is the page's one navy chapter. */
 /** Eyebrow labels per part ([EN, FIL]); the number comes from the position. */
 const KICKER: Record<string, [string, string]> = {
   admission: ["Arriving", "Pagdating"],
@@ -25,7 +23,8 @@ const KICKER: Record<string, [string, string]> = {
   default: ["Guide", "Gabay"],
 };
 
-const toneFor =(slug: string, i: number): SectionTone => (slug === "hmo" ? "navy" : i % 2 === 0 ? "surface" : "cloud");
+/** Light tones alternate; the HMO part is the page's one navy chapter. */
+const toneFor = (slug: string, i: number): SectionTone => (slug === "hmo" ? "navy" : i % 2 === 0 ? "surface" : "cloud");
 
 export default async function PatientGuidePage() {
   const fil = (await getLang()) === "fil";
@@ -36,7 +35,9 @@ export default async function PatientGuidePage() {
   const db = readDb();
   const er = mainPhone(db.settings.phones);
   const hasSample = db.guide.some((g) => g.sample);
-  const parts: LocalGuide[] = db.guide.map((g) => localGuide(g, fil));
+  // Visiting hours come first, before the arriving steps; the rest keep the order they are stored in.
+  const visitingFirst = [...db.guide.filter((g) => g.slug === "visiting-hours"), ...db.guide.filter((g) => g.slug !== "visiting-hours")];
+  const parts: LocalGuide[] = visitingFirst.map((g) => localGuide(g, fil));
   const hasHmo = parts.some((g) => g.slug === "hmo");
 
   const jump: JumpLink[] = parts.map((g) => ({ href: `#${g.slug}` as const, label: g.title.text, icon: g.icon }));
@@ -89,17 +90,12 @@ export default async function PatientGuidePage() {
                   <Icon name="card" size={18} /> {fil ? "May HMO? Tingnan ang proseso" : "Using an HMO? See the process"}
                   <Icon name="arrow" size={18} className="arrow-nudge" />
                 </a>
-              ) : g.slug === "visiting-hours" ? (
-                <Link href="/contact#hours" className="btn btn-ghost group">
-                  <Icon name="clock" size={18} /> {fil ? "Iba pang oras ng ospital" : "Other hospital hours"}
-                  <Icon name="arrow" size={18} className="arrow-nudge" />
-                </Link>
               ) : undefined
             }
             className={tone === "navy" ? "" : i > 0 && toneFor(parts[i - 1].slug, i - 1) === tone ? "border-t border-line" : ""}
           >
             {g.slug === "admission" ? (
-              <AdmissionChapter g={g} fil={fil} er={er} photo={img.admission} />
+              <AdmissionChapter g={g} photo={img.admission} />
             ) : g.slug === "what-to-bring" ? (
               <BringChapter g={g} fil={fil} />
             ) : g.slug === "billing" ? (

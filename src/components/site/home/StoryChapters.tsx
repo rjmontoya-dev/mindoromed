@@ -76,12 +76,13 @@ export function StoryChapters({ fil, t, er, clinic, departments, cacFact, accred
     1: (
       <Chapter n={1} label={ch(1).kicker} title={ch(1).title} accent={ch(1).accent}>
         <p className={BODY}>{t.hero.erBody}</p>
-        <p className="mt-4 text-[clamp(2rem,1.2rem_+_2.4vw,3rem)] font-extrabold leading-none tabular-nums text-white">{er.display}</p>
+        <a href={`tel:${er.tel}`} className="mt-4 block w-fit text-[clamp(2rem,1.2rem_+_2.4vw,3rem)] font-extrabold leading-none tabular-nums text-white hover:text-aqua">
+          {er.display}
+        </a>
         <div className={ACTIONS}>
-          {/* Call ER: never magnetic, never animated. White ring gives the red edge contrast on navy. */}
-          <a href={`tel:${er.tel}`} className={`btn btn-er ring-2 ring-white ${BTN_WRAP}`}>
-            <Icon name="phone" size={18} /> {t.callEr}
-          </a>
+          <Link href="/doctors" className={`btn btn-amber ${BTN_WRAP}`}>
+            <Icon name="stethoscope" size={18} /> {t.findDoctor}
+          </Link>
           <TourButton stop={1} className={`btn btn-glass ${GLASS_PLUS} ${BTN_WRAP}`}>
             <CubeIcon size={18} /> {fil ? "Tingnan ang pasukan ng ER sa 3D tour" : "See the ER entrance in the 3D tour"}
           </TourButton>

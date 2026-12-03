@@ -22,7 +22,7 @@ export const LIGHT = {
   blue: "#176685", ring: "#176685", blueText: "#176685", field: "#6A8896", line: "#D3E7EE",
   er: "#C42B34", erText: "#B0242D", okText: "#0A6B52", mint: "#19C39C",
   erSoft: "#FDECEE", mintSoft: "#E2F8F1",
-  onPrimary: "#FFFFFF", amberText: "#8A5300",
+  onPrimary: "#FFFFFF", amberText: "#F6AD18",
 };
 export const DARK = {
   page: "#061A26", surface: "#0B2534", surface2: "#0F2F42",
@@ -156,7 +156,7 @@ const fixed = [
   ["#082F45", "#FFF6E4", 7, "Amber-soft: ink"],
   ["#35566A", "#FFF6E4", 4.5, "Amber-soft: muted body"],
   ["#176685", "#FFF6E4", 4.5, "Amber-soft: blue eyebrow / CTA"],
-  ["#8A5300", "#FFF6E4", 4.5, "Amber-soft: gold-deep icon and badge text"],
+  ["#F6AD18", "#FFF6E4", 4.5, "Amber-soft: gold-deep icon and badge text"],
   ["#EAF6FA", "#3A2A0C", 7, "Amber-soft (dark): ink"],
   ["#BCD3DD", "#3A2A0C", 4.5, "Amber-soft (dark): muted"],
   ["#7FD3EA", "#3A2A0C", 4.5, "Amber-soft (dark): blue"],

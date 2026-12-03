@@ -122,8 +122,8 @@ export const PAGE_TEXT: PageTextPage[] = [
         key: "line3",
         label: "Headline, line 3 (yellow)",
         group: BANNER,
-        en: "open 24 hours.",
-        fil: "bukas 24 oras.",
+        en: "for your family.",
+        fil: "para sa pamilya.",
       },
       {
         key: "line3alt",
@@ -385,16 +385,6 @@ export const PAGE_TEXT: PageTextPage[] = [
         "Short guides to common conditions: the signs to watch for, when to go to the ER right away, the tests and treatments involved, and where to get care at MMCC.",
         "Maikling gabay sa mga karaniwang sakit: mga sintomas, kailan dapat pumunta agad sa ER, mga pagsusuri at gamutan, at kung saan magpapatingin sa MMCC.",
       ),
-      ...section(
-        "about-guides",
-        "About these guides",
-        ["About these guides", "Tungkol sa mga gabay na ito"],
-        ["Information, *not a diagnosis*", "Impormasyon, *hindi diagnosis*"],
-        [
-          "Each guide is general information only and does not replace a consultation. Talk to a doctor about your situation.",
-          "Pangkalahatang impormasyon lamang ang bawat gabay at hindi pamalit sa pagpapatingin. Kausapin ang doktor tungkol sa inyong sitwasyon.",
-        ],
-      ),
     ],
   },
   {
@@ -492,21 +482,6 @@ export const PAGE_TEXT: PageTextPage[] = [
         "How to get here",
         ["Find us", "Paano kami puntahan"],
         ["How to get *here*", "Paano pumunta *rito*"],
-      ),
-      ...section(
-        "hours",
-        "Hours",
-        ["Hours", "Oras"],
-        ["When we *are open*", "Kailan kami *bukas*"],
-      ),
-      ...section(
-        "hmo-partners",
-        "HMO and PhilHealth",
-        ["HMO · PhilHealth", "HMO · PhilHealth"],
-        [
-          "Accepted HMOs and *PhilHealth*",
-          "Mga tinatanggap na HMO at *PhilHealth*",
-        ],
       ),
     ],
   },

@@ -41,12 +41,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero lang={lang} t={t} text={pt} photo={img.hero} er={er} />
+      <Hero lang={lang} t={t} text={pt} photo={img.hero} />
       <StartHere
         fil={fil}
         t={t}
         er={er}
         clinic={clinic}
+        departments={db.departments}
         payerOptions={payerOptions}
         level2={level2}
         pt={pt}
@@ -65,7 +66,7 @@ export default async function HomePage() {
       />
       <HmoSection fil={fil} t={t} hmo={db.hmo} er={er} pt={pt} />
       <PackagesSection fil={fil} t={t} packages={db.packages} clinic={clinic} pt={pt} />
-      <VisitSlab fil={fil} t={t} er={er} address={s.address} landmark={s.landmark} mapQuery={s.mapQuery} pt={pt} />
+      <VisitSlab fil={fil} t={t} address={s.address} mapQuery={s.mapQuery} pt={pt} />
     </>
   );
 }

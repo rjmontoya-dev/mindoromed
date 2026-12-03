@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import { Callout, MediaFrame, Steps, type StepItem } from "@/components/site/Blocks";
+import { MediaFrame, Steps, type StepItem } from "@/components/site/Blocks";
 import { HmoPartners } from "@/components/site/HmoPartners";
-import { Icon, IconTile } from "@/components/site/Icon";
+import { IconTile } from "@/components/site/Icon";
 import { type Photo } from "@/lib/media";
 import type { HmoPartner, Phone } from "@/lib/types";
 import { STEP_ICONS, firstSentence, langOf, type LocalGuide } from "./guideFil";
@@ -19,15 +19,15 @@ function stepItems(g: LocalGuide, withIcons: boolean): StepItem[] {
   }));
 }
 
-/** 01 Admission: scroll-filled step rail + a photo with the "come straight to the ER" note beside it. */
-export function AdmissionChapter({ g, fil, er, photo }: { g: LocalGuide; fil: boolean; er: Phone; photo: Photo }) {
+/** Admission: scroll-filled step rail + a photo beside it. */
+export function AdmissionChapter({ g, photo }: { g: LocalGuide; photo: Photo }) {
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
       <div className="min-w-0 lg:col-span-7">
         <Steps items={stepItems(g, false)} variant="rail" />
       </div>
       <div className="min-w-0 lg:col-span-5">
-        <div className="grid gap-5 lg:sticky lg:top-40">
+        <div className="lg:sticky lg:top-40">
           <MediaFrame
             photo={photo}
             shape="squircle"
@@ -39,21 +39,6 @@ export function AdmissionChapter({ g, fil, er, photo }: { g: LocalGuide; fil: bo
             decor={["grid"]}
             parallax
           />
-          <Callout
-            tone="er"
-            size="sm"
-            className="lg:!flex-col lg:!items-start"
-            title={fil ? "Emergency ba?" : "Coming in an emergency?"}
-            action={
-              <a href={`tel:${er.tel}`} className="btn btn-er">
-                <Icon name="phone" size={18} />
-                <span className="tabular-nums">{er.display}</span>
-                <span className="sr-only"> {fil ? "(tumawag sa ER)" : "(call the ER)"}</span>
-              </a>
-            }
-          >
-            {fil ? "Dumiretso sa emergency room. Bukas ito nang 24 oras." : "Go straight to the emergency room. It is open 24 hours."}
-          </Callout>
         </div>
       </div>
     </div>
@@ -91,7 +76,7 @@ function splitItems(text: string, fil: boolean): string[] {
     .map((x) => x.charAt(0).toUpperCase() + x.slice(1));
 }
 
-/** 02 What to bring: a tick-as-you-pack checklist (one row per item) and a "leave at home" panel. */
+/** What to bring: a tick-as-you-pack checklist (one row per item) and a "leave at home" panel. */
 export function BringChapter({ g, fil }: { g: LocalGuide; fil: boolean }) {
   const toGroup = (s: LocalGuide["steps"][number], gi: number, leave: boolean): PackGroup => ({
     title: s.title.text,
@@ -109,12 +94,12 @@ export function BringChapter({ g, fil }: { g: LocalGuide; fil: boolean }) {
   return <PackingChecklist groups={groups} leave={leave} fil={fil} />;
 }
 
-/** 03 Billing: numbered cards in a row with a connector (rail on phones). */
+/** Billing: numbered cards in a row with a connector (rail on phones). */
 export function BillingChapter({ g }: { g: LocalGuide }) {
   return <Steps items={stepItems(g, true)} variant="cards" />;
 }
 
-/** 04 HMO (navy chapter): step rail on navy + the accepted-payer wall on a solid panel (logos stay on white). */
+/** HMO (navy chapter): step rail on navy + the accepted-payer wall on a solid panel (logos stay on white). */
 export function HmoChapter({ g, fil, hmo, phone }: { g: LocalGuide; fil: boolean; hmo: HmoPartner[]; phone: Phone }) {
   return (
     <div className="grid gap-12 lg:gap-16">
@@ -135,7 +120,7 @@ export function HmoChapter({ g, fil, hmo, phone }: { g: LocalGuide; fil: boolean
   );
 }
 
-/** 05 Visiting hours: time cards; the first sentence (the hours) leads, the rule follows. */
+/** Visiting hours: time cards; the first sentence (the hours) leads, the rule follows. */
 export function VisitingChapter({ g }: { g: LocalGuide }) {
   const icons = STEP_ICONS[g.slug] ?? [];
   return (

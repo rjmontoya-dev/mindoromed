@@ -3,13 +3,11 @@ import { parseHeadline, sectionText } from "@/lib/pageText";
 import { getPageImages, getPageText } from "@/lib/pageTextServer";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Breadcrumb, Callout, ListRow, MediaFrame, PageHero, Section, StatTile, Steps, type JumpLink } from "@/components/site/Blocks";
-import { HmoPartners } from "@/components/site/HmoPartners";
+import { Breadcrumb, ListRow, MediaFrame, PageHero, Section, Steps, type JumpLink } from "@/components/site/Blocks";
 import { Icon, IconTile } from "@/components/site/Icon";
 import { CopyNumber } from "@/components/site/motion/CopyNumber";
 import { Magnetic } from "@/components/site/motion/Magnetic";
 import { DirectionsLink, ErLineCard, MapCard, PhoneRow } from "@/components/site/pages/guide-contact/ContactBits";
-import { langOf, tr } from "@/components/site/pages/guide-contact/guideFil";
 import { readDb } from "@/lib/db";
 import { localLandmark } from "@/lib/landmark";
 import { getLang } from "@/lib/lang";
@@ -27,19 +25,16 @@ export default async function ContactPage() {
   const pt = getPageText("contact", fil ? "fil" : "en");
   const img = getPageImages("contact", fil ? "fil" : "en");
   const head = parseHeadline(pt.title);
-  const { settings: s, hmo } = readDb();
+  const { settings: s } = readDb();
   const lm = localLandmark(s.landmark, fil);
   const er = mainPhone(s.phones);
   const clinicLine = clinicPhone(s.phones);
   const clinic = clinicLine.tel !== er.tel ? clinicLine : null;
   const others = s.phones.filter((p) => p.tel !== er.tel && p.tel !== clinic?.tel);
-  const visiting = tr(s.visitingHours, fil);
 
   const jump: JumpLink[] = [
     { href: "#contact-ways", label: fil ? "Tumawag" : "Call", icon: "phone" },
     { href: "#directions", label: fil ? "Direksyon" : "Directions", icon: "route" },
-    { href: "#hours", label: fil ? "Oras" : "Hours", icon: "clock" },
-    { href: "#hmo-partners", label: "HMO", icon: "card" },
   ];
 
   return (
@@ -180,53 +175,6 @@ export default async function ContactPage() {
             <MapCard query={s.mapQuery} address={s.address} fil={fil} photo={img.map} sizes="(min-width: 1248px) 42rem, (min-width: 1024px) 55vw, 100vw" className="lg:min-h-[30rem]" />
           </div>
         </div>
-      </Section>
-
-      <Section
-        id="hours"
-        {...sectionText(pt, "hours")}
-        tone="surface"
-        index="03"
-        className="border-t border-line"
-      >
-        <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
-          <StatTile
-            value={24}
-            icon="clock"
-            tone="navy"
-            label={fil ? "Oras bawat araw: emergency room, laboratoryo at botika" : "Hours a day: emergency room, laboratory and pharmacy"}
-            className="lg:col-span-5"
-          />
-          <div className="reveal pop flex min-w-0 flex-col rounded-feature border border-line bg-surface p-6 shadow-soft md:p-7 lg:col-span-7" style={{ "--reveal-delay": "80ms" } as CSSProperties}>
-            <div className="flex items-center gap-4">
-              <IconTile name="users" size="lg" />
-              <h3 className="title-card text-ink">{fil ? "Oras ng dalaw" : "Visiting hours"}</h3>
-            </div>
-            <p lang={langOf(visiting)} className="mt-5 text-lg font-semibold leading-relaxed text-ink">
-              {visiting.text}
-            </p>
-            {/* The page's one sample note: visiting hours are seed text, not yet confirmed. */}
-            <Callout tone="sample" className="mt-3">
-              {fil ? "Halimbawa pa lamang ang oras ng dalaw at kukumpirmahin ng MMCC." : "Visiting hours are sample content, to be confirmed by MMCC."}
-            </Callout>
-            <div className="mt-auto pt-6">
-              <Link href="/patient-guide#visiting-hours" className={`group inline-flex min-h-11 items-center gap-1.5 font-bold text-blue ${LINK_HOVER}`}>
-                {fil ? "ICU, bantay at mga bata: tingnan ang gabay" : "ICU, watchers and children: see the guide"}
-                <Icon name="arrow" size={16} className="arrow-nudge" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      <Section
-        id="hmo-partners"
-        {...sectionText(pt, "hmo-partners")}
-        tone="soft"
-        index="04"
-        className="border-t border-line"
-      >
-        <HmoPartners hmo={hmo} fil={fil} phone={er} />
       </Section>
     </>
   );

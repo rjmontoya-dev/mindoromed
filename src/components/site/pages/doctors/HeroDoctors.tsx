@@ -41,7 +41,7 @@ export function HeroDoctors({ fil, left, right }: { fil: boolean; left: Photo; r
 
       <Label icon="stethoscope" text={fil ? "Mga espesyalista" : "Specialist doctors"} className="left-[-6%] top-[54%]" />
       <Label icon="card" text={fil ? "Tumatanggap ng HMO" : "HMO accepted"} className="right-[-6%] top-[64%]" />
-      <Label icon="clock" text={fil ? "ER bukas 24/7" : "ER open 24/7"} className="bottom-[7%] left-[26%]" />
+      <Label icon="calendar" text={fil ? "Appointment online" : "Online appointments"} className="bottom-[7%] left-[26%]" />
     </div>
   );
 }

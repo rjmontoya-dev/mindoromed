@@ -9,27 +9,24 @@ import { PointerTilt } from "@/components/site/motion/PointerTilt";
 import { tightPunct } from "@/components/site/motion/punct";
 import type { Dict, Lang } from "@/lib/i18n";
 import { type Photo } from "@/lib/media";
-import { ArrowLink } from "@/components/site/Links";
-import type { Phone } from "@/lib/types";
 
 /** Inline delay for the kit's hero intro classes (`--d`). */
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` }) as CSSProperties;
 
 /**
- * Home hero (spec 7.0). Who and where at a glance, Call ER in the first viewport.
+ * Home hero (spec 7.0). Who and where at a glance, with the two things most
+ * visitors come for: request an appointment and find a doctor.
  *
  * Motion comes only from the motion kit: CSS intro classes that play from first paint
  * (finished by about 1.3 s, no preloader, interactive from frame 1), one rotator pass,
  * one sheen pass, the pointer tilt on the photo stage (mouse, ≥1024px) and a magnetic
  * "Find a doctor". Under reduced/static motion everything shows its final state.
  *
- * The Call ER button is never faded, delayed, magnetic or tilted (`intro-er` is a 6px
- * rise only). Text never sits on the photo: the info cards are solid and, on phones and
+ * The ER number is in the site header, so it is not repeated here. Text never sits on the photo: the info cards are solid and, on phones and
  * tablets, sit below the photo instead of over it.
  */
-export function Hero({ lang, t, text, photo, er }: { lang: Lang; t: Dict; text: Record<string, string>; photo: Photo; er: Phone }) {
+export function Hero({ lang, t, text, photo }: { lang: Lang; t: Dict; text: Record<string, string>; photo: Photo }) {
   const fil = lang === "fil";
-
 
   return (
     <section aria-labelledby="home-hero-title" className="bg-mesh grain relative isolate overflow-hidden">
@@ -44,7 +41,7 @@ export function Hero({ lang, t, text, photo, er }: { lang: Lang; t: Dict; text: 
         {/* ---------- Welcome ---------- */}
         <div className="min-w-0">
           {/* flex-wrap so the long FIL line wraps at 360px instead of overflowing. Logo amber bar +
-              gold-deep tagline (5.9:1 light, #f7c25a dark) is the hero's touch of the logo's yellow. */}
+              yellow tagline is the hero's touch of the logo's yellow. */}
           <p className="eyebrow-num intro-type flex w-fit flex-wrap items-center gap-x-2 gap-y-0.5" style={d(0)}>
             <span aria-hidden="true" className="h-1 w-8 rounded-full bg-amber" />
             <span>
@@ -63,40 +60,29 @@ export function Hero({ lang, t, text, photo, er }: { lang: Lang; t: Dict; text: 
             <span className="intro-rise block" style={d(150)}>
               {tightPunct(text.line2)}
             </span>{" "}
-            <span className="intro-rise accent-grad block" style={d(240)}>
-              {/* Each "via" phrase is no wider than its line at any width (max 5.25rem type), so the
+            <span className="intro-rise accent-grad -mb-[0.16em] block pb-[0.16em]" style={d(240)}>
+              {/* The bottom padding gives the yellow room to paint the tails of y and p. Each "via" phrase is no wider than its line at any width (max 5.25rem type), so the
                   sizers never reserve an empty second line under the heading. */}
               {/* Words from Website content > Page text > Home (an empty alternate turns the typing off). */}
               <HeroRotator key={`${text.line3}|${text.line3alt}`} rest={text.line3} via={text.line3alt ? [text.line3alt] : []} />
             </span>
           </h1>
 
-          {/* Actions come straight after the heading (DOM order = visual order) so Call ER sits in the
-              first viewport on 640px-tall phones. Below sm the column keeps 68px clear on the right,
-              where the fixed tour and chat buttons float, so they never cover Call ER or Find a doctor. */}
+          {/* Actions come straight after the heading. Below sm the column keeps 68px clear on the right,
+              where the fixed tour and chat buttons float, so they never cover a button. */}
           <div className="mt-7 flex flex-col gap-3 max-sm:pr-[68px] sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
-            {/* Never faded, delayed, magnetic or tilted: a 6px rise only. Phones: label and number on two clean lines. */}
-            <a href={`tel:${er.tel}`} className="btn btn-er intro-er w-full !min-h-13 !whitespace-normal !px-5 text-center sm:w-auto sm:!px-6">
-              <Icon name="phone" size={18} />
-              <span>
-                {t.callEr}{" "}
-                <span aria-hidden="true" className="hidden sm:inline">
-                  ·{" "}
-                </span>
-                <span className="block whitespace-nowrap tabular-nums sm:inline">{er.display}</span>
-              </span>
-            </a>
+            <Magnetic className="intro-fade w-full [--d:300ms] sm:w-auto">
+              <Link href="/appointment" className="btn btn-primary w-full !min-h-13 !px-6 sm:w-auto">
+                <Icon name="calendar" size={18} />
+                {t.requestAppointment}
+              </Link>
+            </Magnetic>
             <Magnetic className="intro-fade w-full [--d:360ms] sm:w-auto">
-              <Link href="/doctors" className="btn btn-primary w-full !min-h-13 !px-6 sm:w-auto">
+              <Link href="/doctors" className="btn btn-amber w-full !min-h-13 !px-6 sm:w-auto">
                 <Icon name="stethoscope" size={18} />
                 {t.findDoctor}
               </Link>
             </Magnetic>
-            <span className="intro-fade self-start sm:self-auto" style={d(420)}>
-              <ArrowLink href="/appointment">
-                {t.requestAppointment}
-              </ArrowLink>
-            </span>
           </div>
         </div>
 
@@ -123,23 +109,13 @@ export function Hero({ lang, t, text, photo, er }: { lang: Lang; t: Dict; text: 
               <ul className="relative mt-4 grid gap-3 sm:grid-cols-2 lg:pointer-events-none lg:absolute lg:inset-0 lg:mt-0 lg:block">
                 <li className="stage-float lg:pointer-events-auto lg:absolute lg:-left-10 lg:top-8 lg:w-64">
                   <div className="intro-card h-full" style={d(700)}>
-                    <HeroInfoCard
-                      tone="er"
-                      icon="siren"
-                      title={t.hero.erTitle}
-                      line={
-                        <>
-                          <span aria-hidden="true" className="pulse-dot mr-2 align-middle" />
-                          {t.openNow} · 24/7
-                        </>
-                      }
-                    />
+                    <HeroInfoCard icon="stethoscope" title={fil ? "Mga espesyalista" : "Specialist doctors"} line={fil ? "Nasa iisang ospital" : "All under one roof"} />
                   </div>
                 </li>
                 {/* Inset 56px from the stage's right edge: clear of the floating tour/chat buttons (right 24px + 56px). */}
                 <li className="stage-float lg:pointer-events-auto lg:absolute lg:-bottom-8 lg:right-14 lg:w-64">
                   <div className="intro-card h-full" style={d(780)}>
-                    <HeroInfoCard icon="microscope" title={fil ? "Laboratoryo at botika" : "Laboratory and pharmacy"} line={fil ? "Bukas 24 oras" : "Open 24 hours"} />
+                    <HeroInfoCard icon="shield" title={fil ? "HMO at PhilHealth" : "HMO and PhilHealth"} line={fil ? "May HMO desk sa ospital" : "HMO desk on site"} />
                   </div>
                 </li>
               </ul>

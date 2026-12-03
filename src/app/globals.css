@@ -44,7 +44,7 @@
   --color-mint-soft: #e2f8f1;
   --color-ok: #0a6b52; /* success / open text */
   --color-gold: #f6ad18; /* stars, decorative */
-  --color-gold-deep: #8a5300; /* amber text */
+  --color-gold-deep: #f6ad18; /* yellow text and icons: the logo yellow on light too, by client choice */
 
   --shadow-soft: 0 1px 2px rgb(5 63 92 / 0.04), 0 6px 16px -6px rgb(5 63 92 / 0.07), 0 18px 40px -20px rgb(5 63 92 / 0.14);
   --shadow-lift: 0 2px 4px rgb(5 63 92 / 0.05), 0 12px 24px -10px rgb(5 63 92 / 0.1), 0 32px 64px -28px rgb(5 63 92 / 0.3);
@@ -626,7 +626,7 @@ body {
     font-variant-numeric: tabular-nums;
     color: var(--color-blue);
   }
-  /* Section numbers carry the logo yellow site-wide: gold-deep on light (5.9:1), amber on dark,
+  /* Section numbers carry the logo yellow site-wide: the same yellow on light and dark,
      led by a short amber bar like the home hero's tagline. */
   .eyebrow-num b {
     font-weight: 800;
@@ -1269,7 +1269,7 @@ html[data-motion="static"] .morph-eq {
   --shadow-float: 0 1px 2px rgb(5 63 92 / 0.06), 0 40px 80px -40px rgb(5 63 92 / 0.45);
   --radius-feature: 1.75rem;
   --radius-panel: 2rem;
-  /* Amber-soft tiles (ink text 13:1, gold-deep icon 5.9:1). Dark value in the dark blocks. */
+  /* Amber-soft tiles (ink text 13:1, yellow icon). Dark value in the dark blocks. */
   --color-amber-soft: #fff6e4;
 }
 

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { parseHeadline, sectionText } from "@/lib/pageText";
+import { parseHeadline } from "@/lib/pageText";
 import { getPageText } from "@/lib/pageTextServer";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Bento, Breadcrumb, Callout, ChipLink, FeatureCard, PageHero, Section } from "@/components/site/Blocks";
+import { Breadcrumb, ChipLink, PageHero } from "@/components/site/Blocks";
 import { ConditionsBrowser } from "@/components/site/ConditionsBrowser";
 import { CATEGORY_ICON_3D, toDept } from "@/components/site/pages/conditions/shared";
 import { CONDITION_CATEGORIES, conditions, toConditionSummary } from "@/lib/conditions";
@@ -108,54 +108,6 @@ export default async function ConditionsPage(props: { searchParams: Promise<Reco
         initialCategory={initialCategory}
         deptNav={deptNav}
       />
-
-      <Section
-        id="about-guides"
-        {...sectionText(pt, "about-guides")}
-        tone="surface"
-        index="02"
-        headLayout="split"
-        className="border-t border-line"
-      >
-        <Bento>
-          <FeatureCard
-            title={fil ? "Sa simpleng salita" : "In plain words"}
-            icon="book"
-            className="md:col-span-3 lg:col-span-4"
-            revealIndex={0}
-          >
-            {fil
-              ? "Isinulat mula sa mga pampublikong pahina ng WHO, US CDC, UK NHS at MedlinePlus. Nakalista ang mga sanggunian sa bawat gabay."
-              : "Written from public pages by WHO, the US CDC, the UK NHS and MedlinePlus. The sources are listed on every guide."}
-          </FeatureCard>
-          <FeatureCard
-            title={fil ? "Emergency muna" : "Emergencies first"}
-            icon="siren"
-            iconTone="er"
-            className="md:col-span-3 lg:col-span-4"
-            revealIndex={1}
-          >
-            {fil
-              ? "Nasa itaas ng bawat gabay ang mga senyales na dapat na kayong pumunta agad sa ER."
-              : "Every guide opens with the signs that mean you should go to the ER right away."}
-          </FeatureCard>
-          <FeatureCard
-            title={fil ? "Saan magpapatingin" : "Where to get care"}
-            icon="stethoscope"
-            className="md:col-span-6 lg:col-span-4"
-            revealIndex={2}
-          >
-            {fil
-              ? "May link ang bawat gabay sa mga kaugnay na departamento at profile ng doktor sa MMCC, at sa request ng appointment."
-              : "Each guide links to the related MMCC departments and doctor profiles, and to the appointment request."}
-          </FeatureCard>
-        </Bento>
-        <Callout tone="sample" className="mt-6">
-          {fil
-            ? "Halimbawang nilalaman para sa preview na ito ang mga pangalan ng departamento at profile ng doktor. Ang mga gabay ay mula sa mga pampublikong sanggunian na nakalista sa bawat pahina."
-            : "Department names and doctor profiles are sample content for this preview. The guides are written from the public sources listed on each page."}
-        </Callout>
-      </Section>
     </>
   );
 }

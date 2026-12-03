@@ -24,7 +24,7 @@ function Tagline({ text }: { text: string }) {
 }
 
 /**
- * Deep navy footer in both themes: a closing brand band (tagline, Call ER, directions), then four
+ * Deep navy footer in both themes: a closing brand band (tagline, directions), then four
  * link columns with the full contact list. `text` is the footer's CMS text (Website content >
  * Shared content > Footer; defaults in src/lib/pageText.ts).
  */
@@ -33,7 +33,6 @@ export function Footer({ t, lang, settings, services, text }: { t: Dict; lang: L
   // The motto is English in both languages; mark it so only while it still is.
   const taglineLang = lang === "en" || c.tagline === "Delivering Valued Care" ? "en" : undefined;
   const landmark = localLandmark(settings.landmark, lang === "fil");
-  const er = settings.phones.find((p) => p.emergency) ?? settings.phones[0];
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(settings.mapQuery)}`;
 
   const quick: [string, string][] = [
@@ -60,7 +59,7 @@ export function Footer({ t, lang, settings, services, text }: { t: Dict; lang: L
     <footer className={`navy-band on-dark relative overflow-hidden pb-10 md:pb-12 ${SOFT}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-aqua/50 to-transparent" />
 
-      {/* Closing band: tagline + the two things a visitor most often needs. */}
+      {/* Closing band: tagline + directions. */}
       <div className="container-page relative pt-14 md:pt-20">
         <div className="grid items-end gap-8 border-b border-white/15 pb-12 md:pb-16 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 lg:col-span-7">
@@ -77,12 +76,6 @@ export function Footer({ t, lang, settings, services, text }: { t: Dict; lang: L
             </p>
           </div>
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-5 lg:justify-end">
-            <a href={`tel:${er.tel}`} className="btn btn-er !min-h-[52px] !px-5">
-              <Icon name="phone" size={18} />
-              <span>
-                {t.callEr} · <span className="tabular-nums">{er.display}</span>
-              </span>
-            </a>
             <a href={directions} target="_blank" rel="noopener noreferrer" className="btn btn-glass group !min-h-[52px] !px-5">
               <Icon name="route" size={18} />
               {c.directions}

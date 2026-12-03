@@ -75,7 +75,7 @@ export function ImageUpload({ onUploaded, cutout = false, compact = false }: { o
           <input id={`${uid}-alt`} className="field" maxLength={300} value={alt} onChange={(e) => setAlt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void submit(); } }} placeholder="e.g. Nurse checking a patient's blood pressure in a ward" />
           <p className="mt-1 text-xs text-muted">Read out to people who cannot see images. Say what is in the picture.</p>
         </div>
-        {cutout && <p className="text-xs font-semibold text-gold-deep">This spot needs a picture with a transparent background (PNG or WebP), like the current one.</p>}
+        {cutout && <p className="text-xs font-semibold text-ink">This spot needs a picture with a transparent background (PNG or WebP), like the current one.</p>}
         {error && <ErrorNote message={error} />}
         <button type="button" className="btn btn-primary" disabled={busy || !file} onClick={() => void submit()}>
           <Icon name="download" size={16} className="rotate-180" /> {busy ? "Uploading…" : "Upload"}

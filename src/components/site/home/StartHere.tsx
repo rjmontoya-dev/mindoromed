@@ -2,10 +2,10 @@ import type { CSSProperties, ReactNode } from "react";
 import { sectionText } from "@/lib/pageText";
 import Link from "next/link";
 import { Icon, IconTile } from "@/components/site/Icon";
-import { CopyNumber } from "@/components/site/motion/CopyNumber";
 import { PhonePill } from "@/components/site/Links";
 import type { Dict } from "@/lib/i18n";
-import type { HmoPartner, Phone } from "@/lib/types";
+import { deptName } from "@/lib/deptNames";
+import type { Department, HmoPartner, Phone } from "@/lib/types";
 import { HmoChecker } from "./HmoChecker";
 
 /** Stagger for `.reveal.pop` (`--reveal-delay`). */
@@ -38,10 +38,10 @@ function TaskBody({ icon, title, sub }: { icon: ReactNode; title: string; sub: s
   );
 }
 
-function AnswerHead({ icon, tone, title }: { icon: string; tone?: "teal" | "er"; title: string }) {
+function AnswerHead({ icon, title }: { icon: string; title: string }) {
   return (
     <div className="flex items-center gap-3">
-      <IconTile name={icon} size="sm" tone={tone} />
+      <IconTile name={icon} size="sm" />
       <h3 className="text-lg font-extrabold leading-snug tracking-[-0.01em] text-ink">{title}</h3>
     </div>
   );
@@ -49,11 +49,9 @@ function AnswerHead({ icon, tone, title }: { icon: string; tone?: "teal" | "er";
 
 /**
  * "Start here" answer fold (spec 7.1). A panel that overlaps the bottom of the hero and
- * answers the first questions with real controls: who to call (ER number, Call + Copy)
- * and whether we take your HMO (checker), then five one-tap task links.
- *
- * The CALL card has no entrance animation (the ER number is always instantly there);
- * the other cards and task links pop in with the kit's `.reveal.pop`.
+ * answers the first questions with real controls: which doctor to see (department picker that
+ * opens the filtered doctor list, plus the clinic line) and whether we take your HMO (checker),
+ * then five one-tap task links. Cards and task links pop in with the kit's `.reveal.pop`.
  * No resting underlines: stand-alone links carry an arrow, numbers sit in phone pills.
  */
 export function StartHere({
@@ -61,6 +59,7 @@ export function StartHere({
   t,
   er,
   clinic,
+  departments,
   payerOptions,
   level2,
   pt,
@@ -69,6 +68,7 @@ export function StartHere({
   t: Dict;
   er: Phone;
   clinic: Phone;
+  departments: Department[];
   payerOptions: { id: string; name: string; kind: HmoPartner["kind"]; note?: string; noteFil?: string }[];
   /** PhilHealth Level 2 accreditation is current (page.tsx). */
   level2: boolean;
@@ -79,8 +79,12 @@ export function StartHere({
   const startWords = start.title.split(" ");
   const startCut = startWords.length - start.accent;
   const tasks: { href: string; icon: string; text: readonly string[] }[] = [
-    { href: "/doctors", icon: "stethoscope", text: t.tiles.doctor },
     { href: "/appointment", icon: "calendar", text: t.tiles.appointment },
+    {
+      href: "/departments",
+      icon: "building",
+      text: fil ? ["Mga departamento", "Ano ang saklaw at saan makikita"] : ["Departments", "What each covers and where it is"],
+    },
     {
       href: "/services",
       icon: "heart-pulse",
@@ -112,20 +116,30 @@ export function StartHere({
 
           {/* ---------- Answer cards ---------- */}
           <div className="mt-7 grid gap-4 md:grid-cols-2">
-            {/* CALL: no entrance animation, ever. */}
-            <div className={answerCls}>
-              <AnswerHead icon="siren" tone="er" title={fil ? "Sino ang tatawagan?" : "Who do I call?"} />
-              <a href={`tel:${er.tel}`} className="relative mt-4 block w-fit after:absolute after:inset-x-0 after:-inset-y-2 text-[clamp(1.75rem,1.05rem_+_1.8vw,2.25rem)] font-extrabold leading-none tabular-nums tracking-[-0.01em] text-ink hover:text-blue">
-                {er.display}
-              </a>
-              <p className="mt-1.5 text-muted">{fil ? (er.labelFil ?? er.label) : er.label}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <a href={`tel:${er.tel}`} className="btn btn-er w-full sm:w-auto">
-                  <Icon name="phone" size={18} />
-                  {t.callEr}
-                </a>
-                <CopyNumber value={er.display} fil={fil} className="w-full !whitespace-normal sm:w-auto" />
-              </div>
+            {/* Find a doctor: a plain GET form, so it works without JS. */}
+            <div className={`reveal pop ${answerCls}`}>
+              <AnswerHead icon="stethoscope" title={t.findDoctor} />
+              <form action="/doctors" method="get" className="mt-3">
+                <label htmlFor="start-dept" className="label">
+                  {fil ? "Piliin ang departamento" : "Choose a department"}
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <select id="start-dept" name="dept" className="field min-w-0 sm:flex-1" defaultValue="">
+                    <option value="">{fil ? "Lahat ng departamento" : "All departments"}</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {deptName(d.name, fil)}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="submit" className="btn btn-amber shrink-0">
+                    <Icon name="search" size={18} /> {t.findDoctor}
+                  </button>
+                </div>
+              </form>
+              <p className="mt-3 text-base text-muted">
+                {fil ? "Tingnan ang araw at oras ng clinic, at kung tumatanggap ng HMO." : "See clinic days and hours, and whether they accept HMO."}
+              </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-4">
                 <span className="text-base text-muted">{fil ? "Appointment sa klinika" : "Clinic appointments"}</span>
                 <PhonePill tel={clinic.tel} display={clinic.display} />

@@ -1,16 +1,14 @@
+import Link from "next/link";
 import { NEW_TAB } from "@/components/site/Links";
 import { sectionText } from "@/lib/pageText";
 import { Icon } from "@/components/site/Icon";
 import { EyebrowNum } from "@/components/site/motion/SectionTitle";
 import type { Dict } from "@/lib/i18n";
-import type { Phone } from "@/lib/types";
 
 export type VisitSlabProps = {
   fil: boolean;
   t: Dict;
-  er: Phone;
   address: string;
-  landmark: string;
   mapQuery: string;
   /** Editable heading words (Website content > Page text > Home). */
   pt: Record<string, string>;
@@ -22,7 +20,7 @@ export type VisitSlabProps = {
  * Deliberately short: no photo, no long copy. From md up the card sits 10px from the map's
  * top-left corner, exactly over Google's own place box, so the two never show side by side.
  */
-export function VisitSlab({ fil, t, er, address, mapQuery, pt }: VisitSlabProps) {
+export function VisitSlab({ fil, t, address, mapQuery, pt }: VisitSlabProps) {
   const visit = sectionText(pt, "visit");
   const q = encodeURIComponent(mapQuery);
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
@@ -52,15 +50,14 @@ export function VisitSlab({ fil, t, er, address, mapQuery, pt }: VisitSlabProps)
             <Icon name="clock" size={20} className="shrink-0 text-blue" />
             {t.erOpen}
           </p>
-          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+          <div className="mt-5 flex flex-col gap-2.5">
             <a className="btn btn-primary" href={directions} target="_blank" rel="noopener noreferrer">
               <Icon name="car" size={18} /> {fil ? "Direksyon" : "Get directions"}
               <span className="visually-hidden"> {fil ? NEW_TAB.fil : NEW_TAB.en}</span>
             </a>
-            <a href={`tel:${er.tel}`} className="btn btn-er">
-              <Icon name="phone" size={18} /> {t.callEr}
-              <span className="visually-hidden"> {er.display}</span>
-            </a>
+            <Link href="/doctors" className="btn btn-amber">
+              <Icon name="stethoscope" size={18} /> {t.findDoctor}
+            </Link>
           </div>
         </div>
       </div>
